@@ -19,6 +19,11 @@ fields remain allowed for 1.x compatibility. The existing CLI does not provide t
 `schema:generate` or `snapshot:generate` commands; explicit schema and command
 regressions are used instead of claiming those tools ran successfully.
 
+The capability catalog indexes registered evidence, not all existing implementation.
+An `absent` dimension means evidence has not been registered; scanners, parsers or
+fixtures can already exist for that type. Complete the evidence records before using
+the catalog to make product support or deployment admission decisions.
+
 Runtime declarations: `package.json` currently requires Node >=20. The metadata
 baseline is API 67.0. Synthetic API 66/67/68 fixtures test local parsing, evidence
 resolution and scheduling; they do not establish real-org deployment support.

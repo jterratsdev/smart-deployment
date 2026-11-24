@@ -5,6 +5,7 @@ Regenerate after compiling: `node scripts/generate-capability-support.mjs`.
 
 Catalog schema: 1.0. Salesforce API versions are tracked per entry.
 Statuses describe repository evidence for each dimension independently. Proven parsing or ordering does not prove deployment, activation, target availability, or runtime behavior.
+`absent` means no evidence is registered for that dimension; it does not mean the implementation is absent. The evidence catalog is incomplete and may lag existing scanners, parsers, or fixtures.
 Partial and absent capabilities require explicit validation. Unknown types remain unresolved; this table is not the complete Salesforce metadata catalog.
 
 <!-- prettier-ignore -->
