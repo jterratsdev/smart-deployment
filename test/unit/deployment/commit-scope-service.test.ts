@@ -191,6 +191,71 @@ describe('CommitScopeService', () => {
     expect(result.summary.ignoredComponents).to.deep.equal([]);
   });
 
+  for (const commits of [[], ['abc123']]) {
+    it(`keeps an explicitly empty boundary enabled with ${commits.length} commits`, async () => {
+      const projectRoot = await mkdtemp(path.join(tmpdir(), 'empty-scope-'));
+      tempDirs.push(projectRoot);
+      await writeFile(
+        path.join(projectRoot, 'scope.json'),
+        JSON.stringify({ commits, scope: { includedComponents: [] } })
+      );
+      const scan = createScanResult({
+        projectRoot,
+        components: [component('ApexClass', 'A', 'classes/A.cls')],
+        edges: [],
+      });
+      const service = new CommitScopeService({
+        gitChangeProvider: {
+          listCommitChanges: async () => {
+            throw new Error('git must not run');
+          },
+        },
+      });
+      const result = await service.apply(scan, { manifestPath: 'scope.json' });
+      expect(result.summary.enabled).to.equal(true);
+      expect(result.summary.includedComponents).to.deep.equal([]);
+      expect(result.scanResult.components).to.deep.equal([]);
+      expect(result.scanResult.dependencyResult.graph.size).to.equal(0);
+    });
+  }
+
+  const invalidManifests = [
+    { scope: { includedComponents: ['ApexClass:A'], changedComponents: ['ApexClass:B'] } },
+    { scope: { includedComponents: ['ApexClass:A'], dependencyComponents: ['ApexClass:B'] } },
+    { scope: { includedComponents: ['ApexClass:A'], explicitComponents: ['ApexClass:B'] } },
+    { scope: { includedComponents: ['ApexClass:A'], ignoredComponents: ['ApexClass:A'] } },
+    { scope: { includedComponents: ['ApexClass:A'] }, includeComponents: ['ApexClass:B'] },
+    { scope: { includedComponents: ['ApexClass:A'] }, stories: [{ includeComponents: ['ApexClass:B'] }] },
+    { scope: { includedComponents: ['ApexClass:Missing'] } },
+    { scope: { includedComponents: ['ApexClass:'] } },
+    { scope: { includedComponents: ['NotAnId'] } },
+    { scope: { includedComponents: null } },
+    { scope: { includedComponents: 'ApexClass:A' } },
+    { scope: { changedComponents: ['ApexClass:A'] }, commits: ['abc123'] },
+    { scope: { changedComponents: [] }, commits: ['abc123'] },
+    { includeComponents: ['ApexClass:Missing'] },
+  ];
+  for (const manifest of invalidManifests) {
+    it(`rejects invalid or contradictory scope ${JSON.stringify(manifest)}`, async () => {
+      const projectRoot = await mkdtemp(path.join(tmpdir(), 'invalid-scope-'));
+      tempDirs.push(projectRoot);
+      await writeFile(path.join(projectRoot, 'scope.json'), JSON.stringify(manifest));
+      const scan = createScanResult({
+        projectRoot,
+        components: [component('ApexClass', 'A', 'classes/A.cls'), component('ApexClass', 'B', 'classes/B.cls')],
+        edges: [],
+      });
+      let failure: unknown;
+      try {
+        await createService([]).apply(scan, { manifestPath: 'scope.json' });
+      } catch (error) {
+        failure = error;
+      }
+      expect(failure).to.be.instanceOf(Error);
+      expect((failure as Error).message).to.match(/Commit scope manifest:/);
+    });
+  }
+
   it('matches bundle changes from files inside the bundle directory', async () => {
     const scanResult = createScanResult({
       components: [

@@ -6,6 +6,7 @@ import { DependencyGraphBuilder } from '../dependencies/dependency-graph-builder
 import type { ScanResult } from '../services/metadata-scanner-service.js';
 import type { NodeId } from '../types/dependency.js';
 import type { MetadataComponent } from '../types/metadata.js';
+import { resolveManifestScope, type CommitScopeManifest } from './commit-scope-manifest.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -44,27 +45,6 @@ export type CommitScopeGitChangeProvider = {
   listCommitChanges(projectRoot: string, commits: string[]): Promise<CommitScopeGitChange[]>;
 };
 
-type CommitScopeManifest = {
-  schemaVersion?: 1;
-  commits?: string[];
-  generatedAt?: string;
-  changes?: CommitScopeGitChange[];
-  scope?: {
-    changedComponents?: string[];
-    dependencyComponents?: string[];
-    explicitComponents?: string[];
-    includedComponents?: string[];
-    ignoredComponents?: string[];
-  };
-  includeComponents?: string[];
-  stories?: Array<{
-    id?: string;
-    key?: string;
-    commits?: string[];
-    includeComponents?: string[];
-  }>;
-};
-
 type CommitScopeServiceDependencies = {
   gitChangeProvider?: CommitScopeGitChangeProvider;
 };
@@ -81,9 +61,11 @@ export class CommitScopeService {
       ? await this.readManifest(scanResult.projectRoot, options.manifestPath)
       : undefined;
     const commits = this.resolveCommits(options, manifest);
-    const manifestScope = manifest ? this.resolveManifestScope(manifest) : undefined;
+    const manifestScope = manifest
+      ? resolveManifestScope(manifest, new Set(scanResult.components.map(toNodeId)))
+      : undefined;
 
-    if (commits.length === 0 && (manifestScope?.includedComponents.length ?? 0) === 0) {
+    if (commits.length === 0 && !manifestScope) {
       return {
         scanResult,
         summary: createDisabledSummary(),
@@ -150,7 +132,7 @@ export class CommitScopeService {
     const raw = await readFile(resolvedPath, 'utf8');
     const parsed = JSON.parse(raw) as CommitScopeManifest;
 
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       throw new Error(`Commit scope manifest must be a JSON object: ${resolvedPath}`);
     }
 
@@ -161,48 +143,6 @@ export class CommitScopeService {
     const resolvedPath = path.isAbsolute(manifestPath) ? manifestPath : path.join(projectRoot, manifestPath);
     await mkdir(path.dirname(resolvedPath), { recursive: true });
     await writeFile(resolvedPath, `${JSON.stringify(toManifest(summary), null, 2)}\n`, 'utf8');
-  }
-
-  private resolveManifestScope(manifest: CommitScopeManifest):
-    | {
-        changedComponents: NodeId[];
-        dependencyComponents: NodeId[];
-        explicitComponents: NodeId[];
-        includedComponents: NodeId[];
-        hasIncludedComponentContract: boolean;
-      }
-    | undefined {
-    const changedComponents = parseNodeIdList(manifest.scope?.changedComponents ?? []);
-    const dependencyComponents = parseNodeIdList(manifest.scope?.dependencyComponents ?? []);
-    const explicitComponents = parseNodeIdList([
-      ...(manifest.scope?.explicitComponents ?? []),
-      ...(manifest.includeComponents ?? []),
-      ...(manifest.stories?.flatMap((story) => story.includeComponents ?? []) ?? []),
-    ]);
-    const contractComponents = parseNodeIdList(manifest.scope?.includedComponents ?? []);
-    const includedComponents = parseNodeIdList([
-      ...contractComponents,
-      ...changedComponents,
-      ...dependencyComponents,
-      ...explicitComponents,
-    ]);
-
-    if (
-      changedComponents.length === 0 &&
-      dependencyComponents.length === 0 &&
-      explicitComponents.length === 0 &&
-      includedComponents.length === 0
-    ) {
-      return undefined;
-    }
-
-    return {
-      changedComponents,
-      dependencyComponents,
-      explicitComponents,
-      includedComponents,
-      hasIncludedComponentContract: contractComponents.length > 0,
-    };
   }
 
   private async resolveScopeFromCommits(
@@ -331,10 +271,6 @@ function parseCommitList(values: string[]): string[] {
     .filter(Boolean);
 }
 
-function parseNodeIdList(values: string[]): NodeId[] {
-  return [...new Set(values.map((value) => value.trim()).filter((value) => value.includes(':')))].sort();
-}
-
 function extractManifestCommits(manifest: CommitScopeManifest): string[] {
   return [
     ...(Array.isArray(manifest.commits) ? manifest.commits : []),
@@ -343,16 +279,14 @@ function extractManifestCommits(manifest: CommitScopeManifest): string[] {
 }
 
 function cloneComponentForScope(component: MetadataComponent, included: ReadonlySet<NodeId>): MetadataComponent {
-  const dependencies = filterNodeSet(component.dependencies, included);
-  const optionalDependencies = component.optionalDependencies
-    ? filterNodeSet(component.optionalDependencies, included)
-    : undefined;
+  const dependencies = new Set(component.dependencies);
+  const optionalDependencies = component.optionalDependencies ? new Set(component.optionalDependencies) : undefined;
 
   return {
     ...component,
     dependencies,
     optionalDependencies,
-    dependencyDetails: component.dependencyDetails?.filter((dependency) => included.has(dependency.nodeId)),
+    dependencyDetails: component.dependencyDetails?.map((dependency) => ({ ...dependency })),
     dependents: filterNodeSet(component.dependents, included),
   };
 }

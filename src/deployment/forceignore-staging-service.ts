@@ -3,9 +3,12 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { glob } from 'glob';
 import { ForceIgnoreParser } from '../scanner/forceignore-parser.js';
+import { type MetadataComponent } from '../types/metadata.js';
+import { selectScopedSourceFiles, validateSourcePath } from './scoped-source-selection.js';
 
 export type ForceIgnoreStagingOptions = {
   projectRoot: string;
+  selectedComponents?: readonly MetadataComponent[];
 };
 
 export type DeploymentWorkspace = {
@@ -28,21 +31,32 @@ export class ForceIgnoreStagingService {
     const parser = new ForceIgnoreParser();
     const loadResult = await parser.load(projectRoot);
 
-    if (!loadResult.found || parser.getRules().length === 0) {
+    const isScoped = options.selectedComponents !== undefined;
+    if (!isScoped && (!loadResult.found || parser.getRules().length === 0)) {
       return originalWorkspace(projectRoot);
     }
 
     const packageDirectories = await readPackageDirectories(projectRoot);
-    const sourceFiles = await listSourceFiles(projectRoot, packageDirectories);
+    for (const component of options.selectedComponents ?? []) {
+      if (parser.isIgnored(path.resolve(projectRoot, component.filePath))) {
+        throw new Error(`Selected component source is forceignored: ${component.type}:${component.name}`);
+      }
+    }
+    const sourceFiles = isScoped
+      ? await selectScopedSourceFiles(projectRoot, packageDirectories, options.selectedComponents ?? [])
+      : await listSourceFiles(projectRoot, packageDirectories);
     const filteredSourceFiles = sourceFiles.filter((file) => !parser.isIgnored(path.join(projectRoot, file)));
 
-    if (filteredSourceFiles.length === sourceFiles.length) {
+    if (!isScoped && filteredSourceFiles.length === sourceFiles.length) {
       return originalWorkspace(projectRoot);
     }
 
     const stagingRoot = await mkdtemp(path.join(os.tmpdir(), 'smart-deployment-forceignore-'));
     try {
       await copyProjectFiles(projectRoot, stagingRoot);
+      for (const directory of packageDirectories) {
+        await mkdir(path.join(stagingRoot, directory), { recursive: true });
+      }
       await copyFiles(projectRoot, stagingRoot, filteredSourceFiles);
       return {
         projectRoot: stagingRoot,
@@ -116,6 +130,7 @@ async function copyProjectFiles(projectRoot: string, stagingRoot: string): Promi
   for (const file of PROJECT_FILES) {
     const source = path.join(projectRoot, file);
     if (await exists(source)) {
+      await validateSourcePath(projectRoot, source);
       await copyFile(source, path.join(stagingRoot, file));
     }
   }
@@ -124,6 +139,7 @@ async function copyProjectFiles(projectRoot: string, stagingRoot: string): Promi
 async function copyFiles(projectRoot: string, stagingRoot: string, files: readonly string[]): Promise<void> {
   for (const file of files) {
     const source = path.join(projectRoot, file);
+    await validateSourcePath(projectRoot, source);
     const destination = path.join(stagingRoot, file);
     await mkdir(path.dirname(destination), { recursive: true });
     await copyFile(source, destination);
