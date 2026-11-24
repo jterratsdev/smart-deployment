@@ -45,6 +45,7 @@ export type RepoReportConfig = {
 };
 
 export type DeploymentConfig = {
+  locale?: string;
   priorities?: UserPriorities;
   testLevel?: string;
   testClassPattern?: string;

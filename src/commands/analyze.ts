@@ -20,6 +20,8 @@ import { AnalyzeContextService } from '../analysis/analyze-context-service.js';
 import { AnalyzeCommandPresenter } from '../presentation/analyze-command-presenter.js';
 import { ProjectAnalysisPresenter } from '../presentation/project-analysis-presenter.js';
 import { getLogger } from '../utils/logger.js';
+import { resolveCommandLocale } from '../i18n/command-locale.js';
+import { createTranslator } from '../i18n/messages.js';
 
 const logger = getLogger('AnalyzeCommand');
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -27,7 +29,6 @@ const messages = Messages.loadMessages('@jterrats/smart-deployment', 'analyze');
 const analyzeContextService = new AnalyzeContextService();
 const artifactService = new AnalyzeArtifactService();
 const projectAnalysisPresenter = new ProjectAnalysisPresenter();
-const presenter = new AnalyzeCommandPresenter();
 
 type AnalyzeResult = {
   success: boolean;
@@ -51,6 +52,7 @@ export default class Analyze extends SfCommand<AnalyzeResult> {
   public static readonly description = messages.getMessage('description');
   public static readonly examples = messages.getMessages('examples');
   public static readonly flags = {
+    locale: Flags.string({ summary: messages.getMessage('flags.locale.summary') }),
     'target-org': Flags.string({
       summary: messages.getMessage('flags.target-org.summary'),
     }),
@@ -76,6 +78,8 @@ export default class Analyze extends SfCommand<AnalyzeResult> {
   public async run(): Promise<AnalyzeResult> {
     const { flags } = await this.parse(Analyze);
     const sourcePath = typeof flags['source-path'] === 'string' ? flags['source-path'] : undefined;
+    const translate = createTranslator(await resolveCommandLocale(flags.locale, sourcePath));
+    const presenter = new AnalyzeCommandPresenter(translate);
 
     try {
       logger.info('Analyzing metadata', {
@@ -84,7 +88,7 @@ export default class Analyze extends SfCommand<AnalyzeResult> {
         useAI: flags['use-ai'],
       });
 
-      this.log('📊 Analyzing metadata...');
+      this.log(translate('analyzing'));
 
       const analysisContext = await analyzeContextService.buildContext({
         targetOrg: flags['target-org'],
@@ -102,7 +106,7 @@ export default class Analyze extends SfCommand<AnalyzeResult> {
 
       if (flags['save-plan']) {
         this.log('');
-        this.log('📋 Generating deployment plan...');
+        this.log(translate('generatingPlan'));
       }
 
       const artifacts = await artifactService.generateArtifacts(scanResult, waveResult, priorityOverrides, {
@@ -127,7 +131,9 @@ export default class Analyze extends SfCommand<AnalyzeResult> {
       return { success: true, components, dependencies, planSaved: artifacts.planSaved, ai: aiContext };
     } catch (error) {
       logger.error('Analysis failed', { error });
-      this.error(`Analysis failed: ${error instanceof Error ? error.message : String(error)}`);
+      // JSON errors retain the same technical message regardless of locale.
+      const errorText = error instanceof Error ? error.message : String(error);
+      this.error((this.jsonEnabled() ? createTranslator('en') : translate)('failed', { error: errorText }));
     }
   }
 }

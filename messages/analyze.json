@@ -8,6 +8,7 @@
     "<%= config.bin %> <%= command.id %> --use-ai --org-type Production --industry Fintech"
   ],
   "flags.source-path.summary": "Source path to analyze",
+  "flags.locale.summary": "Language for analysis progress and summaries: en, es, fr, de, pt, ja",
   "flags.target-org.summary": "Verify external references against this authenticated org; omit for offline analysis",
   "flags.save-plan.summary": "Generate and save a deployment plan for CI/CD review",
   "flags.plan-path.summary": "Path to save the deployment plan",
