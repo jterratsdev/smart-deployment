@@ -201,6 +201,8 @@ export type MetadataFacts =
 export type ApexClass = MetadataComponent & {
   type: 'ApexClass';
   isTest: boolean;
+  /** Explicit class-level @IsTest targets, preserved as component IDs. */
+  testFor?: string[];
   isUtility: boolean;
   isHandler: boolean;
   isService: boolean;

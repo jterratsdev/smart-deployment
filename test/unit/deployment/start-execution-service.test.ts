@@ -106,6 +106,7 @@ describe('StartExecutionService', () => {
         validateOnly: false,
         allowCycleRemediation: false,
         skipTests: true,
+        testClassPattern: 'Verify_{name}',
         targetOrg: 'fixture@example.com',
         sourcePath: tempDir,
         deploymentContext: context,
@@ -113,6 +114,7 @@ describe('StartExecutionService', () => {
       });
       expect(result.kind).to.equal('completed');
       expect(runner.calls).to.have.length(1);
+      expect(runner.calls[0].testClassPattern).to.equal('Verify_{name}');
       expect(runner.calls[0].enforceComponentScope).to.equal(enabled);
     });
   }

@@ -14,6 +14,7 @@
 import { getLogger } from '../utils/logger.js';
 import type { MetadataComponent } from '../types/metadata.js';
 import type { Wave } from '../waves/wave-builder.js';
+import { buildTestClassCatalog, resolveRelatedTests, type TestClassCatalogEntry } from './test-class-catalog.js';
 import type { TestLevel } from './sf-cli-integration.js';
 
 const logger = getLogger('TestExecutor');
@@ -35,11 +36,7 @@ export type TestExecutorOptions = {
   availableTestClasses?: string[];
   availableTestComponents?: MetadataComponent[];
   availableComponents?: MetadataComponent[];
-};
-
-type TestClassCatalogEntry = {
-  name: string;
-  dependencies: Set<string>;
+  testClassPattern?: string;
 };
 
 type SfTestFailure = {
@@ -93,6 +90,7 @@ type SfDeployResultLike = {
  */
 export class TestExecutor {
   private readonly availableTestClasses: string[];
+  private readonly testClassPattern?: string;
   private readonly availableTestCatalog: TestClassCatalogEntry[];
   private readonly componentDependencies: Map<string, Set<string>>;
 
@@ -103,13 +101,8 @@ export class TestExecutor {
         new Set(component.dependencies),
       ])
     );
-    this.availableTestCatalog = (options.availableTestComponents ?? [])
-      .filter((component) => component.type === 'ApexClass')
-      .filter((component) => this.isTestComponent(component))
-      .map((component) => ({
-        name: component.name,
-        dependencies: new Set(component.dependencies),
-      }));
+    this.testClassPattern = options.testClassPattern;
+    this.availableTestCatalog = buildTestClassCatalog(options.availableTestComponents ?? []);
     this.availableTestClasses = Array.from(
       new Set([
         ...this.availableTestCatalog.map((component) => component.name),
@@ -146,11 +139,11 @@ export class TestExecutor {
     const explicitTests = apexComponents
       .filter((component) => component.startsWith('ApexClass:'))
       .map((component) => component.replace('ApexClass:', ''))
-      .filter((className) => this.isKnownOrNamedTestClass(className));
+      .filter((className) => this.availableTestClasses.includes(className));
     const codeClasses = apexComponents
       .filter((component) => component.startsWith('ApexClass:'))
       .map((component) => component.replace('ApexClass:', ''))
-      .filter((className) => !this.isTestClass(className));
+      .filter((className) => !this.availableTestClasses.includes(className));
     const triggers = apexComponents
       .filter((component) => component.startsWith('ApexTrigger:'))
       .map((component) => component.replace('ApexTrigger:', ''));
@@ -175,101 +168,14 @@ export class TestExecutor {
   }
 
   private findRelatedTests(codeClasses: string[], triggers: string[], explicitTests: string[]): string[] {
-    const relatedTests = new Set<string>();
-    const candidateTests = new Set<string>([...explicitTests, ...this.availableTestClasses]);
-
-    for (const explicitTest of explicitTests) {
-      relatedTests.add(explicitTest);
-    }
-
-    for (const codeClass of codeClasses) {
-      for (const candidateTest of this.availableTestCatalog) {
-        if (candidateTest.dependencies.has(`ApexClass:${codeClass}`)) {
-          relatedTests.add(candidateTest.name);
-        }
-      }
-
-      for (const candidateTest of candidateTests) {
-        if (this.matchesTestToClass(codeClass, candidateTest)) {
-          relatedTests.add(candidateTest);
-        }
-      }
-    }
-
-    for (const trigger of triggers) {
-      const triggerDependencies = this.getTriggerRelatedDependencies(trigger);
-
-      for (const candidateTest of this.availableTestCatalog) {
-        if (candidateTest.dependencies.has(`ApexTrigger:${trigger}`)) {
-          relatedTests.add(candidateTest.name);
-          continue;
-        }
-
-        if (triggerDependencies.some((dependency) => candidateTest.dependencies.has(dependency))) {
-          relatedTests.add(candidateTest.name);
-        }
-      }
-
-      for (const candidateTest of candidateTests) {
-        if (this.matchesTestToTrigger(trigger, candidateTest)) {
-          relatedTests.add(candidateTest);
-        }
-      }
-    }
-
-    if (relatedTests.size === 0) {
-      for (const codeClass of codeClasses) {
-        relatedTests.add(`${codeClass}Test`);
-        relatedTests.add(`${codeClass}Tests`);
-      }
-    }
-
-    return Array.from(relatedTests);
-  }
-
-  private getTriggerRelatedDependencies(triggerName: string): string[] {
-    const triggerNodeId = `ApexTrigger:${triggerName}`;
-    const dependencies = this.componentDependencies.get(triggerNodeId);
-    if (dependencies === undefined) {
-      return [];
-    }
-
-    return [...dependencies].filter((dependency) => dependency.startsWith('ApexClass:'));
-  }
-
-  private isTestClass(className: string): boolean {
-    const normalizedName = className.toLowerCase();
-    return normalizedName.includes('test') || normalizedName.endsWith('_test');
-  }
-
-  private isKnownOrNamedTestClass(className: string): boolean {
-    return this.availableTestCatalog.some((component) => component.name === className) || this.isTestClass(className);
-  }
-
-  private isTestComponent(component: MetadataComponent): boolean {
-    const apexComponent = component as MetadataComponent & { isTest?: boolean };
-    return apexComponent.isTest === true || this.isTestClass(component.name);
-  }
-
-  private matchesTestToClass(className: string, testClassName: string): boolean {
-    const normalizedClassName = className.toLowerCase();
-    const normalizedTestName = testClassName.toLowerCase();
-    const strippedTestName = normalizedTestName.replace(/tests?/g, '').replace(/_/g, '');
-    const strippedClassName = normalizedClassName.replace(/_/g, '');
-
-    return (
-      normalizedTestName.includes(normalizedClassName) ||
-      normalizedTestName.includes(strippedClassName) ||
-      strippedTestName.includes(strippedClassName) ||
-      strippedClassName.includes(strippedTestName)
-    );
-  }
-
-  private matchesTestToTrigger(triggerName: string, testClassName: string): boolean {
-    const normalizedTriggerName = triggerName.toLowerCase();
-    const normalizedTestName = testClassName.toLowerCase();
-
-    return normalizedTestName.includes(normalizedTriggerName) || normalizedTestName.includes('trigger');
+    return resolveRelatedTests({
+      targets: [...codeClasses.map((name) => `ApexClass:${name}`), ...triggers.map((name) => `ApexTrigger:${name}`)],
+      explicitTests,
+      catalog: this.availableTestCatalog,
+      knownTests: this.availableTestClasses,
+      dependencies: this.componentDependencies,
+      testClassPattern: this.testClassPattern,
+    });
   }
 
   /**

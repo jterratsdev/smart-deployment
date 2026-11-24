@@ -20,6 +20,7 @@ export type ScannerContext = {
 
 type ApexMetadataComponent = MetadataComponent & {
   isTest?: boolean;
+  testFor?: string[];
 };
 
 export type FileScanner = {
@@ -37,15 +38,6 @@ function toNodeIds(dependencies: Iterable<string>, defaultType: string): Set<str
   return new Set(
     [...dependencies].map((dependency) => (dependency.includes(':') ? dependency : `${defaultType}:${dependency}`))
   );
-}
-
-function isApexTestClassContent(content: string, className: string): boolean {
-  if (/@isTest\b/i.test(content) || /\btestMethod\b/i.test(content)) {
-    return true;
-  }
-
-  const normalizedName = className.toLowerCase();
-  return normalizedName.includes('test') || normalizedName.endsWith('_test');
 }
 
 export async function parseApexClassComponent(
@@ -71,7 +63,8 @@ export async function parseApexClassComponent(
       dependencyDetails,
       dependents: new Set<string>(),
       priorityBoost: 0,
-      isTest: isApexTestClassContent(content, parsed.className),
+      isTest: parsed.testMetadata?.isTestClass ?? false,
+      testFor: parsed.testMetadata?.testFor ?? [],
     } as ApexMetadataComponent;
   } catch (error) {
     const errorMsg = `Failed to parse Apex class ${filePath}: ${

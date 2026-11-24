@@ -63,6 +63,7 @@ export function createDeploymentPlanFingerprint(options: {
   checkpoints: readonly ManualCheckpoint[];
   destructive: boolean;
   skipTests: boolean;
+  testClassPattern?: string;
   apiVersion?: string;
   sourceFingerprint?: string;
   postconditions?: readonly OwdPostcondition[];
@@ -72,6 +73,7 @@ export function createDeploymentPlanFingerprint(options: {
     checkpoints: ManualCheckpoint[];
     destructive: boolean;
     skipTests: boolean;
+    testClassPattern?: string;
     apiVersion?: string;
     sourceFingerprint?: string;
     postconditions?: OwdPostcondition[];
@@ -80,6 +82,7 @@ export function createDeploymentPlanFingerprint(options: {
     checkpoints: [...options.checkpoints].sort((left, right) => left.id.localeCompare(right.id)),
     destructive: options.destructive,
     skipTests: options.skipTests,
+    testClassPattern: options.testClassPattern,
     apiVersion: options.apiVersion,
     sourceFingerprint: options.sourceFingerprint,
   };

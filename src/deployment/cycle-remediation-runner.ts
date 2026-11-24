@@ -19,6 +19,7 @@ export type CycleRemediationRunnerParams = {
   plan: ReturnType<CycleRemediationPlanner['createPlan']>;
   sfCli: SfCliIntegration;
   skipTests: boolean;
+  testClassPattern?: string;
   componentMap: ReadonlyMap<NodeId, MetadataComponent>;
   apiVersion?: string;
   log: (message: string) => void;
@@ -55,7 +56,7 @@ export class CycleRemediationRunner {
     const editor = new CycleSourceEditor();
     const startedAt = new Date().toISOString();
     const editRecords: CycleSourceEditRecord[] = [];
-    const testExecutor = this.testPlanService.createExecutor([...componentMap.values()]);
+    const testExecutor = this.testPlanService.createExecutor([...componentMap.values()], params.testClassPattern);
     const cycleId = plan.cycles.map((cycle) => cycle.id).join('||');
     const phaseOneComponents = [
       ...new Set(

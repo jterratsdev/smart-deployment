@@ -103,6 +103,7 @@ describe('ResumeDeploymentService', () => {
       checkpoints,
       destructive: false,
       skipTests: true,
+      testClassPattern: 'Verify_{name}',
       apiVersion: '66.0',
       sourceFingerprint: await createSourceFingerprint(new Map()),
     });
@@ -132,6 +133,7 @@ describe('ResumeDeploymentService', () => {
             nextExecutionIndex: 1,
             destructive: false,
             skipTests: true,
+            testClassPattern: 'Verify_{name}',
             apiVersion: '66.0',
             planFingerprint,
             checkpoints,
@@ -154,6 +156,7 @@ describe('ResumeDeploymentService', () => {
     const result = await service.resumeCheckpoint({ approveCheckpoint: 'activate-table' });
 
     expect(result).to.deep.equal({ kind: 'completed', postconditions: [] });
+    expect(executionOptions?.testClassPattern).to.equal('Verify_{name}');
     expect(executionOptions?.deploymentId).to.equal('deploy-checkpoint');
     expect(executionOptions?.startExecutionIndex).to.equal(1);
     expect([...(executionOptions?.approvedCheckpointIds ?? [])]).to.deep.equal(['activate-table']);

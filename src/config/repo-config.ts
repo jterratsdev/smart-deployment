@@ -47,6 +47,7 @@ export type RepoReportConfig = {
 export type DeploymentConfig = {
   priorities?: UserPriorities;
   testLevel?: string;
+  testClassPattern?: string;
   timeout?: number;
   retryStrategy?: string;
   llm?: RepoLLMConfig;
@@ -95,6 +96,14 @@ export async function loadRepoConfigStrict(baseDir?: string): Promise<Deployment
 }
 
 export function validateRepoConfig(config: DeploymentConfig): void {
+  if (
+    config.testClassPattern !== undefined &&
+    (typeof config.testClassPattern !== 'string' ||
+      !config.testClassPattern.includes('{name}') ||
+      !/^[A-Za-z_][A-Za-z0-9_]*$/.test(config.testClassPattern.replaceAll('{name}', 'Example')))
+  ) {
+    throw new Error('testClassPattern must contain {name} and produce a valid Apex class name.');
+  }
   validateWaveActions(config.waveActions ?? []);
   if (config.owdBarrier) {
     validatePostconditionPollingOptions({

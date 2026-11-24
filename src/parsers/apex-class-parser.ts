@@ -70,7 +70,7 @@ export function parseApexClass(filePath: string, content: string): ApexParseResu
       dynamicQueryReferences: dynamicQueryReferences.length,
     });
 
-    return result;
+    return { ...result, testMetadata };
   } catch (error) {
     if (error instanceof ParsingError) {
       throw error;

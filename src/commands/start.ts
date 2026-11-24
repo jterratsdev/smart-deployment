@@ -258,6 +258,7 @@ export default class Start extends SfCommand<StartResult> {
           validateOnly: flags['validate-only'] === true,
           allowCycleRemediation: flags['allow-cycle-remediation'] === true,
           skipTests: flags['skip-tests'] === true,
+          testClassPattern: repoConfig.testClassPattern,
           destructive: target.destructive,
           targetOrg: this.getTargetOrgIdentifier(flags['target-org']),
           sourcePath: target.deploymentContext.scanResult.projectRoot,

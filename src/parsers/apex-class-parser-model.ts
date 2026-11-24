@@ -32,6 +32,7 @@ export type ApexDependency = {
  */
 export type ApexParseResult = {
   className: string;
+  testMetadata?: ApexTestMetadata;
   namespace?: string;
   extends?: string;
   implements: string[];
@@ -61,6 +62,7 @@ export type ApexTestMetadata = {
   isTestClass: boolean;
   usesIsTestAnnotation: boolean;
   usesTestMethodKeyword: boolean;
+  testFor: string[];
 };
 
 export type ApexReferenceDependencyExtraction = {

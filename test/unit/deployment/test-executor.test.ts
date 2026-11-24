@@ -20,14 +20,14 @@ describe('TestExecutor', () => {
   }
 
   describe('determineTestLevel', () => {
-    it('uses related tests for small Apex waves', () => {
+    it('falls back to local tests instead of inventing test class names', () => {
       const executor = new TestExecutor();
       const wave = createWave(['ApexClass:AccountService'], ['ApexClass']);
 
       const plan = executor.determineTestLevel(wave, false);
 
-      expect(plan.testLevel).to.equal('RunSpecifiedTests');
-      expect(plan.tests).to.include.members(['AccountServiceTest', 'AccountServiceTests']);
+      expect(plan.testLevel).to.equal('RunLocalTests');
+      expect(plan.tests).to.deep.equal([]);
     });
 
     it('matches available test classes using common naming conventions', () => {
@@ -76,6 +76,7 @@ describe('TestExecutor', () => {
       expect(plan.testLevel).to.equal('RunSpecifiedTests');
       expect(plan.tests).to.include('AccountTriggerTest');
       expect(plan.tests).to.not.include('ServiceTest');
+      expect(plan.tests).to.not.include('TestLeadTrigger');
     });
 
     it('matches trigger-related tests through handler dependencies from project metadata', () => {
@@ -111,7 +112,7 @@ describe('TestExecutor', () => {
     });
 
     it('keeps explicit test classes when deploying tests directly', () => {
-      const executor = new TestExecutor();
+      const executor = new TestExecutor({ availableTestClasses: ['AccountServiceTest'] });
       const wave = createWave(['ApexClass:AccountServiceTest'], ['ApexClass']);
 
       const plan = executor.determineTestLevel(wave, false);

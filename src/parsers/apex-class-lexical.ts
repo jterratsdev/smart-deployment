@@ -1,4 +1,5 @@
 import { ParsingError } from '../errors/parsing-error.js';
+import { maskApexStrings } from './apex-variable-bindings.js';
 import type { ApexLexicalContext, ApexLexicalPreparation, ApexTestMetadata } from './apex-class-parser-model.js';
 
 const TEST_ANNOTATION_PATTERN = /(?:^|\W)@isTest\b/i;
@@ -109,12 +110,28 @@ export function createLexicalContext(filePath: string, content: string): ApexLex
 }
 
 export function detectTestMetadata(context: ApexLexicalContext): ApexTestMetadata {
-  const usesIsTestAnnotation = TEST_ANNOTATION_PATTERN.test(context.originalCode);
-  const usesTestMethodKeyword = TEST_METHOD_PATTERN.test(context.cleanCode);
+  const masked = maskApexStrings(context.cleanCode);
+  const classOffset = masked.search(/\bclass\s+[A-Za-z_][\w]*\b/i);
+  const declaration = classOffset < 0 ? '' : masked.slice(0, classOffset);
+  const annotation = /@isTest\b(?:\s*\(([^)]*)\))?/i.exec(declaration);
+  const usesIsTestAnnotation = TEST_ANNOTATION_PATTERN.test(masked);
+  const usesTestMethodKeyword = TEST_METHOD_PATTERN.test(masked);
+  const originalAnnotation = annotation
+    ? context.cleanCode.slice(annotation.index, annotation.index + annotation[0].length)
+    : '';
+  const targets = /\btestFor\s*=\s*'([^']*)'/i.exec(originalAnnotation)?.[1] ?? '';
 
   return {
     isTestClass: usesIsTestAnnotation || usesTestMethodKeyword,
     usesIsTestAnnotation,
     usesTestMethodKeyword,
+    testFor: [
+      ...new Set(
+        targets
+          .split(',')
+          .map((target) => target.trim())
+          .filter((target) => /^(?:ApexClass|ApexTrigger):[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?$/.test(target))
+      ),
+    ],
   };
 }

@@ -35,6 +35,7 @@ export type StartExecutionOptions = {
   validateOnly: boolean;
   allowCycleRemediation: boolean;
   skipTests: boolean;
+  testClassPattern?: string;
   destructive?: boolean;
   targetOrg?: string;
   sourcePath?: string;
@@ -119,7 +120,7 @@ export class StartExecutionService {
     const executionGraph = await this.prepareDependencyExecution(options);
     const destructive = options.destructive === true;
     let executionWaves = destructive ? [...orderedWaves].reverse() : orderedWaves;
-    const testExecutor = this.testPlanService.createExecutor(scanResult.components);
+    const testExecutor = this.testPlanService.createExecutor(scanResult.components, options.testClassPattern);
     const remediationPlan = prepareExecutionRemediation({
       graph: executionGraph,
       edges: scanResult.dependencyResult.edges,
@@ -190,6 +191,7 @@ export class StartExecutionService {
           checkpoints,
           destructive,
           skipTests: options.skipTests,
+          testClassPattern: options.testClassPattern,
           apiVersion: scanResult.apiVersion,
           sourceFingerprint: await createSourceFingerprint(scanResult.dependencyResult.components),
           postconditions: [postcondition],
@@ -211,6 +213,7 @@ export class StartExecutionService {
             nextExecutionIndex: 0,
             destructive,
             skipTests: options.skipTests,
+            testClassPattern: options.testClassPattern,
             apiVersion: scanResult.apiVersion,
             planFingerprint,
             checkpoints,
@@ -243,6 +246,7 @@ export class StartExecutionService {
         plan: remediationPlan,
         sfCli,
         skipTests: options.skipTests,
+        testClassPattern: options.testClassPattern,
         componentMap: scanResult.dependencyResult.components,
         apiVersion: scanResult.apiVersion,
         log: options.log,
@@ -269,6 +273,7 @@ export class StartExecutionService {
       componentMap: scanResult.dependencyResult.components,
       apiVersion: scanResult.apiVersion,
       skipTests: options.skipTests,
+      testClassPattern: options.testClassPattern,
       destructive,
       testExecutor,
       tracker,

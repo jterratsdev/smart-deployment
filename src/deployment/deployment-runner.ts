@@ -39,6 +39,7 @@ export type DeploymentRunnerParams = {
   componentMap: ReadonlyMap<NodeId, MetadataComponent>;
   apiVersion?: string;
   skipTests: boolean;
+  testClassPattern?: string;
   destructive: boolean;
   testExecutor: TestExecutor;
   tracker: DeploymentTracker;
@@ -120,6 +121,7 @@ export class DeploymentRunner {
         checkpoints,
         destructive,
         skipTests,
+        testClassPattern: params.testClassPattern,
         apiVersion,
         sourceFingerprint: await createSourceFingerprint(componentMap),
         postconditions: params.postconditions,
@@ -421,6 +423,7 @@ export class DeploymentRunner {
         nextExecutionIndex: options.executionIndex,
         destructive: options.params.destructive,
         skipTests: options.params.skipTests,
+        testClassPattern: options.params.testClassPattern,
         apiVersion: options.params.apiVersion,
         planFingerprint: options.planFingerprint,
         checkpoints: options.params.checkpoints ?? [],
@@ -455,6 +458,7 @@ export class DeploymentRunner {
       nextExecutionIndex,
       destructive: params.destructive,
       skipTests: params.skipTests,
+      testClassPattern: params.testClassPattern,
       apiVersion: params.apiVersion,
       planFingerprint,
       checkpoints: params.checkpoints ?? [],
