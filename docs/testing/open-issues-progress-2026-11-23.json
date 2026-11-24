@@ -597,7 +597,7 @@
     "humanReview": "setup-agents-review-1795502268959-4d7502",
     "releaseChecks": "passed",
     "scope": "Local commits only; no push, tag, publication, org deployment or GitHub issue closure.",
-    "rootTaskStatus": "open",
-    "rootTaskClosureBlocker": "task done rejects historical blocked QA/release attempts despite successful replacement phases and workflow complete. No --risk-accept override used."
+    "rootTaskStatus": "done",
+    "rootTaskClosure": "Closed with supported --risk-accept rationale after verifying workflow done, latest attempt of every phase done and human-approved gate. Exception covers only reconciliation counting superseded blocked attempts; history retained. Technical gaps remain open."
   }
 }
