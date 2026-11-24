@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-11-04",
+  "status": "completed",
+  "implementationFollowup": "docs/testing/metadata-graph-implementation.json",
+  "pluginVerification": {
+    "dateUtc": "2026-11-04",
+    "version": "1.8.1",
+    "mode": "local checkout compiled with tsc, oclif manifest regenerated, sf plugins link",
+    "command": "sf smart-deployment analyze --source-path force-app --json",
+    "status": "failed",
+    "exitCode": 1,
+    "error": "Deployment-order conflict: CustomObject:SDGraph_Expanded04__c (stage 1) depends on FlexiPage:SDGraph_Expanded04_Page (stage 6)",
+    "conclusion": "The native Salesforce deployments passed, but the linked plugin still rejects the same fixture. No graph fix has been implemented.",
+    "evidence": "/private/tmp/sd-graph-expanded-20261104/evidence/plugin-linked-analyze.json"
+  },
+  "purpose": "Distinguish metadata references, deployment constraints, activation state and runtime prerequisites using real Salesforce deployments.",
+  "environment": { "edition": "Developer", "metadataApiVersion": "67.0", "apexApiVersion": "67.0" },
+  "scope": "Synthetic fixtures only; no plugin implementation changes",
+  "referenceEdges": [
+    { "from": "CustomObject", "to": "FlexiPage", "reason": "View actionOverrides for Large and Small" },
+    { "from": "FlexiPage", "to": "CustomObject", "reason": "sobjectType" },
+    { "from": "FlexiPage", "to": "LightningComponentBundle", "reason": "componentInstance.componentName" },
+    { "from": "LightningComponentBundle", "to": "ApexClass", "reason": "@salesforce/apex import" },
+    { "from": "LightningComponentBundle", "to": "CustomField", "reason": "@salesforce/schema import" },
+    { "from": "ApexClass", "to": "CustomObject/CustomField", "reason": "Typed SOQL reads Probe__c" },
+    {
+      "from": "PermissionSet",
+      "to": "CustomObject/CustomField/ApexClass",
+      "reason": "Object, field and class permissions"
+    }
+  ],
+  "cases": [
+    {
+      "id": "minimal-object-page-cycle",
+      "status": "passed",
+      "realDeployId": "0Afg700000IFeqpCAD",
+      "components": 3,
+      "assertions": [
+        "checkOnly=false",
+        "View overrides persisted for Large and Small",
+        "CustomField and FlexiPage exist in Tooling API"
+      ]
+    },
+    {
+      "id": "delete-active-page",
+      "status": "expected-failure",
+      "realDeployId": "0Afg700000IFkHtCAL",
+      "reason": "Cannot delete an active Lightning page",
+      "recovery": "Reset View overrides to Default, then delete fixture",
+      "recoveryDeployId": "0Afg700000IFEQ6CAP"
+    },
+    {
+      "id": "apex-without-schema",
+      "status": "expected-failure",
+      "realDeployId": "0Afg700000IFuYzCAL",
+      "reason": "Invalid type: SDGraph_Expanded04__c"
+    },
+    {
+      "id": "lwc-without-apex-schema",
+      "status": "expected-failure",
+      "realDeployId": "0Afg700000IFcU4CAL",
+      "reason": "Unable to find Apex action class referenced as SDGraph_Expanded04Controller"
+    },
+    {
+      "id": "page-without-object-lwc",
+      "status": "expected-failure",
+      "realDeployId": "0Afg700000IFufRCAT",
+      "reason": "The object type SDGraph_Expanded04__c is invalid"
+    },
+    {
+      "id": "combined-without-runtime-permissions",
+      "status": "failed-at-runtime-test",
+      "realDeployId": "0Afg700000IFultCAD",
+      "componentErrors": 0,
+      "testErrors": 1,
+      "rollbackOnError": true,
+      "reason": "DML fields inaccessible in Apex API 67 user mode"
+    },
+    {
+      "id": "combined-with-permissions",
+      "status": "passed",
+      "realDeployId": "0Afg700000IFdoICAT",
+      "checkOnly": false,
+      "components": 8,
+      "componentErrors": 0,
+      "testsPassed": 1,
+      "testErrors": 0,
+      "controllerCoverage": { "locations": 3, "uncovered": 0 },
+      "retrieveId": "09Sg700000Vicm6EAB",
+      "assertions": [
+        "View overrides persisted for Large and Small",
+        "Page references expected object and LWC",
+        "Test grants the fixture permission set in its transaction and exercises user-mode insert and controller read"
+      ]
+    },
+    {
+      "id": "existing-object-preservation",
+      "status": "passed",
+      "baselineDeployId": "0Afg700000IF9ThCAL",
+      "stages": [
+        {
+          "operation": "Deploy Apex controller and test against existing schema",
+          "jobId": "0Afg700000IFw9PCAT",
+          "checkOnly": false,
+          "testsPassed": 1
+        },
+        { "operation": "Deploy LWC against existing Apex/schema", "jobId": "0Afg700000IFG1QCAX", "checkOnly": false },
+        {
+          "operation": "Deploy FlexiPage against existing LWC/object",
+          "jobId": "0Afg700000IFMqhCAH",
+          "checkOnly": false
+        },
+        {
+          "operation": "Activate View overrides and update PermissionSet; omit Sentinel field definition",
+          "jobId": "0Afg700000IEF02CAH",
+          "checkOnly": false,
+          "testsPassed": 1
+        }
+      ],
+      "retrieveId": "09Sg700000VkGZNEA3",
+      "assertions": [
+        "Object and fields existed before update",
+        "Existing sentinel record kept the same Id",
+        "Probe__c value remains before-update",
+        "Sentinel__c value remains must-survive despite its definition being omitted from the update payload",
+        "View overrides and LWC page references persist",
+        "Apex runtime test passes"
+      ]
+    }
+  ],
+  "cleanup": {
+    "status": "passed",
+    "firstExpandedScenarioDeployId": "0Afg700000IFxa5CAD",
+    "finalDeactivationDeployId": "0Afg700000IFykfCAD",
+    "finalDeletionDeployId": "0Afg700000IF4FUCA1",
+    "temporaryPermissionAssignmentsRemoved": 1,
+    "finalQueryCounts": {
+      "CustomObject": 0,
+      "FlexiPage": 0,
+      "LightningComponentBundle": 0,
+      "ApexClass": 0,
+      "PermissionSet": 0
+    },
+    "note": "The fixture record was removed with its synthetic object; no unrelated metadata was deployed or deleted."
+  },
+  "sources": [
+    "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-perms-enforcing.html"
+  ],
+  "graphImplications": [
+    "A reference SCC is not automatically an impossible deployment or a mandatory single wave.",
+    "This full chain admits co-deployment when the package supplies the dependencies.",
+    "An existing schema allows a staged Apex, LWC, page, activation plan.",
+    "An omitted dependency can be satisfied by target-org state; absence from the package is not proof of absence from the org.",
+    "Creation, activation, runtime access and deletion require distinct constraints.",
+    "API version and execution permissions belong in runtime evidence; compilation alone did not ensure a passing deployment test."
+  ],
+  "reproduction": {
+    "runner": "scripts/research/metadata-graph-probe.py",
+    "environment": [
+      "SF_TARGET_ORG: explicitly authorized disposable Developer org",
+      "SD_GRAPH_PROBE_DIR: isolated writable directory"
+    ],
+    "stages": ["init", "negative", "combined", "cleanup", "baseline", "update", "cleanup"],
+    "note": "Archive evidence after the first cleanup, before labels are reused. The runner issues real deploys, creates one synthetic record and temporarily assigns fixture permissions."
+  },
+  "limits": [
+    "No browser/UI rendering verification",
+    "No generalization to arbitrary reference cycles",
+    "No production-org test-level equivalence",
+    "No plugin wave executor exercised",
+    "Existing-object case uses a synthetic custom object, not an existing standard Account",
+    "Individual negative deploys can report only the first missing dependency",
+    "Object-level graph cycles and field dependencies are distinguished in the observations but not yet implemented in the plugin"
+  ],
+  "evidenceDirectories": ["/private/tmp/sd-graph-probe.iMJvdw", "/private/tmp/sd-graph-expanded-20261104/evidence"]
+}

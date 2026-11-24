@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "followUpDelivery": "docs/testing/generic-aura-unit-delivery-2026-11-05.json",
+  "status": "implemented-and-verified",
+  "scope": "First identity corrections from unplaced-diagnosis: FlexiPage local bundle/context identity, Apex lexical bindings, exact platform and sObject identities. No source mutation on retrieve or deploy.",
+  "baseline": "docs/testing/unplaced-diagnosis-2026-11-05.json",
+  "measurement": {
+    "before": {
+      "components": 4074,
+      "dependencies": 48678,
+      "dependencyBreakdown": {
+        "hard": 36990,
+        "soft": 11688,
+        "inferred": 0
+      },
+      "waves": 13,
+      "circularDependencies": 2,
+      "unplacedComponents": 754,
+      "estimatedTimeSeconds": 337
+    },
+    "after": {
+      "components": 4078,
+      "dependencies": 48873,
+      "dependencyBreakdown": {
+        "hard": 37185,
+        "soft": 11688,
+        "inferred": 0
+      },
+      "waves": 15,
+      "circularDependencies": 2,
+      "unplacedComponents": 707,
+      "estimatedTimeSeconds": 344
+    },
+    "newlyPlaced": [
+      "ApexClass:CommunitiesSelfRegController",
+      "ApexClass:CommunitiesSelfRegControllerTest",
+      "ApexClass:EinsteinVisionController",
+      "ApexClass:EinsteinVisionControllerTest",
+      "ApexClass:EmailManager",
+      "ApexClass:JT_ErrorMessageUtil",
+      "ApexClass:JT_ErrorMessageUtil_Test",
+      "ApexClass:JT_ExecutionStateManager",
+      "ApexClass:JT_ExecutionStateManager_Test",
+      "ApexClass:JWT",
+      "ApexClass:NineFinder",
+      "ApexClass:SiteRegisterController",
+      "ApexClass:SiteRegisterControllerTest",
+      "ApexClass:SoftphoneProviderController",
+      "ApexClass:SoftphoneProviderControllerTest",
+      "ApexClass:SoftphoneProviderHelper",
+      "ApexClass:SoftphoneProviderHelperTest",
+      "ApexClass:TestOpportunityChangeTrigger",
+      "ApexClass:TriggerHandler",
+      "ApexClass:TriggerHandler_Test",
+      "ApexClass:VATController",
+      "ApexClass:fflib_IDGenerator",
+      "ApexClass:fflib_IDGeneratorTest",
+      "ApexClass:fflib_Inheritor",
+      "AuraDefinitionBundle:Books4EveryoneHome",
+      "AuraDefinitionBundle:Books4EveryoneMissingAuthors",
+      "AuraDefinitionBundle:Books4EveryoneRecommendations",
+      "AuraDefinitionBundle:Bot",
+      "AuraDefinitionBundle:DaysOnMarketEstimator",
+      "AuraDefinitionBundle:EinsteinVision",
+      "AuraDefinitionBundle:EinsteinVisionCard",
+      "AuraDefinitionBundle:EinsteinVisionDashboard",
+      "AuraDefinitionBundle:EinsteinVisionDataset",
+      "AuraDefinitionBundle:Map",
+      "AuraDefinitionBundle:MapCard",
+      "AuraDefinitionBundle:MortgageAmortizationChart",
+      "AuraDefinitionBundle:MortgageCalculator",
+      "AuraDefinitionBundle:MortgageCalculatorCard",
+      "AuraDefinitionBundle:MyContactList",
+      "AuraDefinitionBundle:PercentReturnRange",
+      "AuraDefinitionBundle:PictureGalleryCard",
+      "AuraDefinitionBundle:PriceRange",
+      "AuraDefinitionBundle:PropertyDaysOnMarketChart",
+      "AuraDefinitionBundle:PropertyListDaysOnMarketChart",
+      "AuraDefinitionBundle:PropertySummary",
+      "AuraDefinitionBundle:PropertyTileList",
+      "AuraDefinitionBundle:ReCaptcha",
+      "AuraDefinitionBundle:RecordMap",
+      "AuraDefinitionBundle:SearchBar",
+      "AuraDefinitionBundle:SimilarProperties",
+      "AuraDefinitionBundle:SmartPriceCalculator",
+      "AuraDefinitionBundle:TestComponent1",
+      "AuraDefinitionBundle:Towermap",
+      "AuraDefinitionBundle:accDisplay",
+      "AuraDefinitionBundle:accEdit",
+      "CustomTab:Command_Center",
+      "CustomTab:Einstein_Vision",
+      "CustomTab:House_Explorer",
+      "CustomTab:Property_Explorer1",
+      "FlexiPage:Command_Center",
+      "FlexiPage:Einstein_Vision",
+      "FlexiPage:House_Explorer1",
+      "FlexiPage:Property_Explorer",
+      "VisualforcePage:CommunitiesSelfReg",
+      "VisualforcePage:VATRateForm"
+    ],
+    "newlyBlocked": [
+      "ApexClass:AccountTriggerHandler",
+      "ApexClass:CaseService",
+      "ApexClass:ContactsTodayController",
+      "ApexClass:HandlerFindAccount",
+      "ApexClass:HandlerFindContact",
+      "ApexClass:HandlerFindProperties",
+      "ApexClass:HandlerFindPropertiesByBedrooms",
+      "ApexClass:HandlerMyOpenCases",
+      "ApexClass:OlderAccountsUtility",
+      "ApexClass:SoftphoneContactSearchController",
+      "ApexClass:TrailLoop",
+      "ApexClass:fflib_MatchersReturnValue",
+      "ApexClass:fflib_MethodCountRecorder",
+      "ApexClass:fflib_SObjectMocks",
+      "CustomTab:App_Filtered_View",
+      "FlexiPage:App_Filtered_View"
+    ],
+    "newComponents": [
+      "AuraDefinitionBundle:TestApp",
+      "AuraDefinitionBundle:demoAdapterOut",
+      "AuraDefinitionBundle:harnessApp",
+      "AuraDefinitionBundle:testLightningApp"
+    ],
+    "resolutionCounts": {
+      "target-unknown": 603,
+      "target-present": 516,
+      "platform-contract": 11
+    }
+  },
+  "explanation": [
+    "67 previously unplaced components now have waves.",
+    "16 previously placed components are now conservatively blocked: 14 Apex consumers gained previously missed typed dependencies on blocked objects or fflib classes; App_Filtered_View and its tab now expose unresolved filterListCard/Chatter dependencies.",
+    "Four additional Aura .app definitions enter the inventory, all unplaced. Counts therefore change from4074/754 to4078/707; compare identities rather than subtracting totals alone.",
+    "Target-unknown observations decrease from648 to603; unknown is not a claim of absence."
+  ],
+  "delivered": [
+    "Pure post-scan FlexiPage identity resolution over all packages, with ambiguous/missing names preserved and partial dependency details safely unioned.",
+    "Record.Field resolves through sobjectType; relationship paths/missing context remain unresolved.",
+    "Namespaced UI refs preserved; 12 exact documented framework contracts replace blanket namespace skipping.",
+    "Apex binding extraction excludes inline-query/DML tokens, scopes variables/parameters/foreach/setter values, handles nested interfaces and local inherited field bindings, preserves real custom type dependencies.",
+    "Exact known platform Apex symbols and standard sObject identities are distinguished from custom Apex. sObject recognition still requires local or target evidence.",
+    "Aura/LWC primary files obey forceignore before reading or becoming positive inventory evidence; Aura applications supported without substituting ignored primary files."
+  ],
+  "validation": [
+    {
+      "command": "npx mocha 'test/unit/**/*.test.ts'",
+      "result": "2019 passing",
+      "log": "/private/tmp/sd-ui-apex-final-tests.log"
+    },
+    {
+      "command": "npx tsc -p .",
+      "result": "passed"
+    },
+    {
+      "check": "Touched-file ESLint, Prettier, git diff --check",
+      "result": "No errors; one sequential-await warning in bundle primary source selection"
+    },
+    {
+      "check": "Real source regressions",
+      "result": "Original6 lexical false positives and11 subsequently discovered regression samples removed; UI samples bind accDisplay/accEdit to Aura and Record.OwnerId to the page object"
+    },
+    {
+      "check": "Full scanner integration",
+      "result": "Multi-package inventory, forceignored primary files, unknown namespaces and field context verified; final real scan0errors/0warnings"
+    },
+    {
+      "command": "node bin/run.js analyze --source-path /private/tmp/sd-api60-experiment-q102cmvq --target-org <connected-developer-org> --output /private/tmp/sd-ui-apex-final-analysis.json --json",
+      "result": "4078 components,48873 dependencies,15 waves,707 unplaced,2 cycles"
+    }
+  ],
+  "reviews": [
+    "Independent reviewer found partial dependencyDetails could drop original dependencies; fixed with union and provenance-preservation regression.",
+    "Before/after real census exposed new lexical false positives from DML, unbraced foreach and inherited fields; fixed and regression-tested before final measurement."
+  ],
+  "sources": [
+    "src/dependencies/platform-reference-contracts.ts",
+    "src/services/scanners/standard-sobject-identities.ts",
+    "docs/testing/unresolved-references-research/mixed-aura-cycle-probe.json"
+  ],
+  "limits": [
+    "Apex extraction remains lexical, not a compiler.",
+    "Raw unknown namespaces, runtime_sales/lst/Chatter feature components and other unsupported platform refs remain blocking.",
+    "Both mixed Speaker and fflib cycles remain unresolved in the planner; no cycle policy expanded in this slice.",
+    "Layout aliases, BusinessProcess scanner gaps, custom metadata type access and QuickAction relationship resolution remain separate backlog items."
+  ],
+  "next": "Integrate the bounded Speaker co-deployment pattern supported by existing real and cold-fixture evidence, preserving external blockers; then address remaining identity/scanner gaps."
+}

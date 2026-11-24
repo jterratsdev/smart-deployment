@@ -1,0 +1,422 @@
+{
+  "counts": {
+    "manifestMemberOccurrences": 3794,
+    "manifestMetadataTypeLabels": 127,
+    "manifestTypeLabelsMappedByKnownAliasOrAggregate": 2,
+    "manifestTypeLabelsWithoutExactMatchAfterKnownAliases": 102,
+    "manifestTypesWithExactInventoryTypeMatch": 23,
+    "manifestTypesWithoutExactInventoryTypeMatch": 104,
+    "manifestWildcardMembers": [],
+    "retrievedPhysicalFilesIncludingBundleAssets": 9254,
+    "retrievedNonHiddenFilesIncludingBundleAssets": 9250,
+    "hiddenAppleDoubleResourceFiles": 4,
+    "scannerErrors": 5,
+    "scannerInventoryComponents": 3945,
+    "scannerInventoryDistinctComponentTypes": 25,
+    "unplacedComponents": 833,
+    "unresolvedConsumerReferenceOccurrences": 37300,
+    "unresolvedDistinctReferenceIdentities": 2507
+  },
+  "coverageInterpretation": {
+    "aggregateOrAliasExamples": [
+      {
+        "evidence": "src/services/metadata-scanner-service.ts:336-384",
+        "manifestType": "ApexPage",
+        "scannerOutputType": "VisualforcePage"
+      },
+      {
+        "evidence": "src/services/metadata-scanner-service.ts:365-384",
+        "manifestType": "ApexComponent",
+        "scannerOutputType": "VisualforceComponent"
+      },
+      {
+        "evidence": "src/services/scanners/additional-metadata-scanner.ts:27-35; one labels/CustomLabels.labels-meta.xml container",
+        "manifestType": "CustomLabel",
+        "scannerOutputType": "CustomLabels"
+      }
+    ],
+    "emptyContainers": {
+      "MatchingRulesFiles": 6,
+      "MatchingRulesWithZeroParsedRules": 6,
+      "distinctMissingRuleIdentities": 3,
+      "duplicateRuleMissingLocalRuleErrorIncidences": 5,
+      "evidence": [
+        "force-app/main/default/matchingRules/*.matchingRule-meta.xml each contains only an empty <MatchingRules/> root",
+        "src/services/metadata-scanner-service.ts:272-279 scans these as MatchingRules container components; src/services/scanners/data-quality-rule-scanner.ts:36-58 preserves empty containers"
+      ],
+      "fiveErrorIncidences": [
+        "DuplicateRule Lead.Standard_Lead_Duplicate_Rule references missing local matching rule Contact.Standard_Contact_Match_Rule_v1_1",
+        "DuplicateRule Lead.Standard_Lead_Duplicate_Rule references missing local matching rule Lead.Standard_Lead_Match_Rule_v1_0",
+        "DuplicateRule Contact.Standard_Contact_Duplicate_Rule references missing local matching rule Contact.Standard_Contact_Match_Rule_v1_1",
+        "DuplicateRule Contact.Standard_Contact_Duplicate_Rule references missing local matching rule Lead.Standard_Lead_Match_Rule_v1_0",
+        "DuplicateRule Account.Standard_Account_Duplicate_Rule references missing local matching rule Account.Standard_Account_Match_Rule_v1_0"
+      ],
+      "manifestPluralMatchingRulesMembers": 6
+    },
+    "sourceAndBundles": {
+      "caveat": "Bundle directory assets (JS/CSS/HTML/SVG/PNG/etc.) are part of physical file count, not independent graph components; scanned bundles are directory-level units.",
+      "components": {
+        "ApexClass": 308,
+        "ApexTrigger": 14,
+        "AuraDefinitionBundle": 88,
+        "DigitalExperienceBundle": 1,
+        "LightningComponentBundle": 39,
+        "VisualforceComponent": 4,
+        "VisualforcePage": 55
+      }
+    },
+    "standardAndOrgMetadata": {
+      "caveat": "Unresolved identity alone does not prove missing local metadata. Examples include standard fields, standard objects, standard quick actions/apps, and Apex/platform symbols. 32,873 of 37,300 unresolved consumer occurrences originate in profiles and 3,450 in layouts; profile parser emits LightningApp dependencies (security-metadata-scanner.ts:14-46).",
+      "unresolvedConsumersByType": {
+        "Layout": 3450,
+        "Profile": 32873
+      },
+      "unresolvedRefPrefixCounts": {
+        "ApexClass": 298,
+        "CustomField": 17,
+        "CustomObject": 33,
+        "LightningApp": 32,
+        "LightningComponentBundle": 42,
+        "QuickAction": 33,
+        "WebLink": 4,
+        "untyped": 1987
+      }
+    },
+    "strictTypeNameOverlap": {
+      "caveat": "Do not interpret 102 exact-name misses as 102 wholly unsupported types: ApexPage/ApexComponent are emitted as VisualforcePage/VisualforceComponent; CustomLabel is aggregated into CustomLabels; other types may be embedded in parent files, represented by standard/org metadata, or be outside graph node granularity.",
+      "matched": [
+        "ApexClass",
+        "ApexTrigger",
+        "AuraDefinitionBundle",
+        "BrandingSet",
+        "CustomField",
+        "CustomLabels",
+        "CustomObject",
+        "CustomSite",
+        "DigitalExperienceBundle",
+        "DuplicateRule",
+        "EmailTemplate",
+        "EmbeddedServiceConfig",
+        "FlexiPage",
+        "Flow",
+        "Layout",
+        "LightningComponentBundle",
+        "MatchingRules",
+        "Network",
+        "PermissionSet",
+        "Profile",
+        "Queue",
+        "SharingRules",
+        "StandardValueSet"
+      ],
+      "missingExactTypeLabels": [
+        "ApexComponent",
+        "ApexEmailNotifications",
+        "ApexPage",
+        "AppMenu",
+        "ApprovalProcess",
+        "AssignmentRule",
+        "AssignmentRules",
+        "Audience",
+        "AuthProvider",
+        "AutoResponseRules",
+        "BusinessProcess",
+        "CallCenter",
+        "CanvasMetadata",
+        "Certificate",
+        "CleanDataService",
+        "Community",
+        "CommunityTemplateDefinition",
+        "CommunityThemeDefinition",
+        "CompactLayout",
+        "ConnectedApp",
+        "ContentAsset",
+        "CorsWhitelistOrigin",
+        "CspTrustedSite",
+        "CustomApplication",
+        "CustomLabel",
+        "CustomMetadata",
+        "CustomObjectTranslation",
+        "CustomTab",
+        "Dashboard",
+        "DigitalExperience",
+        "DigitalExperienceConfig",
+        "Document",
+        "EmailServicesFunction",
+        "EmbeddedServiceBranding",
+        "EmbeddedServiceLiveAgent",
+        "EscalationRule",
+        "EscalationRules",
+        "ExperienceBundle",
+        "ExternalClientApplication",
+        "ExternalCredential",
+        "ExternalDataSource",
+        "ExternalServiceRegistration",
+        "ExtlClntAppConfigurablePolicies",
+        "ExtlClntAppGlobalOauthSettings",
+        "ExtlClntAppOauthConfigurablePolicies",
+        "ExtlClntAppOauthSettings",
+        "FieldRestrictionRule",
+        "FieldSet",
+        "FlowDefinition",
+        "GlobalValueSet",
+        "Group",
+        "HomePageLayout",
+        "IframeWhiteListUrlSettings",
+        "InstalledPackage",
+        "KeywordList",
+        "Letterhead",
+        "ListView",
+        "LiveChatAgentConfig",
+        "LiveChatButton",
+        "LiveChatDeployment",
+        "ManagedContentType",
+        "ManagedTopics",
+        "MatchingRule",
+        "ModerationRule",
+        "NamedCredential",
+        "NavigationMenu",
+        "NetworkBranding",
+        "NotificationTypeConfig",
+        "PathAssistant",
+        "PermissionSetGroup",
+        "PlatformCachePartition",
+        "PlatformEventChannelMember",
+        "PostTemplate",
+        "PresenceUserConfig",
+        "QueueRoutingConfig",
+        "QuickAction",
+        "RecordType",
+        "RemoteSiteSetting",
+        "Report",
+        "ReportType",
+        "RestrictionRule",
+        "Role",
+        "ServiceChannel",
+        "ServicePresenceStatus",
+        "Settings",
+        "SiteDotCom",
+        "Skill",
+        "StaticResource",
+        "Territory2",
+        "Territory2Model",
+        "Territory2Rule",
+        "Territory2Type",
+        "TopicsForObjects",
+        "TransactionSecurityPolicy",
+        "Translations",
+        "UiViewDefinition",
+        "UserCriteria",
+        "ValidationRule",
+        "WebLink",
+        "WorkSkillRouting",
+        "Workflow",
+        "WorkflowAlert",
+        "WorkflowFieldUpdate",
+        "WorkflowFlowAutomation"
+      ]
+    }
+  },
+  "genuineLocalCoverageGaps": [
+    {
+      "distinctReferences": 3,
+      "errorIncidences": 5,
+      "evidence": [
+        "manifest/package.xml:2849-2860",
+        "force-app/main/default/duplicateRules/Lead.Standard_Lead_Duplicate_Rule.duplicateRule-meta.xml:8-15",
+        "force-app/main/default/matchingRules/Lead.matchingRule-meta.xml:1-2",
+        "src/services/metadata-scanner-service.ts:272-279",
+        "src/services/scanners/data-quality-rule-scanner.ts:41-58"
+      ],
+      "impactEvidence": "Five scan errors are emitted because local DuplicateRule files reference those rules while all local MatchingRules containers have no rule children. This is a retrieval completeness gap, not a scanner registration gap: the plural container scanner is registered, but its content is empty.",
+      "localDefinitionCount": 0,
+      "manifestMembers": [
+        "Account.Standard_Account_Match_Rule_v1_0",
+        "Contact.Standard_Contact_Match_Rule_v1_1",
+        "Lead.Standard_Lead_Match_Rule_v1_0"
+      ],
+      "metadataType": "MatchingRule (singular)",
+      "officialDocNote": "Salesforce Metadata API Developer Guide documents singular MatchingRule as a component with .matchingRule suffix in matchingRules folder, distinct from repository plural MatchingRules XML container representation.",
+      "officialDocumentation": "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_meta.pdf#page=410",
+      "priority": "P0",
+      "relatedEmptyPluralContainers": 6
+    },
+    {
+      "dependencyReferencesUnresolved": 33,
+      "evidence": [
+        "manifest/package.xml:3079-3116",
+        "force-app/main/default/quickActions/*.quickAction-meta.xml (38 files)",
+        "src/services/scanners/experience-metadata-scanner.ts:15-34 emits QuickAction refs from layouts; 47-63 emits them from FlexiPages",
+        "no QuickAction file scanner registration in src/services/metadata-scanner-service.ts"
+      ],
+      "manifestMembers": 38,
+      "metadataType": "QuickAction",
+      "priority": "P1",
+      "retrievedFiles": 38,
+      "scannerRegistered": false
+    },
+    {
+      "dependencyReferencesUnresolved": 32,
+      "evidence": [
+        "manifest/package.xml: CustomApplication type section near line 668",
+        "force-app/main/default/applications/*.app-meta.xml (34 files)",
+        "src/services/scanners/security-metadata-scanner.ts:14-46 emits LightningApp refs from Profiles; no application scanner registration in src/services/metadata-scanner-service.ts"
+      ],
+      "manifestMembers": 34,
+      "metadataType": "CustomApplication / LightningApp",
+      "priority": "P1",
+      "retrievedFiles": 34,
+      "scannerRegistered": false
+    },
+    {
+      "dependencyReferencesUnresolved": 4,
+      "evidence": [
+        "manifest/package.xml: WebLink type section",
+        "force-app/main/default/objects/*/webLinks/*.webLink-meta.xml (6 files)",
+        "src/services/scanners/experience-metadata-scanner.ts:15-34 emits WebLink refs from Layouts; no WebLink scanner registration in src/services/metadata-scanner-service.ts"
+      ],
+      "manifestMembers": 6,
+      "metadataType": "WebLink",
+      "priority": "P2",
+      "retrievedFiles": 6,
+      "scannerRegistered": false
+    },
+    {
+      "dependencyReferencesUnresolved": "not isolated as a unique typed prefix in inventory",
+      "evidence": [
+        "manifest/package.xml: Role type section",
+        "force-app/main/default/roles/*.role-meta.xml (18 files)",
+        "scanner type union includes Role, but no role file scanner registration in src/services/metadata-scanner-service.ts"
+      ],
+      "manifestMembers": 18,
+      "metadataType": "Role",
+      "priority": "P2",
+      "retrievedFiles": 18,
+      "scannerRegistered": false
+    },
+    {
+      "dependencyReferencesUnresolved": 5,
+      "evidence": [
+        "manifest/package.xml: RecordType section",
+        "src/services/scanners/experience-metadata-scanner.ts:47-71 emits RecordType refs from FlexiPages; no RecordType scanner registration in src/services/metadata-scanner-service.ts"
+      ],
+      "manifestMembers": 8,
+      "metadataType": "RecordType",
+      "priority": "P2",
+      "retrievedFiles": "included in object/metadata source format",
+      "scannerRegistered": false
+    }
+  ],
+  "inputs": {
+    "inventory": "/private/tmp/sd-unresolved-research-20261104/inventory.json",
+    "manifest": "/private/tmp/sd-graph-research.dIb4dq/manifest/package.xml"
+  },
+  "knownGaps": [
+    "No Salesforce org state was available to decide whether empty MatchingRules source means standard rules intentionally excluded or a retrieve omission; however the manifest explicitly requests singular MatchingRule members, and the local DuplicateRule files reference those exact identities, so these are missing from this retrieved snapshot.",
+    "Unregistered status can be proven from scanner registry sources and local file families; whether each type should become a deployable graph node is a product/modeling decision.",
+    "The manifest has 3,794 member occurrences while graph scanner emits 3,945 nodes; these denominators are incomparable because of custom-field expansion, compound/bundle grouping, aliases, standard objects, and container records."
+  ],
+  "methodology": [
+    "Parsed package.xml <types>/<members> entries and compared exact metadata type names with inventory component.type values; exact type overlap is only a strict floor because Salesforce source aliases, aggregate files, standard metadata, and containers do not map 1:1 to graph nodes.",
+    "Counted files recursively under force-app/main/default; this includes bundle assets and auxiliary source files, so file count is not a metadata-component count.",
+    "Classified concrete local omissions by comparing manifest members, retrieved paths, parser-emitted dependency identities, and scanner registrations. No repository files were modified."
+  ],
+  "recommendedTestsAndPriorities": [
+    {
+      "priority": 1,
+      "test": "Add a retrieve-to-scanner fixture where package.xml includes QuickAction, CustomApplication, and WebLink definitions that are referenced by a Layout/Profile/FlexiPage; assert each retrieved definition is a node and the reference resolves. Add Role and RecordType if graph node support is intended."
+    },
+    {
+      "priority": 2,
+      "test": "Keep MatchingRule (singular) and MatchingRules (plural) cases separate: a package with a declared singular rule should yield parsed rule facts; an empty plural container should remain a valid empty container; DuplicateRule local-missing remains for truly absent definitions."
+    },
+    {
+      "priority": 3,
+      "test": "Create a coverage audit invariant comparing retrieve-manifest components against registered scanner/aggregate mappings and report counts by (scanned, aggregate, standard/org, bundle asset, empty container, unregistered local file, absent retrieve member)."
+    }
+  ],
+  "scannerInventoryComponentsByType": {
+    "ApexClass": 308,
+    "ApexTrigger": 14,
+    "AuraDefinitionBundle": 88,
+    "BrandingSet": 1,
+    "CustomField": 2565,
+    "CustomLabels": 1,
+    "CustomObject": 299,
+    "CustomSite": 6,
+    "DigitalExperienceBundle": 1,
+    "DuplicateRule": 3,
+    "EmailTemplate": 32,
+    "EmbeddedServiceConfig": 1,
+    "FlexiPage": 66,
+    "Flow": 24,
+    "Layout": 153,
+    "LightningComponentBundle": 39,
+    "MatchingRules": 6,
+    "Network": 6,
+    "PermissionSet": 15,
+    "Profile": 55,
+    "Queue": 2,
+    "SharingRules": 157,
+    "StandardValueSet": 44,
+    "VisualforceComponent": 4,
+    "VisualforcePage": 55
+  },
+  "snapshot": "/private/tmp/sd-graph-research.dIb4dq",
+  "title": "Retrieve-to-scanner coverage audit",
+  "unplacedComponentsByType": {
+    "ApexClass": 225,
+    "ApexTrigger": 13,
+    "AuraDefinitionBundle": 66,
+    "CustomField": 168,
+    "CustomObject": 5,
+    "DuplicateRule": 2,
+    "EmailTemplate": 15,
+    "FlexiPage": 48,
+    "Flow": 5,
+    "Layout": 153,
+    "LightningComponentBundle": 7,
+    "PermissionSet": 7,
+    "Profile": 55,
+    "SharingRules": 33,
+    "VisualforceComponent": 2,
+    "VisualforcePage": 29
+  },
+  "unresolvedAndUnplacedInterpretation": {
+    "unplaced": "833 graph nodes are unplaced (most frequent types: ApexClass 225, CustomField 168, Layout 153, AuraDefinitionBundle 66, Profile 55, FlexiPage 48, SharingRules 33). This is a wave/cycle placement outcome, not a direct scanner coverage metric; presentation explicitly describes unplaced as circular dependencies (src/presentation/analyze-command-presenter.ts:24-25).",
+    "unresolved": "2,507 distinct missing reference identities include a mixture of true retrieved-but-unscanned local definitions (QuickAction, LightningApp, WebLink), standard/org definitions and parser/type-resolution artifacts. They cannot be summarized as 2,507 unsupported metadata types."
+  },
+  "unresolvedConsumerOccurrencesBySourceType": {
+    "ApexClass": 593,
+    "ApexTrigger": 26,
+    "AuraDefinitionBundle": 152,
+    "EmailTemplate": 18,
+    "FlexiPage": 114,
+    "Flow": 2,
+    "Layout": 3450,
+    "PermissionSet": 13,
+    "Profile": 32873,
+    "SharingRules": 30,
+    "VisualforceComponent": 1,
+    "VisualforcePage": 28
+  },
+  "unresolvedReferencesByPrefixOrUntypedIdentity": {
+    "ApexClass": 298,
+    "CustomField": 17,
+    "CustomMetadata": 2,
+    "CustomObject": 33,
+    "LightningApp": 32,
+    "LightningComponentBundle": 42,
+    "QuickAction": 33,
+    "RecordType": 5,
+    "VisualforceComponent": 6,
+    "WebLink": 4,
+    "c": 38,
+    "flexipage": 2,
+    "force": 3,
+    "forceCommunity": 3,
+    "lightning": 1,
+    "lightningsnapin": 1,
+    "untyped": 1987
+  }
+}

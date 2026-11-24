@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-04",
+  "followUpDelivery": "docs/testing/component-api-version-policy-2026-11-04.json",
+  "status": "implemented-and-locally-verified",
+  "audit": "docs/testing/plugin-contract-audit-2026-11-04.json",
+  "scope": "First two P0 items: exact deployment scope and source-format XML validation. No release or org deployment in this slice.",
+  "delegation": {
+    "scope": "Commit scope service, manifest validation helper and unit tests",
+    "xml": "XML validator, XML helpers and tests; read-only retrieve census",
+    "staging": "Scoped source selection, forceignore staging and tests",
+    "parent": "Analysis/reference resolution integration, execution wiring, manifest guard, integration tests, documentation and final validation",
+    "review": "Separate read-only scope review found missing GenAiPlannerBundle staging support; corrected and regression tested"
+  },
+  "delivered": [
+    "Explicit includedComponents is an exact boundary, including empty arrays. Contradictory lists, malformed component IDs and unknown components fail closed.",
+    "Legacy commit selection and additive inclusion remain available without an explicit includedComponents boundary.",
+    "Scoped graph rebuild preserves external dependencies and details and discards stale execution projections.",
+    "Local prerequisites excluded by scope remain blocking and cannot be satisfied by positive target observations, including after reference refresh.",
+    "Scoped execution stages each wave's selected source, companion files and supported bundles. Objects do not copy excluded children; fields do not copy siblings or the parent definition.",
+    "Unknown wave members, missing sources, selected forceignored sources, path escapes and symlinks fail closed.",
+    "Legacy source-edit cycle remediation is explicitly blocked for scoped deployments.",
+    "XML syntax uses fast-xml-parser validation. Recognized source suffixes use actual parsed roots; prefixed roots, comments and CDATA are handled structurally.",
+    "Decomposed CustomField, RecordType and WebLink metadata is no longer treated as CustomObject. Retrieved standard objects and qualified field references avoid confirmed false positives."
+  ],
+  "verification": [
+    {
+      "command": "npx tsc -p .",
+      "result": "passed"
+    },
+    {
+      "command": "npx mocha 'test/unit/**/*.test.ts'",
+      "result": "1954 passing",
+      "rawLog": "/private/tmp/sd-p0-final-unit-tests.log"
+    },
+    {
+      "command": "npx mocha test/commit-scoped-deployments.nut.ts",
+      "result": "1 passing; validates generated commit manifest and CI preset boundary",
+      "rawLog": "/private/tmp/sd-p0-scope-nut.log"
+    },
+    {
+      "command": "node bin/run.js validate --source-path /private/tmp/sd-graph-research.dIb4dq --scope-manifest /private/tmp/sd-p0-empty-scope.json --json",
+      "input": { "schemaVersion": 1, "scope": { "includedComponents": [] } },
+      "result": { "status": 0, "success": true, "components": 0, "waves": 0, "included": [] },
+      "rawLog": "/private/tmp/sd-p0-empty-cli.json"
+    },
+    {
+      "check": "Salesforce CLI source conversion of staged CustomField-only and CustomObject-only packages",
+      "result": "Field-only converted object contains Amount__c without Secret__c or the parent definition. Object-only conversion contains the parent definition without either field. No structural stub required.",
+      "artifacts": "/private/tmp/sd-convert-scoped-mZ5bDl/"
+    },
+    {
+      "check": "Read-only XML census of real retrieve",
+      "result": "5565 inspected; 5433 valid; 132 failures solely from existing API <40 policy",
+      "artifact": "docs/testing/p0-xml-census-2026-11-04.json"
+    },
+    {
+      "check": "Touched-file ESLint, Prettier and git diff --check",
+      "result": "No errors; complexity and sequential-await warnings remain in orchestration/staging. No lint suppressions added."
+    }
+  ],
+  "limits": [
+    "XML checks are partial, not complete XSD or target-org validation; 2296 retrieved documents receive syntax-only validation.",
+    "API versions below 40 remain blocked by existing policy.",
+    "Scoped staging operates at component-owned file/bundle granularity. Individual members sharing an aggregate XML document are not split; current container identities retain their whole-file semantics.",
+    "Unsupported directory-backed bundle types fail explicitly rather than expanding source selection.",
+    "No claim that the full retrieve can deploy: existing graph, lifecycle and target readiness blockers are outside these two P0 fixes."
+  ],
+  "nextPriorities": [
+    "Remaining graph cycles and actionable plan explanations",
+    "Installable provider-specific agent guidance that appends to existing instructions",
+    "MatchingRules, DuplicateRule and other deferred lifecycle execution evidence"
+  ]
+}

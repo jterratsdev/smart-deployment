@@ -1,0 +1,313 @@
+{
+  "title": "Code and UI unresolved-reference classification",
+  "scope": "Read-only classification of unresolved edges whose consumers are ApexClass, ApexTrigger, AuraDefinitionBundle, FlexiPage, VisualforcePage, VisualforceComponent, EmailTemplate, or Flow in the supplied metadata snapshot.",
+  "snapshot": "/private/tmp/sd-graph-research.dIb4dq",
+  "reproducibility": {
+    "inputs": [
+      "/private/tmp/sd-unresolved-research-20261104/inventory.json",
+      "/private/tmp/sd-unresolved-research-20261104/summary.json"
+    ],
+    "summary_totals": {
+      "components": 3945,
+      "unresolved_reference_labels": 2507,
+      "unresolved_edges": 37300
+    },
+    "counts_method": "For each entry in inventory.unresolved, count each consumer entry as one unresolved edge and group by consumer component type; count distinct unresolved.reference strings per consumer type. Repeated consumer uses across files therefore add edges, not distinct labels."
+  },
+  "counts_by_consumer": {
+    "ApexClass": {
+      "unresolved_edges": 593,
+      "distinct_reference_labels": 298
+    },
+    "ApexTrigger": {
+      "unresolved_edges": 26,
+      "distinct_reference_labels": 21
+    },
+    "AuraDefinitionBundle": {
+      "unresolved_edges": 152,
+      "distinct_reference_labels": 62
+    },
+    "FlexiPage": {
+      "unresolved_edges": 114,
+      "distinct_reference_labels": 47
+    },
+    "VisualforcePage": {
+      "unresolved_edges": 28,
+      "distinct_reference_labels": 9
+    },
+    "VisualforceComponent": {
+      "unresolved_edges": 1,
+      "distinct_reference_labels": 1
+    },
+    "EmailTemplate": {
+      "unresolved_edges": 18,
+      "distinct_reference_labels": 6
+    },
+    "Flow": {
+      "unresolved_edges": 2,
+      "distinct_reference_labels": 2
+    }
+  },
+  "findings": [
+    {
+      "id": "aura-c-namespace-normalization",
+      "classification": "proven local identity missed by graph lookup",
+      "confidence": "high",
+      "quantification": {
+        "candidate_edges": 40,
+        "candidate_distinct_labels": 34,
+        "local_component_names": [
+          "AssetClassSelector",
+          "CinepolisBanner",
+          "CinepolisNavMenu",
+          "EinsteinVision",
+          "EinsteinVisionDataset",
+          "FormattedDate",
+          "FundInfoPopup",
+          "FundTile",
+          "Map",
+          "MortgageCalculator",
+          "Paginator",
+          "PictureCarousel",
+          "PropertyPaginator",
+          "PropertyTile",
+          "Rating",
+          "SearchBar",
+          "SectorSelector",
+          "SmartHome",
+          "SmartLights",
+          "SmartLocks",
+          "SmartThermostat",
+          "campingHeader",
+          "campingList",
+          "campingListForm",
+          "campingListItem",
+          "dialPad",
+          "expenseItem",
+          "expensesList",
+          "helloMessage",
+          "phoneToolbar",
+          "statusDropdown",
+          "svg",
+          "ticker",
+          "toast"
+        ]
+      },
+      "evidence": "All 40 edges have references shaped c:c:<Component>; stripping the Aura default namespace wrapper gives component names present as AuraDefinitionBundle IDs. Examples: c:c:dialPad -> AuraDefinitionBundle:dialPad; c:c:svg -> AuraDefinitionBundle:svg; c:c:campingHeader -> AuraDefinitionBundle:campingHeader. These are actual local custom Aura components, not external dependencies. Reference grammar is default namespace c plus bundle component; graph reference currently adds an extra c segment.",
+      "risk": "Treating these as external/ignorable hides real deployment ordering edges and may allow a consumer bundle to deploy before its child component.",
+      "proposed_regression": "Add tests that resolve <c:Child> and implements=\"c:Interface\" to the local Aura bundle identity and avoid c:c:<name> IDs; cover case-sensitive component name preservation."
+    },
+    {
+      "id": "aura-platform-interfaces-and-tags",
+      "classification": "Salesforce platform-provided interfaces/components mixed with actual references",
+      "confidence": "high",
+      "quantification": {
+        "AuraDefinitionBundle_edges_total": 152,
+        "platform_interface_examples": [
+          "flexipage:availableForAllPageTypes (29)",
+          "force:hasRecordId (17)",
+          "flexipage:availableForRecordHome (7)",
+          "force:appHostable (5)",
+          "forceCommunity:availableForAllPageTypes (7)"
+        ],
+        "local_controller_examples": [
+          "Books4EveryoneHomeController",
+          "EinsteinVisionController",
+          "FundController",
+          "PropertyController"
+        ]
+      },
+      "evidence": "The bundled Aura components implement platform interfaces in flexipage:/force:/forceCommunity: namespaces, while controller names are separate ApexClass edges; Books4EveryoneHomeController and EinsteinVisionController are present in local component IDs. Sample path: force-app/main/default/aura/quickContact/quickContact.cmp.",
+      "risk": "Namespace-aware classification is required: platform interface references are not local component bundles, but a custom c: component reference is usually a local lookup candidate. Excluding the entire consumer type would drop genuine edges."
+    },
+    {
+      "id": "flexipage-platform-components",
+      "classification": "platform-namespace UI references by strong inference; exact org availability not queried",
+      "confidence": "medium-high",
+      "quantification": {
+        "edges": 114,
+        "distinct_labels": 47,
+        "notable_platform_bundles": [
+          "forceCommunity:seoAssistant",
+          "runtime_sales_activities:activityPanel",
+          "runtime_sales_social:socialPanel",
+          "runtime_sales_merge:mergeCandidatesPreviewCard",
+          "flowruntime:interview",
+          "home:assistant",
+          "console:history",
+          "notes:utilityBarNoteList"
+        ]
+      },
+      "evidence": "FlexiPage componentInstance/componentName entries use namespace:name names. Example Field_Sales_App.flexipage-meta.xml line 30 contains flexipage:filterListCard; the cinepolis community pages reference forceCommunity and other platform namespace bundles. QuickAction:LogACall/NewTask/NewCase/NewLead entries are also platform standard actions, not missing Apex classes. Inference boundary: namespace prefixes and canonical names strongly indicate Salesforce UI modules, but this inventory alone cannot prove the target org has the corresponding feature/package enabled; do not convert that into a blanket resolved status without target-org validation.",
+      "risk": "Namespace identifies provider family, but not target org/package availability. These names should be considered externally provided only after target/org validation; standard component catalog membership is a stronger fact than mere namespace shape."
+    },
+    {
+      "id": "apex-source-parser-symbols",
+      "classification": "mixed platform symbols, lexical false positives, and nested-class identity loss",
+      "confidence": "high for cited nested class and platform examples; medium-high overall",
+      "quantification": {
+        "edges": 593,
+        "distinct_labels": 298,
+        "repeated_high_frequency": [
+          "ApexClass:Account (33)",
+          "ApexClass:Contact (24)",
+          "ApexClass:Opportunity (12)",
+          "ApexClass:DateTime (11)",
+          "ApexClass:ApexMocksException (11)",
+          "ApexClass:EncodingUtil (9)",
+          "ApexClass:Metadata (9)",
+          "ApexClass:Site (9)"
+        ]
+      },
+      "evidence": "Standard objects such as Account/Contact/Opportunity and Apex builtins such as DateTime, EncodingUtil, Site, HttpCalloutMock, WebServiceMock, plus Metadata namespace symbols are not deployable ApexClass components. In VATController.cls lines 18,24-34, references Metadata.DeployContainer/Metadata.Metadata/Metadata.CustomMetadataValue demonstrate qualified platform types that should resolve symbolically, not as top-level ApexClass:Metadata. ApexMocksException (11 unresolved edges) is definitively a local nested class: fflib_ApexMocks.cls line 287 declares public class ApexMocksException extends Exception, and fflib_System.cls lines 38, 40, and 45 refers to fflib_ApexMocks.ApexMocksException. The parser drops the declaring owner and reports ApexClass:ApexMocksException; normalize this nested symbol to the local ApexClass:fflib_ApexMocks identity (or retain an explicit nested symbol bound to that owner).",
+      "false_positive_candidates": [
+        "ApexClass:this (8)",
+        "ApexClass:value",
+        "ApexClass:string",
+        "ApexClass:WHERE",
+        "ApexClass:system",
+        "ApexClass:aura",
+        "ApexClass:addresses",
+        "ApexClass:AnyBoolean"
+      ],
+      "risk": "Apex token-to-type heuristics can turn variables, keywords, method/field tokens, namespace qualifiers, built-ins, and nested class names into type edges. Conversely blanket exclusion of unknown class refs would hide genuine missing local classes; require syntactic type context and local symbol table before suppression.",
+      "proposed_regression": "Add parser tests for nested type declaration and qualified use (e.g. fflib_ApexMocks.ApexMocksException), ensuring owner class is preserved and the edge resolves to the containing ApexClass. Also cover SObjects, Apex builtins, namespace-qualified platform types, local variables/keywords and true local class references."
+    },
+    {
+      "id": "trigger-parser",
+      "classification": "mostly platform SObject/type names mixed with probable lexical false positives",
+      "confidence": "medium",
+      "quantification": {
+        "edges": 26,
+        "distinct_labels": 21
+      },
+      "evidence": "RejectDoubleBooking.trigger contains DateTime/platform type; OrderEventTrigger, OpportunityChangeTrigger and ClosedOpportunityTrigger include Task SObject use. SendConfirmationEmail.trigger labels addresses/messages/subjects and RestrictContactByName uses c are identifier-like names, suggesting token collection beyond type references. These are not all missing ApexClass components.",
+      "proposed_regression": "Add trigger parser cases for SObjects, built-in types, trigger context, variables, and genuine local service class names; only emit class dependencies for class-typed syntax or explicit calls with confident resolution."
+    },
+    {
+      "id": "visualforce-page-controller-and-component-refs",
+      "classification": "mixed built-in standard controllers, Salesforce site components, and local c-component lookup candidates",
+      "confidence": "medium-high",
+      "quantification": {
+        "page_edges": 28,
+        "page_labels": 9,
+        "component_edges": 1
+      },
+      "evidence": "AccountSummary.page line 1 uses standardController=\"Account\" (standard object), while expressions at lines 4-10 use Account fields; Unauthorized.page and SiteTemplate.page reference Site namespace components (previewAsAdmin/googleAnalyticsTracking) and c:SitePoweredBy/c:SiteFooter/c:SiteLogin/c:SiteHeader. c: components are local bundle candidates and should resolve by name against VisualforceComponent IDs when present. VisualforceComponent:SiteFooter itself has a c:SitePoweredBy reference in SiteFooter.component.",
+      "risk": "Separate controller SObject names / expression fields from component tags. The c: namespace carries stronger local identity semantics than site: namespace, which is Salesforce-provided."
+    },
+    {
+      "id": "email-template-merge-fields",
+      "classification": "merge-field roots are platform/global or standard-object identities rather than deployable components",
+      "confidence": "high",
+      "quantification": {
+        "edges": 18,
+        "distinct_labels": 6,
+        "labels": ["Case", "Organization", "Community", "SurveyQuestion", "Receiving_User", "Sending_User"]
+      },
+      "evidence": "SupportCaseCreatedWebInquiries.email-meta.xml line 8 contains {!Organization.Name} and {!Case.CaseNumber}/{!Case.Subject}; these are merge field roots. Receiving_User/Sending_User are recipient context roots. They do not indicate ApexClass or local EmailTemplate component dependencies.",
+      "risk": "Do not turn every merge-field root into a deployable component edge; parse email template merge syntax and classify root by merge context/type."
+    },
+    {
+      "id": "flow-apex-action-identity",
+      "classification": "metadata-registry identity unresolved; not proven Apex class or a false positive",
+      "confidence": "medium",
+      "quantification": {
+        "edges": 2,
+        "distinct_labels": 2
+      },
+      "evidence": "Employee_Bank_Record.flow-meta.xml lines 3-9 and 31-37 encode actionType=apex and actionName/nameSegment BankService_addAccount__Service / BankService_updateAccount__Service. No matching ApexClass exists in this snapshot; action name may refer to an org-registered/generated/invocable action identity. Keep unresolved pending org or action registry lookup; do not blanket-ignore.",
+      "risk": "A missing action registration can cause Flow deployment/runtime failure. The action name alone is insufficient evidence to claim a local class is missing."
+    },
+    {
+      "id": "fflib-apexmocks-mutual-references",
+      "classification": "real source-level class references; cycle plausibly genuine, not shown to be parser-only or comment-only",
+      "confidence": "high for references, medium for deploy blocker impact",
+      "quantification": {
+        "reported_scc_members": [
+          "fflib_AnyOrder",
+          "fflib_ApexMocks",
+          "fflib_InvocationOnMock",
+          "fflib_Match",
+          "fflib_MatcherDefinitions",
+          "fflib_MethodReturnValue",
+          "fflib_MethodReturnValueRecorder",
+          "fflib_MethodVerifier"
+        ]
+      },
+      "evidence": "Examples in source code include fflib_AnyOrder.cls line 10 extends fflib_MethodVerifier and lines 51/103 references fflib_Match/fflib_ApexMocks.ApexMocksException; fflib_ApexMocks.cls lines 47-55 instantiates fflib_AnyOrder and fflib_MethodReturnValueRecorder; lines 130-133 uses fflib_AnyOrder; fflib_MatcherDefinitions.cls lines 104 and 114 constructs nested fflib_ApexMocks.ApexMocksException. These are concrete type expressions/new/extends, not just comments or variable receivers. The 8 members being present in metadata proves source presence only, not successful target-org co-deploy.",
+      "risk": "Do not recommend comment-reference remediation based on this SCC. True mutually referencing Apex classes may need co-deploy/compile behavior validated against the target Salesforce org and exact package/API version.",
+      "proposed_regression": "Use a bounded check-only deployment of the 8 class components in an authorized representative target org (plus direct compile dependencies as required) and capture validation result; keep it non-production and no deploy commit. If this cannot run, state cycle outcome as unresolved deploy-risk, not proven blocker."
+    }
+  ],
+  "representative_evidence": [
+    {
+      "path": "force-app/main/default/aura/phonePanel/phonePanel.cmp",
+      "line": 10,
+      "snippet": "implements=\"c:panel\"",
+      "finding": "local interface candidate; inventory unresolved label appears as c:c:panel and the local bundle exists"
+    },
+    {
+      "path": "force-app/main/default/flexipages/Field_Sales_App.flexipage-meta.xml",
+      "line": 30,
+      "snippet": "<componentName>flexipage:filterListCard</componentName>",
+      "finding": "platform UI component namespace reference"
+    },
+    {
+      "path": "force-app/main/default/classes/VATController.cls",
+      "line": 18,
+      "snippet": "Metadata.DeployContainer container = new Metadata.DeployContainer();",
+      "finding": "qualified nested platform type"
+    },
+    {
+      "path": "force-app/main/default/pages/AccountSummary.page",
+      "line": 1,
+      "snippet": "standardController=\"Account\"",
+      "finding": "standard object controller, not local ApexClass"
+    },
+    {
+      "path": "force-app/main/default/email/unfiled$public/SupportCaseCreatedWebInquiries.email-meta.xml",
+      "line": 8,
+      "snippet": "{!Organization.Name} ... {!Case.CaseNumber}",
+      "finding": "merge field roots"
+    },
+    {
+      "path": "force-app/main/default/flows/Employee_Bank_Record.flow-meta.xml",
+      "line": 8,
+      "snippet": "<actionName>BankService_addAccount__Service</actionName>",
+      "finding": "unresolved action registration identity"
+    }
+  ],
+  "official_sources": [
+    {
+      "url": "https://developer.salesforce.com/docs/platform/aura-platform/guide/namespaces-intro.html",
+      "supports": "Aura namespace semantics: local default namespace c; Salesforce namespaces such as aura/lightning/force; component references use namespace:name."
+    },
+    {
+      "url": "https://developer.salesforce.com/docs/platform/lwc/guide/create-components-namespace.html",
+      "supports": "LWC default namespace c and platform lightning namespace."
+    },
+    {
+      "url": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-namespace-precedence.html",
+      "supports": "Apex dotted names are parsed with local-variable/class/namespace precedence; dotted tokens cannot safely be treated as top-level class names."
+    },
+    {
+      "url": "https://developer.salesforce.com/docs/platform/apex-ref/references",
+      "supports": "Official Apex reference."
+    }
+  ],
+  "confidence_and_gaps": {
+    "high": "Identity is established by exact local component ID or explicit standard merge/platform syntax and official namespace semantics.",
+    "medium": "Classification is based on file syntax/labels and local symbol table but no org-side managed package or action registry was queried.",
+    "gaps": [
+      "The Salesforce docs MCP lookup did not return content for tested developer doc deliverable keys; the fallback used official developer.salesforce.com sources.",
+      "No read-only org query was run, so package-installed class/action identities remain unproven.",
+      "No full Apex grammar/parser replay was run; false-positive class labels are candidate classifications backed by examples, not a complete reparse.",
+      "The supplied snapshot contains no matching ApexClass IDs for the two Flow action names; external/org registry identity remains open.",
+      "Candidate identity counts for aura c:c references are 40 edges; distinct label count is not repeated here because compute requires prefix-normalized label aggregation.",
+      "fflib SCC source inspection shows real code-level references (extends, constructor/new, static references) but no target-org co-deploy check was performed; deploy blockage remains unproven.",
+      "Platform namespace classification establishes likely provider from naming/docs but not that all feature components are available/enabled in a particular target org."
+    ]
+  },
+  "note": "Do not suppress unresolved references based only on consumer type. Resolve exact local identities first, classify platform namespace/global names separately, preserve package/org-dependent references as unresolved with provenance."
+}

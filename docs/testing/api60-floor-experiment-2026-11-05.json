@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "purpose": "Determine whether raising all explicit component apiVersion declarations below 60 to 60.0 removes full-project validation blockers.",
+  "source": "/private/tmp/sd-graph-research.dIb4dq",
+  "isolatedCopy": "/private/tmp/sd-api60-experiment-q102cmvq",
+  "transformation": {
+    "changedFiles": 469,
+    "minimumDeclaredComponentVersion": "60.0",
+    "higherVersions": "preserved",
+    "missingVersionDeclarations": "not invented",
+    "projectApiVersion": "68.0",
+    "originalChangedFileHashesVerified": true,
+    "details": "/private/tmp/sd-api60-experiment-q102cmvq/api60-changes.json"
+  },
+  "xmlValidation": { "total": 5565, "valid": 5565, "invalid": 0, "advisoryWarnings": 263 },
+  "offlineValidation": {
+    "command": "node bin/run.js validate --source-path /private/tmp/sd-api60-experiment-q102cmvq --json",
+    "success": false,
+    "components": 4074,
+    "dependencies": 48678,
+    "waves": 13,
+    "unplacedComponents": 840,
+    "circularDependencies": 2,
+    "issues": 1105
+  },
+  "targetAwareValidation": {
+    "command": "node bin/run.js validate --source-path /private/tmp/sd-api60-experiment-q102cmvq --target-org <connected-developer-org> --json",
+    "operations": "Read-only target reference checks; no deploy or check-only deployment",
+    "success": false,
+    "components": 4074,
+    "waves": 13,
+    "unplacedComponents": 754,
+    "circularDependencies": 2,
+    "issues": 1019
+  },
+  "conclusion": "XML validation passes. Raising component versions does not remove the graph blockers: two cycles and 754 unplaced components remain with target evidence. Component API age is not the remaining full-plan blocker.",
+  "limits": [
+    "263 advisory XML warnings remain because API60 is older than the tested baseline67.",
+    "Partial XML validation does not establish Apex compilation or behavioral compatibility after a version upgrade.",
+    "The original retrieve was not modified and no deployment was executed."
+  ]
+}

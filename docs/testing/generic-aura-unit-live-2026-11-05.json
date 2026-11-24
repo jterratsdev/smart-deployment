@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "status": "completed-and-cleaned",
+  "scope": "Cold fixture deployed through the linked plugin, with names unrelated to Speaker.",
+  "linkedPlugin": {
+    "root": "<repository-root>",
+    "type": "link",
+    "version": "1.8.1"
+  },
+  "orgId": "<org-id>",
+  "names": {
+    "object": "SDGenericAura1105Q__c",
+    "field": "SDGenericAura1105Q__c.Probe__c",
+    "apex": "SDGenericAura1105QController",
+    "aura": "sdGenericAura1105Q",
+    "page": "SDGenericAura1105QPage"
+  },
+  "preflight": {
+    "object": 0,
+    "field": 0,
+    "apex": 0,
+    "aura": 0,
+    "page": 0
+  },
+  "linkedResult": {
+    "success": true,
+    "waves": 1,
+    "outcome": "completed"
+  },
+  "actualDeployment": {
+    "id": "0Afg700000IYB6kCAH",
+    "status": "Succeeded",
+    "success": true,
+    "checkOnly": false,
+    "numberComponentsDeployed": 5,
+    "numberComponentErrors": 0,
+    "numberTestsCompleted": 0,
+    "members": [
+      {
+        "type": "CustomField",
+        "name": "SDGenericAura1105Q__c.Probe__c",
+        "created": true,
+        "success": true
+      },
+      {
+        "type": "ApexClass",
+        "name": "SDGenericAura1105QController",
+        "created": true,
+        "success": true
+      },
+      {
+        "type": "AuraDefinitionBundle",
+        "name": "sdGenericAura1105Q",
+        "created": true,
+        "success": true
+      },
+      {
+        "type": "CustomObject",
+        "name": "SDGenericAura1105Q__c",
+        "created": true,
+        "success": true
+      },
+      {
+        "type": "FlexiPage",
+        "name": "SDGenericAura1105QPage",
+        "created": true,
+        "success": true
+      }
+    ]
+  },
+  "sourceHashesUnchangedDuringDeploy": true,
+  "afterDeploy": {
+    "object": 1,
+    "field": 0,
+    "apex": 1,
+    "aura": 1,
+    "page": 1
+  },
+  "cleanup": [
+    {
+      "operation": "deactivate-override",
+      "jobId": "0Afg700000IYExRCAX",
+      "status": "Succeeded",
+      "checkOnly": false,
+      "componentErrors": 0
+    },
+    {
+      "operation": "delete-fixtures",
+      "jobId": "0Afg700000IXyfmCAD",
+      "status": "Succeeded",
+      "checkOnly": false,
+      "componentErrors": 0
+    }
+  ],
+  "finalAbsence": {
+    "object": 0,
+    "field": 0,
+    "apex": 0,
+    "aura": 0,
+    "page": 0
+  },
+  "cleanupVerified": true,
+  "commands": [
+    {
+      "label": "linked-plan",
+      "command": [
+        "sf",
+        "smart-deployment",
+        "start",
+        "--source-path",
+        "/private/tmp/sd-generic-live-h5fpvb99",
+        "--skip-tests",
+        "--dry-run",
+        "--target-org",
+        "<developer-org>",
+        "--json"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "linked-deploy",
+      "command": [
+        "sf",
+        "smart-deployment",
+        "start",
+        "--source-path",
+        "/private/tmp/sd-generic-live-h5fpvb99",
+        "--skip-tests",
+        "--target-org",
+        "<developer-org>",
+        "--json"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "deactivate-override",
+      "command": [
+        "sf",
+        "project",
+        "deploy",
+        "start",
+        "--metadata",
+        "CustomObject:SDGenericAura1105Q__c",
+        "--api-version",
+        "68.0",
+        "--test-level",
+        "NoTestRun",
+        "--wait",
+        "2",
+        "--target-org",
+        "<developer-org>",
+        "--json"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "delete-fixtures",
+      "command": [
+        "sf",
+        "project",
+        "deploy",
+        "start",
+        "--metadata-dir",
+        "cleanup",
+        "--api-version",
+        "68.0",
+        "--test-level",
+        "NoTestRun",
+        "--wait",
+        "2",
+        "--target-org",
+        "<developer-org>",
+        "--json"
+      ],
+      "exit": 0
+    }
+  ],
+  "limits": [
+    "Metadata deployment succeeded; no UI rendering or application runtime behavior was tested.",
+    "No Apex tests executed (Developer org, NoTestRun).",
+    "FieldDefinition queries returned zero after deployment despite the Metadata API result explicitly reporting Probe__c created successfully. This observation is retained; its cause was not established.",
+    "Cleanup deleted only preflight-absent fixture names, after resetting their View overrides. The field was removed with its parent object."
+  ],
+  "rawEvidence": "/private/tmp/sd-generic-live-h5fpvb99"
+}

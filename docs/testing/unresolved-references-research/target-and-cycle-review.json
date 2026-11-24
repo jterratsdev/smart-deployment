@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-11-04",
+  "status": "review-complete",
+  "scope": "Read-only target verification, dependency-contract review and bounded real Apex compilation experiment. No production source changes in this review.",
+  "target": {
+    "orgId": "<org-id>",
+    "apiVersion": "68.0",
+    "kind": "Developer org",
+    "evidenceScope": "This org and authenticated user's visibility at observation time; never transferable automatically to another target."
+  },
+  "baseline": { "components": 4074, "unresolvedIdentities": 1180, "unresolvedEdges": 5443, "unplaced": 844 },
+  "findings": [
+    {
+      "id": "incorrect-reference-kinds",
+      "priority": "P0",
+      "examples": ["ApexClass:this", "CustomObject:AccountId", "CustomObject:ContactId"],
+      "evidence": "Contact layout contains relatedObjects=AccountId. Contact describe identifies AccountId as a reference field pointing to Account. Salesforce Layout documentation describes relatedObjects entries as foreign key fields.",
+      "implication": "The previous identity correction retained a semantic parser error by typing relatedObjects as CustomObject. Correct this to owner-qualified field references before asking target resolvers. this is an Apex receiver keyword, not a deployable class."
+    },
+    {
+      "id": "matching-rules-exist",
+      "priority": "P0",
+      "query": "SELECT DeveloperName, SobjectType, RuleStatus FROM MatchingRule",
+      "querySucceeded": true,
+      "queryComplete": true,
+      "observed": [
+        { "identity": "Account.Standard_Account_Match_Rule_v1_0", "status": "Active" },
+        { "identity": "Contact.Standard_Contact_Match_Rule_v1_1", "status": "Active" },
+        { "identity": "Lead.Standard_Lead_Match_Rule_v1_0", "status": "Active" }
+      ],
+      "implication": "The five local-missing warnings do not prove absence on this target. Positive existence and activation evidence must be modeled separately from retrieved source. This does not remove the data-quality deployment lifecycle guard by itself."
+    },
+    {
+      "id": "schema-and-tab-evidence",
+      "priority": "P1",
+      "describedObjects": [
+        "Account",
+        "LiveChatTranscript",
+        "MessagingEndUser",
+        "ContactPointConsent",
+        "DataUsePurpose",
+        "Individual",
+        "Contact"
+      ],
+      "fieldSample": { "pendingIdentitiesChecked": 19, "present": 13, "notObserved": 6 },
+      "fieldsNotObserved": [
+        "LiveChatTranscript.Lifecycle",
+        "MessagingEndUser.IsOptedOut",
+        "ContactPointConsent.ContactPointTypeConsentId",
+        "DataUsePurpose.IsMaintainablePerContactPoint",
+        "DataUsePurpose.IsMaintainablePerParty",
+        "DataUsePurpose.IsMaintainablePerType"
+      ],
+      "tabs": {
+        "endpoint": "/services/data/v68.0/tabs",
+        "returned": 134,
+        "pendingIdentities": 121,
+        "exactNameMatches": 85,
+        "matchedConsumerEdges": 2245,
+        "unverified": 36
+      },
+      "implication": "Positive exact-name matches can satisfy existence requirements for this target. Non-observation remains unknown until resolver visibility/completeness is proven; standard namespace or naming alone is insufficient. Presence does not prove deployment compatibility."
+    },
+    {
+      "id": "platform-contracts",
+      "priority": "P1",
+      "documentedExample": "force:hasRecordId is an Aura marker interface, not a missing deployable bundle.",
+      "accountUnit": {
+        "members": 105,
+        "remainingExternalReferences": [
+          "LightningComponentBundle:runtime_sales_merge:mergeCandidatesPreviewCard",
+          "LightningComponentBundle:runtime_sales_social:socialPanel",
+          "LightningComponentBundle:runtime_sales_activities:activityPanel",
+          "LightningComponentBundle:lst:dynamicRelatedList"
+        ]
+      },
+      "implication": "Keep an exact, documented platform-symbol registry with context/version constraints. Do not classify all runtime_* or standard-* names as universally available. The four Account references still need feature/context evidence."
+    },
+    {
+      "id": "two-execution-cycles",
+      "priority": "P1",
+      "reachability": { "externalOnly": 738, "externalAndCycles": 106, "cyclesOnly": 0, "unexplained": 0 },
+      "cycles": [
+        {
+          "kind": "Apex-only",
+          "members": [
+            "fflib_AnyOrder",
+            "fflib_ApexMocks",
+            "fflib_InvocationOnMock",
+            "fflib_Match",
+            "fflib_MatcherDefinitions",
+            "fflib_MethodReturnValue",
+            "fflib_MethodReturnValueRecorder",
+            "fflib_MethodVerifier"
+          ]
+        },
+        {
+          "kind": "mixed-schema-code-Aura",
+          "projectedMembers": [
+            "ApexClass:AttachmentController",
+            "AuraDefinitionBundle:ImageUploader",
+            "CustomObject:Speaker__c"
+          ],
+          "referenceChain": ["Speaker__c", "Speaker_Record_Page", "ImageUploader", "AttachmentController", "Speaker__c"]
+        }
+      ],
+      "implication": "There are now two cycles in the projected execution graph. The mixed cycle needs its own deployment evidence; it must not inherit an Apex-only compilation rule. Resolving cycles alone cannot unlock all 106 affected components because external blockers remain."
+    }
+  ],
+  "verifiedReferenceCounterfactual": {
+    "kind": "diagnostic-only",
+    "verifiedIdentities": 98,
+    "satisfiedEdges": 2375,
+    "beforeUnplaced": 844,
+    "afterUnplaced": 839,
+    "newlyPlaced": [
+      "LightningApp:Battle_Station_Construction",
+      "LightningApp:Books4Everyone",
+      "LightningApp:standard__AllTabSet",
+      "LightningApp:standard__AlmDevops",
+      "LightningApp:standard__Insights"
+    ],
+    "limits": "No product behavior or saved deployment plan changed. No deployment success prediction. MatchingRule facts are outside these reference-edge counts."
+  },
+  "coldApexCycleExperiment": {
+    "classes": {
+      "SDGraphCycle20261104A": "public class SDGraphCycle20261104A { public SDGraphCycle20261104B peer; }",
+      "SDGraphCycle20261104B": "public class SDGraphCycle20261104B { public SDGraphCycle20261104A peer; }"
+    },
+    "preflight": "Tooling API query returned zero existing classes for these exact names.",
+    "singleClass": {
+      "jobId": "0Afg700000IKc0LCAT",
+      "checkOnly": false,
+      "status": "Failed",
+      "deployed": 0,
+      "error": "Invalid type: SDGraphCycle20261104B"
+    },
+    "together": {
+      "jobId": "0Afg700000IKS7VCAX",
+      "checkOnly": false,
+      "status": "Succeeded",
+      "deployed": 2,
+      "componentErrors": 0
+    },
+    "cleanup": {
+      "jobId": "0Afg700000IKcunCAD",
+      "status": "Succeeded",
+      "componentErrors": 0,
+      "postCleanupQueryStatus": 0,
+      "remainingProbeClasses": 0
+    },
+    "testLevel": "NoTestRun",
+    "conclusion": "A mutually referencing pair of new Apex classes can compile in the same Metadata API transaction. This corroborates the prior eight-class real fflib deployment without relying on preexisting definitions for the pair.",
+    "limits": "No universal guarantee for circular inheritance, incompatible signatures, trigger/schema cycles, runtime initialization, packaging boundaries or destructive deployment. No runtime test claim."
+  },
+  "proposedContract": {
+    "referenceFact": [
+      "consumer",
+      "rawSymbol",
+      "normalizedIdentity",
+      "referenceKind",
+      "owner",
+      "namespace",
+      "sourceLocation",
+      "reason"
+    ],
+    "resolution": [
+      "local",
+      "platform-contract",
+      "target-present",
+      "target-missing",
+      "target-unknown",
+      "ambiguous",
+      "invalid-reference"
+    ],
+    "evidence": [
+      "resolver",
+      "orgId when target-bound",
+      "principal/visibility scope",
+      "apiVersion",
+      "observedAt",
+      "completeness",
+      "source or probe identifier"
+    ],
+    "executionConstraint": [
+      "must-exist-before",
+      "same-transaction-allowed",
+      "activation-after",
+      "runtime-only",
+      "unknown"
+    ],
+    "rules": [
+      "Keep the reference graph intact for explanations; construct a separate execution projection from resolved facts and explicit constraints.",
+      "Target absence requires complete authoritative negative evidence. Authentication, permission, timeout, unsupported API and partial visibility yield unknown.",
+      "A same-name target component must not satisfy a dependency on a changed local definition; preserve planned local prerequisites.",
+      "Existence and readiness are separate facts. MatchingRules activation is a concrete example.",
+      "Persist target identity, API version and evidence provenance with the plan; revalidate before execution when context or relevant target state changes.",
+      "Contract an Apex SCC only when every internal dependency is proven compatible with same-transaction compilation. Keep external prerequisites and report the policy/evidence used.",
+      "An internal must-exist-before or activation constraint prevents blind SCC contraction. Mixed cycles remain unsupported until a matching rule is validated.",
+      "A deployment unit cannot be split by wave/package size limits. Reject an oversized unit with an actionable diagnostic.",
+      "Use one execution projection in planning, validation and execution; preserve original members in JSON and diagnostic paths. Destructive operations need a separate policy."
+    ]
+  },
+  "implementationSlices": [
+    {
+      "order": 1,
+      "goal": "Correct parser semantics before target lookup",
+      "boundary": [
+        "src/parsers/layout-reference-analysis.ts",
+        "src/parsers/layout-section-analysis.ts",
+        "src/services/scanners/experience-metadata-scanner.ts",
+        "src/parsers/apex-*"
+      ],
+      "acceptance": [
+        "Contact.relatedObjects=AccountId produces CustomField:Contact.AccountId",
+        "Apex receiver keywords never produce ApexClass nodes",
+        "Unknown local symbols remain visible"
+      ],
+      "tests": "Focused parser and scanner regressions using the observed metadata shapes; repeat real census."
+    },
+    {
+      "order": 2,
+      "goal": "Add typed target and platform resolution",
+      "boundary": [
+        "src/types/dependency.ts",
+        "new focused dependency-resolution modules",
+        "new Salesforce I/O adapters"
+      ],
+      "acceptance": [
+        "Known target tabs/fields and active standard MatchingRules retain explicit evidence",
+        "Not-observed/permission failures remain unknown",
+        "Offline analyze works without org access",
+        "Changed local prerequisites cannot be bypassed by target presence"
+      ],
+      "tests": "Deterministic resolver contract tests with positive, negative, incomplete, stale and cross-org evidence; replay live observations."
+    },
+    {
+      "order": 3,
+      "goal": "Introduce proven Apex compilation units",
+      "boundary": [
+        "src/waves/deployment-units.ts",
+        "src/waves/wave-validator.ts",
+        "src/deployment/deployment-plan-guard.ts"
+      ],
+      "acceptance": [
+        "Apex-only reference SCC deploys unchanged as one unit",
+        "External blockers survive contraction",
+        "Mixed Speaker/Aura cycle and strict-before constraints are not silently allowed",
+        "Oversized units fail without splitting"
+      ],
+      "tests": "Domain unit tests, planning/execution agreement, new-class negative/same-package positive live regression and cleanup."
+    },
+    {
+      "order": 4,
+      "goal": "Probe mixed Aura/schema cycle and feature-dependent UI readiness",
+      "boundary": ["scripts/research/", "docs/testing/"],
+      "acceptance": [
+        "Use freshly retrieved real metadata or isolated equivalent definitions",
+        "Run actual bounded deploy and cleanup",
+        "Record results before extending co-deployment policy"
+      ],
+      "tests": "Separate negative and positive deployment plans; no blanket namespace allowlist."
+    }
+  ],
+  "sources": [
+    "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_meta.pdf",
+    "https://developer.salesforce.com/docs/platform/lightning-component-reference/guide/force-has-record-id.html",
+    "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-tabs.html"
+  ],
+  "documentationAccess": "setup-agents-sf-docs MCP searches and fetches returned no content for the requested pages. Used official Salesforce web documentation and actual target API responses as fallback.",
+  "rawEvidenceDirectory": "/private/tmp/sd-target-review-20261104",
+  "files": [
+    "verification-summary.json",
+    "matching-rules.json",
+    "evidence-impact.json",
+    "probe-preflight.json",
+    "cold-single.json",
+    "cold-together.json",
+    "cold-cleanup.json",
+    "probe-after-cleanup.json"
+  ]
+}

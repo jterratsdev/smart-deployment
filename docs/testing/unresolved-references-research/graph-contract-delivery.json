@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-11-04",
+  "scope": "Integrated parser semantics, target-aware execution projection, explicit Apex compilation units, and real mixed-cycle research. This is not a claim of complete metadata coverage or deploy readiness for the entire retrieved project.",
+  "delegation": {
+    "plugin_contract_audit": "Read-only documentation/code audit, then exclusive audit JSON artifact",
+    "target_reference_resolution": "Reference types, pure projection, Salesforce adapter and tests; separately transferred graph provenance helper/builder ownership",
+    "graph_semantics_completion": "Parser/scanner semantics, wave units and tests; separately assigned command-cycle tests and cycle diagnostics",
+    "mixed_cycle_probe": "Exclusive isolated real deployments, fixture cleanup, probe script and evidence",
+    "parent": "Integration across analysis/commands/execution/persistence, cross-module review, integrated validation and linked-plugin smoke deployment"
+  },
+  "implemented": [
+    "Layout.relatedObjects is modeled as an owner field, and this/super are excluded as Apex receivers rather than guessed class dependencies.",
+    "Reference graph remains intact. A distinct execution projection satisfies only registered platform facts or fresh target evidence with matching org, principal and API context.",
+    "Target SDK adapter checks objects/fields, tabs and MatchingRules with per-call grouped lookups. Partial visibility, failed requests and unsupported identities remain unknown.",
+    "Empty retrieved standard MatchingRules containers no longer prove local absence; target existence and activation remain separate observations. Deployment lifecycle guard remains enabled.",
+    "Compatible Apex reference SCCs form indivisible compilation units only with explicit parser evidence. Strict, mixed, unknown and conflicting constraints do not inherit that authorization.",
+    "Graph edge merging preserves actual provenance and conservatively combines conflicting constraints.",
+    "Planning, validation and real execution share the execution projection and edge constraints. Resume compares persisted org/principal/API context.",
+    "Target evidence is refreshed before execution and its five-minute validity checked before each normal metadata wave, including after waits. Expired observations are refreshed and waves revalidated.",
+    "Legacy source-edit remediation cannot bypass unresolved external prerequisites or use target-resolved prerequisites without per-phase evidence handling.",
+    "JSON analysis reports and saved plans retain reference evidence; deployment state persists the planning observations for resume context checks.",
+    "Execution-cycle diagnostics now report residual SCCs and expand deployment-unit membership instead of always reporting zero."
+  ],
+  "realMetadataAnalysis": {
+    "source": "/private/tmp/sd-graph-research.dIb4dq/force-app",
+    "targetOrgId": "<org-id>",
+    "apiVersion": "68.0",
+    "linkedPluginVersion": "1.8.1",
+    "command": "sf smart-deployment analyze --source-path /private/tmp/sd-graph-research.dIb4dq/force-app --target-org <developer-org> --output /private/tmp/sd-graph-delivery-analysis.json --json",
+    "status": 0,
+    "components": 4074,
+    "referenceEdges": 48678,
+    "unresolvedLocalReferenceIdentities": 1160,
+    "unresolvedLocalReferenceEdges": 5385,
+    "scanErrors": 0,
+    "scanWarnings": 0,
+    "offlineUnplaced": 840,
+    "targetAwareUnplaced": 754,
+    "previousSliceUnplaced": 844,
+    "targetAwareWaves": 13,
+    "executionCycles": 2,
+    "observations": { "platform-contract": 1, "target-present": 514, "target-unknown": 648 },
+    "countingNote": "Observations additionally include three MatchingRule facts outside the graph. Counts of observed identities, source edges and unplaced components are different units. Analyze success means the analysis ran; it does not authorize all unplaced components."
+  },
+  "linkedPluginDeployment": {
+    "command": "sf smart-deployment start --source-path force-app --target-org <developer-org> --skip-tests --json",
+    "project": "/private/tmp/sd-target-review-20261104/cold-cycle",
+    "classes": ["SDGraphCycle20261104A", "SDGraphCycle20261104B"],
+    "preflightExistingClasses": 0,
+    "jobId": "0Afg700000IJVx4CAH",
+    "status": "Succeeded",
+    "waves": 1,
+    "sourceEdits": false,
+    "sourceComparedWithOriginalDefinitions": true,
+    "checkOnly": false,
+    "testLevel": "NoTestRun",
+    "cleanup": {
+      "jobId": "0Afg700000IL7IiCAL",
+      "status": "Succeeded",
+      "componentErrors": 0,
+      "note": "Initial CLI wait timed out; watched the same server job to completion, without repeating the delete."
+    },
+    "remainingTemporaryClasses": 0,
+    "limits": "Compilation/deployment proof only, no runtime test claim. The two source classes each contain a field typed as the other class."
+  },
+  "mixedCycleExperiment": {
+    "artifact": "mixed-aura-cycle-probe.json",
+    "realDeploy": { "jobId": "0Afg700000IKEZACA5", "components": 11, "errors": 0, "retrievedFilesUnmodified": 14 },
+    "newComponentDeploy": { "jobId": "0Afg700000IKdFmCAL", "components": 5, "errors": 0 },
+    "negativeControl": "Object-only deployment failed because its FlexiPage override target was absent; rollback verified.",
+    "cleanup": "Completed; zero temporary object/Apex/Aura/FlexiPage definitions remain.",
+    "policyStatus": "Evidence recorded. General mixed-cycle policy was not silently expanded by this experiment."
+  },
+  "validation": {
+    "typescript": "passed",
+    "integratedSuite": {
+      "command": "./node_modules/.bin/mocha 'test/unit/**/*.test.ts' 'test/integration/**/*.test.ts'",
+      "passed": 1921,
+      "failed": 0,
+      "log": "/private/tmp/sd-graph-delivery-tests.log"
+    },
+    "subsequentFocusedRegression": {
+      "file": "test/unit/deployment/reference-evidence-preflight.test.ts",
+      "passed": 8,
+      "failed": 0,
+      "note": "Includes one additional legacy-remediation evidence guard regression added after the integrated suite; other seven overlap.",
+      "log": "/private/tmp/sd-evidence-preflight-delivery-tests.log"
+    },
+    "lint": "New focused modules pass. Integration lint has zero errors; existing orchestration complexity/coalescing/serial-await warnings remain, including sequential pre-wave verification.",
+    "diffCheck": "passed",
+    "realAnalysisLog": "/private/tmp/sd-graph-delivery-cli.json",
+    "realAnalysisReport": "/private/tmp/sd-graph-delivery-analysis.json",
+    "deploymentLog": "/private/tmp/sd-plugin-cycle-deploy.json",
+    "cleanupReport": "/private/tmp/sd-plugin-cycle-cleanup-final.json",
+    "cleanupVerification": "/private/tmp/sd-plugin-cycle-clean-verification.json"
+  },
+  "remainingWork": [
+    "Scope handling can widen an empty manifest and trim prerequisites. The independent audit places this first; do not equate current full-project evidence with safe scoped deployment.",
+    "fflib8 remains blocked because its SCC includes inheritance edges classified conservatively as strict. Future policy must distinguish invalid inheritance cycles from legal inheritance plus mutual reference cycles using the recorded real deployment evidence.",
+    "The Speaker/FlexiPage/Aura/Apex cycle remains blocked by the current mixed-cycle policy and other external prerequisites despite the successful bounded experiment. Add a narrow policy and unambiguous local Aura binding as a separate reviewable change.",
+    "The platform registry intentionally contains only the exact documented force:hasRecordId contract. Other platform/feature-dependent symbols require their own evidence.",
+    "plan explain and provider classification presentation do not yet expose the full resolution contract; the audit tracks this separately.",
+    "XML decomposition validation, installed provider-specific authoring guidance, data-quality activation lifecycle and broader metadata coverage remain prioritized in the independent audit."
+  ],
+  "workPlan": "../plugin-contract-audit-2026-11-04.json"
+}

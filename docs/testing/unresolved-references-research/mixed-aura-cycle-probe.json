@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-11-04",
+  "status": "completed-and-cleaned",
+  "owner": "mixed_cycle_probe subagent",
+  "scope": "Bounded native Metadata API deployments of an object/FlexiPage/Aura/Apex reference cycle. No planner policy or product source changes.",
+  "target": { "orgId": "<org-id>", "kind": "Developer org", "deploymentApiVersion": "68.0" },
+  "realMetadata": {
+    "selection": [
+      "CustomObject:Speaker__c",
+      "ApexClass:AttachmentController",
+      "AuraDefinitionBundle:ImageUploader",
+      "FlexiPage:Speaker_Record_Page"
+    ],
+    "retrieve": { "jobId": "09Sg700000Vsdc3EAB", "status": "Succeeded", "sourceFiles": 14 },
+    "referenceChain": [
+      "Speaker__c View override",
+      "Speaker_Record_Page",
+      "ImageUploader",
+      "AttachmentController",
+      "Speaker__c"
+    ],
+    "additionalDependencies": [
+      "Existing accDisplay component referenced by the page",
+      "Salesforce standard UI components and Aura interfaces",
+      "ContentDocumentLink and ContentVersion used by Apex"
+    ],
+    "deploy": {
+      "jobId": "0Afg700000IKEZACA5",
+      "status": "Succeeded",
+      "checkOnly": false,
+      "componentsDeployed": 11,
+      "componentErrors": 0,
+      "testLevel": "NoTestRun"
+    },
+    "sourceIntegrity": {
+      "sha256MapsIdenticalBeforeAndAfter": true,
+      "sourceEdits": false,
+      "filesCompared": 14,
+      "before": "real/evidence/source-hashes-before.json",
+      "after": "real/evidence/source-hashes-after.json"
+    },
+    "sourceVersions": {
+      "ImageUploaderAuraApiVersion": "43.0",
+      "note": "Retrieved source versions preserved; Metadata API transaction used 68.0."
+    },
+    "limits": [
+      "These definitions and their surrounding dependencies already existed in the org",
+      "The page references accDisplay outside the deployment selection",
+      "Successful metadata deployment does not establish UI rendering or runtime behavior",
+      "No production runtime data was modified by the probe"
+    ]
+  },
+  "coldFixture": {
+    "members": [
+      "CustomObject:SDMixedAura1104__c",
+      "CustomField:SDMixedAura1104__c.Probe__c",
+      "ApexClass:SDMixedAura1104Controller",
+      "AuraDefinitionBundle:sdMixedAura1104",
+      "FlexiPage:SDMixedAura1104Page"
+    ],
+    "referenceChain": [
+      "New object View override for Large and Small",
+      "New record FlexiPage",
+      "New Aura bundle with Apex controller",
+      "New Apex class with SOQL against the object and Probe__c",
+      "New object schema"
+    ],
+    "preflight": {
+      "object": 0,
+      "apexClass": 0,
+      "auraBundle": 0,
+      "flexiPage": 0,
+      "note": "Exact-name EntityDefinition and Tooling API queries confirmed no preexisting definitions."
+    },
+    "negative": {
+      "selection": "CustomObject:SDMixedAura1104__c only",
+      "jobId": "0Afg700000IL8MnCAL",
+      "status": "Failed",
+      "checkOnly": false,
+      "rollbackOnError": true,
+      "componentErrors": 1,
+      "error": "SDMixedAura1104Page does not exist or is not a valid override for action View.",
+      "reportedComponentsDeployed": 1,
+      "postFailureObjectCount": 0,
+      "note": "The intermediate success counter is not evidence of committed metadata; the failed deployment rolled back and the object absence was queried before the combined deploy."
+    },
+    "combined": {
+      "jobId": "0Afg700000IKdFmCAL",
+      "status": "Succeeded",
+      "checkOnly": false,
+      "componentsDeployed": 5,
+      "componentErrors": 0,
+      "testLevel": "NoTestRun"
+    },
+    "cleanup": {
+      "deactivateOverride": {
+        "jobId": "0Afg700000IKrU3CAL",
+        "status": "Succeeded",
+        "checkOnly": false,
+        "componentErrors": 0
+      },
+      "deleteFixtures": {
+        "jobId": "0Afg700000IL9YzCAL",
+        "status": "Succeeded",
+        "checkOnly": false,
+        "componentErrors": 0
+      },
+      "verifiedRemaining": { "object": 0, "apexClass": 0, "auraBundle": 0, "flexiPage": 0 },
+      "note": "Only fixture names were deleted. Probe__c was removed with its parent object. Real Speaker metadata was not deleted or changed from its freshly retrieved source."
+    }
+  },
+  "conclusion": "This specific View-override -> record FlexiPage -> Aura controller -> Apex schema-reference cycle is valid in one Metadata API transaction. The result is supported both by unchanged real metadata and by five entirely new fixture components. A type-stage inversion or reference cycle alone is not proof that this pattern must be blocked.",
+  "policyImplications": [
+    "An eventual rule can admit this bounded pattern only after correctly identifying the simple FlexiPage component name as its locally defined Aura bundle.",
+    "Keep target prerequisites outside the unit visible and unresolved until verified; do not infer arbitrary runtime namespaces available from this probe.",
+    "Do not generalize to arbitrary mixed SCCs, inheritance cycles, activation dependencies, destructive operations or UI runtime correctness.",
+    "Deletion required an explicit override deactivation before removing the fixture definitions. A forward co-deployment rule does not establish reverse-deployment safety."
+  ],
+  "reproduction": {
+    "script": "scripts/research/mixed-aura-cycle-probe.py",
+    "requiredEnvironment": ["SF_TARGET_ORG", "SD_MIXED_AURA_PROBE_DIR"],
+    "stages": [
+      "real-retrieve",
+      "real-deploy",
+      "cold-init",
+      "cold-preflight",
+      "cold-negative",
+      "cold-combined",
+      "cold-cleanup"
+    ],
+    "note": "Each invocation runs exactly one stage. Requires explicit authorization for the target org. Fixed unique fixture names are checked for absence before use. No Apex anonymous scripts are used."
+  },
+  "rawEvidenceDirectory": "/private/tmp/sd-mixed-aura-probe-20261104",
+  "validation": {
+    "pythonSyntax": "passed",
+    "reportJson": "passed",
+    "productTests": "Not run: this slice changes research artifacts only."
+  },
+  "remainingGaps": [
+    "Product scanner/planner support is separate from this empirical probe",
+    "No Apex runtime tests or browser UI assertions were run",
+    "Org feature coverage outside this Developer org remains unverified"
+  ]
+}

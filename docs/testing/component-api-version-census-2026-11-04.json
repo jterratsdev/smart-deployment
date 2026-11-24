@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-04",
+  "scope": "Component API version validation, using the same read-only retrieve as p0-xml-census-2026-11-04.json",
+  "previous": {
+    "total": 5565,
+    "valid": 5433,
+    "invalid": 132
+  },
+  "current": {
+    "total": 5565,
+    "valid": 5565,
+    "invalid": 0,
+    "warnings": 263
+  },
+  "types": {
+    "Unknown": 2296,
+    "ApexClass": 308,
+    "PermissionSet": 15,
+    "Profile": 55,
+    "ApexTrigger": 14,
+    "CustomObject": 299,
+    "CustomField": 2565,
+    "RecordType": 7,
+    "WebLink": 6
+  },
+  "errors": {},
+  "warningCounts": {
+    "Component API version 45 is older than tested version 67; age alone does not block validation.": 59,
+    "Component API version 36 is older than tested version 67; age alone does not block validation.": 27,
+    "Component API version 46 is older than tested version 67; age alone does not block validation.": 11,
+    "Component API version 50 is older than tested version 67; age alone does not block validation.": 1,
+    "Component API version 43 is older than tested version 67; age alone does not block validation.": 5,
+    "Component API version 41 is older than tested version 67; age alone does not block validation.": 7,
+    "Component API version 39 is older than tested version 67; age alone does not block validation.": 36,
+    "Component API version 51 is older than tested version 67; age alone does not block validation.": 8,
+    "Component API version 47 is older than tested version 67; age alone does not block validation.": 3,
+    "Component API version 44 is older than tested version 67; age alone does not block validation.": 24,
+    "Component API version 42 is older than tested version 67; age alone does not block validation.": 3,
+    "Component API version 33 is older than tested version 67; age alone does not block validation.": 2,
+    "Component API version 56 is older than tested version 67; age alone does not block validation.": 2,
+    "Component API version 59 is older than tested version 67; age alone does not block validation.": 1,
+    "Component API version 54 is older than tested version 67; age alone does not block validation.": 3,
+    "Component API version 38 is older than tested version 67; age alone does not block validation.": 8,
+    "Component API version 32 is older than tested version 67; age alone does not block validation.": 2,
+    "Component API version 60 is older than tested version 67; age alone does not block validation.": 1,
+    "Component API version 55 is older than tested version 67; age alone does not block validation.": 1,
+    "Component API version 49 is older than tested version 67; age alone does not block validation.": 2,
+    "Component API version 25 is older than tested version 67; age alone does not block validation.": 2,
+    "Component API version 37 is older than tested version 67; age alone does not block validation.": 53,
+    "Component API version 30 is older than tested version 67; age alone does not block validation.": 2
+  },
+  "limits": [
+    "XML validator remains partial; 2296 documents receive syntax-only checks.",
+    "No source files or component versions were rewritten.",
+    "Passing these checks does not establish deployment readiness of the full graph or target org."
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-11-04",
+  "status": "research-completed-live-probe-succeeded",
+  "method": "Three independent Luna-high research agents, parent census reconciliation, diagnostic graph experiments and a bounded real-metadata deployment probe. No product code changes in this research pass.",
+  "baseline": {
+    "scannedComponents": 3945,
+    "scannedTypes": 25,
+    "unknownTypesAmongScanned": 0,
+    "distinctUnresolvedReferences": 2507,
+    "unresolvedConsumerEdges": 37300,
+    "componentsWithDirectUnresolvedReferences": 583,
+    "unplacedComponents": 833
+  },
+  "coverage": {
+    "manifestTypeLabels": 127,
+    "manifestMemberOccurrences": 3794,
+    "retrievedPhysicalFiles": 9254,
+    "nonHiddenFiles": 9250,
+    "hiddenAppleDoubleResourceFiles": 4,
+    "exactManifestTypeMatches": 23,
+    "note": "Manifest types, aggregate metadata, decomposed fields, aliases and physical files are different units. The 104 nonmatching labels do not establish 104 wholly unsupported types. Zero unknown among scanned does not imply full retrieve coverage."
+  },
+  "blockerReachability": {
+    "externalOnly": 810,
+    "externalAndExecutionCycle": 23,
+    "executionCycleOnly": 0,
+    "unexplained": 0,
+    "executionCycles": 1,
+    "cycleMembers": 8,
+    "note": "Computed on contracted execution graph. The sole remaining cycle involves fflib ApexMocks classes; a reference cycle is not proof that Salesforce cannot compile a package."
+  },
+  "normalizationCounterfactual": {
+    "exactUniqueNameCandidates": 826,
+    "candidateEdges": 28055,
+    "remainingExternalReferenceLabels": 1681,
+    "unplacedBefore": 833,
+    "unplacedAfter": 832,
+    "newlyPlaced": ["Layout:Idea-Idea Layout"],
+    "note": "Diagnostic upper bound, not a semantic fix. Candidate matching can choose the wrong metadata kind: Bear__c in a PermissionSet tabSetting is a CustomTab reference despite matching a local CustomObject name."
+  },
+  "findings": [
+    {
+      "id": "profile-layout-identities",
+      "confidence": "high",
+      "evidence": "Profiles produce 32873 unresolved edges and Layouts 3450. Profile objects/fields lack typed IDs; Layout fields lack owning-object qualification. Related-list ownership must be retained separately.",
+      "scope": "Identity modeling, not wholesale missing metadata"
+    },
+    {
+      "id": "scanner-coverage",
+      "confidence": "high",
+      "evidence": "38 retrieved QuickAction files, 34 applications and 6 WebLinks have no corresponding scanner components. Local CustomTab files also exist for unresolved PermissionSet tab settings.",
+      "scope": "Known local definitions omitted by the scanner"
+    },
+    {
+      "id": "aura-identities",
+      "confidence": "high",
+      "evidence": "40 unresolved Aura edges across 34 labels are shaped c:c:<name> and correspond to actual local Aura bundles.",
+      "scope": "Namespace/identity normalization"
+    },
+    {
+      "id": "apex-symbols",
+      "confidence": "high for inspected examples",
+      "evidence": "ApexClass:ApexMocksException loses the enclosing fflib_ApexMocks class (declaration line287). Other examples mistake SObjects, platform types, receivers or keywords for Apex classes.",
+      "scope": "Context-aware symbol resolution; not blanket suppression of unknown class names"
+    },
+    {
+      "id": "platform-and-target",
+      "confidence": "provider attribution varies; target availability unverified",
+      "evidence": "UI runtime namespaces, standard actions/tabs, email merge roots and generated Flow actions are mixed with local metadata references. Seven external UI references keep the 105-component Account unit blocked.",
+      "scope": "Separate platform symbols from feature/package-dependent target capabilities"
+    },
+    {
+      "id": "matching-rules",
+      "confidence": "high for inventory mismatch; target state unverified",
+      "evidence": "Five error incidences concern three distinct standard MatchingRule names. Six retrieved MatchingRules containers are empty, despite singular MatchingRule manifest entries.",
+      "scope": "An empty retrieved container is not proof that the target lacks the standard rule"
+    }
+  ],
+  "recommendedSequence": [
+    {
+      "priority": 1,
+      "slice": "Preserve typed reference kind, owner, namespace and nested-class owner",
+      "acceptance": "Correct local identities for Profile/Layouts/Aura/Apex; distinguish a tab from an object with the same name; no invented local matches"
+    },
+    {
+      "priority": 2,
+      "slice": "Add coverage diagnostics and scanner support for referenced retrieved metadata",
+      "acceptance": "QuickAction, applications, WebLink, CustomTab and RecordType gaps are explicit and tracked; unsupported inventory never disappears behind zero unknown"
+    },
+    {
+      "priority": 3,
+      "slice": "Resolve external references against explicit platform facts and target evidence",
+      "acceptance": "Distinguish target-present, target-missing, target-unknown and ambiguous; retain evidence/API version; include standard MatchingRule and Flow action registry checks"
+    },
+    {
+      "priority": 4,
+      "slice": "Extend compile/co-deployment policy using real probe evidence",
+      "acceptance": "Evaluate genuine Apex SCCs as candidate compile units; preserve nested-symbol dependencies; do not rewrite/comment code solely to break graph cycles"
+    }
+  ],
+  "liveApexCycleProbe": {
+    "purpose": "Test the remaining eight-class fflib SCC using freshly retrieved real metadata",
+    "apiVersion": "68.0",
+    "retrieveJobId": "09Sg700000VlFxpEAF",
+    "deployJobId": "0Afg700000IGYPxCAP",
+    "checkOnly": false,
+    "testLevel": "NoTestRun",
+    "status": "Succeeded",
+    "componentsDeployed": 8,
+    "componentErrors": 0,
+    "sourceEdits": false,
+    "limits": [
+      "Existing Developer org with dependencies already available",
+      "Does not prove deployment into an empty org",
+      "No runtime test coverage claim"
+    ]
+  },
+  "artifacts": ["security-schema.json", "code-ui.json", "coverage.json"],
+  "rawEvidenceDirectory": "/private/tmp/sd-unresolved-research-20261104",
+  "inventorySha256": "3683b98d0f08d6d6797b8b2e1f686fb56985c1509b5a7a667163e974b002e1ed",
+  "limits": [
+    "Findings do not partition all 2507 labels into mutually exclusive proven categories",
+    "Consumer-type counts overlap on shared reference identities",
+    "Reachability impact is not the number of components unlocked by one fix",
+    "Target availability remains unverified for platform/package-dependent references",
+    "No production code fixes were applied in this research pass"
+  ]
+}

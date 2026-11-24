@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "mode": "read-only",
+  "analysis": "/private/tmp/sd-api60-unplaced-analysis.json",
+  "snapshot": "/private/tmp/sd-api60-experiment-q102cmvq/force-app/main/default",
+  "findings": [
+    {
+      "priority": 1,
+      "id": "flexipage-component-identities",
+      "classification": "confirmed local type defect; namespaced platform coverage gap",
+      "evidence": [
+        "FlexiPage:Account_Page references runtime_sales_merge:mergeCandidatesPreviewCard, lst:dynamicRelatedList, runtime_sales_social:socialPanel, runtime_sales_activities:activityPanel at Account_Page.flexipage-meta.xml lines37,112,152,240. Each is emitted as LightningComponentBundle:<namespace:name>, but no resolver is registered for that kind.",
+        "CustomObject:Account depends on Account_Page, so this unresolved page blocks the object and its dependents.",
+        "FlexiPage:Account_Record_Page references c:accDisplay/c:accEdit; actual sources are aura/accDisplay/accDisplay.cmp and aura/accEdit/accEdit.cmp. Graph instead depends on LightningComponentBundle:accDisplay/accEdit. Speaker_Record_Page also incorrectly targets LightningComponentBundle:accDisplay."
+      ],
+      "implementation": [
+        "src/parsers/flexipage-parser.ts extractComponentsFromItems uses initial-letter casing to choose Aura vs LWC",
+        "src/services/scanners/experience-metadata-scanner.ts parseFlexiPageComponent c: stripping and typed edges"
+      ],
+      "recommendation": "Resolve c/local component kind against the scanner inventory, not casing. Represent namespaced platform references separately and admit only documented or target-proven identities; do not skip every namespace.",
+      "acceptance": [
+        "lowercase Aura component resolves to existing AuraDefinitionBundle",
+        "actual LWC keeps LWC identity",
+        "ambiguous local identity is explicit unresolved",
+        "unknown namespace stays unresolved",
+        "Account page chain uses proven platform component contracts"
+      ]
+    },
+    {
+      "priority": 1,
+      "id": "flexipage-record-context",
+      "classification": "confirmed identity defect",
+      "evidence": [
+        "flexipages/Enhanced_Case_Layout.flexipage-meta.xml line127 fieldItem Record.OwnerId and many other Record.* fields cause CustomObject:Record",
+        "Same false CustomObject:Record edge occurs on Run_As_Test_Execution_Record_Page"
+      ],
+      "implementation": [
+        "src/parsers/flexipage-parser.ts extractObjectName splits first dotted segment without contextual interpretation"
+      ],
+      "recommendation": "Resolve Record.Field using the page sobjectType and retain typed field dependency; do not create a Record object.",
+      "acceptance": [
+        "Case Record.OwnerId yields CustomField:Case.OwnerId and owner Case",
+        "unknown/missing context reported, not guessed",
+        "no CustomObject:Record from Record-context fields"
+      ]
+    },
+    {
+      "priority": 2,
+      "id": "layout-related-list-symbols",
+      "classification": "confirmed unresolved symbol modeling gap",
+      "evidence": [
+        "layouts/Account-Account Layout.layout-meta.xml lines444-449 declares related-list columns ACTIVITY.TASK and CORE.USERS.FULL_NAME under RelatedActivityList",
+        "Graph contains bare ACTIVITY.TASK, CORE.USERS.FULL_NAME, RelatedActivityList identities; each observed on27 layouts",
+        "Other unresolved names include NAME, TASK.DUE_DATE, ACCOUNT.NAME and RelatedHistoryList"
+      ],
+      "implementation": [
+        "src/services/scanners/experience-metadata-scanner.ts lines22-30 emits related-list fields raw and adds relatedLists raw",
+        "src/parsers/layout-reference-analysis.ts correctly carries related-list context, but scanner drops that context when creating graph IDs"
+      ],
+      "recommendation": "Model UI list identifiers and column aliases as structured facts; use relationship schema and explicit platform contracts to find actual metadata prerequisites. Do not assign all columns to layout owner and do not ignore every related-list reference.",
+      "acceptance": [
+        "related-list symbolic columns do not become untyped graph nodes",
+        "custom relationship columns retain correct owning object/field dependencies",
+        "unresolved custom column remains actionable"
+      ]
+    },
+    {
+      "priority": 2,
+      "id": "business-process-scanner-gap",
+      "classification": "confirmed local source omitted by scanner",
+      "evidence": [
+        "BusinessProcess:Case.Soporte Externo -> objects/Case/businessProcesses/Soporte Externo.businessProcess-meta.xml exists",
+        "BusinessProcess:Case.Soporte Interno -> objects/Case/businessProcesses/Soporte Interno.businessProcess-meta.xml exists",
+        "BusinessProcess:Opportunity.Prueba -> objects/Opportunity/businessProcesses/Prueba.businessProcess-meta.xml exists"
+      ],
+      "implementation": [
+        "src/parsers/ui-definition-parser.ts line77 emits BusinessProcess dependencies for RecordType",
+        "No matching BusinessProcess components in analysis inventory"
+      ],
+      "recommendation": "Add capability/identity/scanner support for decomposed BusinessProcess and preserve explicit dependency order.",
+      "acceptance": [
+        "all three files appear as exact BusinessProcess nodes",
+        "RecordType depends on matching owner-qualified process",
+        "absent process still blocks"
+      ]
+    },
+    {
+      "priority": 2,
+      "id": "custom-metadata-type-identity",
+      "classification": "confirmed type-vs-record identity defect",
+      "evidence": [
+        "permissionsets/JT_Dynamic_Queries.permissionset-meta.xml lines55-58 customMetadataTypeAccesses name JT_DynamicQueryConfiguration__mdt emits CustomMetadata:JT_DynamicQueryConfiguration__mdt",
+        "Definition exists as objects/JT_DynamicQueryConfiguration__mdt/JT_DynamicQueryConfiguration__mdt.object-meta.xml and inventory CustomObject:JT_DynamicQueryConfiguration__mdt",
+        "Profile:Admin similarly emits CustomMetadata:Dynamic_SOQL__mdt while CustomObject:Dynamic_SOQL__mdt exists"
+      ],
+      "implementation": [
+        "src/services/scanners/security-metadata-scanner.ts lines29,62 add customMetadataTypes with CustomMetadata prefix"
+      ],
+      "recommendation": "Map type access to CustomObject:<type__mdt>; keep CustomMetadata for records.",
+      "acceptance": [
+        "permission/profile type access resolves existing CustomObject",
+        "record access is not conflated with type definition"
+      ]
+    },
+    {
+      "priority": 3,
+      "id": "target-evidence-coverage",
+      "classification": "unresolved target prerequisites; absence unproven",
+      "evidence": [
+        "MessagingEndUser.IsOptedOut absent from local source and not observed in target describe;54 profile consumers",
+        "ContactPointConsent.ContactPointTypeConsentId, DataUsePurpose.IsMaintainablePerContactPoint/Party/Type, LiveChatTranscript.Lifecycle not observed;53 profile consumers each",
+        "standard-Event and standard-Task not observed by target tabs;39 profile consumers each",
+        "Target report explicitly says schema/user visibility does not prove absence"
+      ],
+      "recommendation": "Keep these unresolved until metadata/API evidence supports exact identities. Improve diagnostics to distinguish visibility/capability gaps from missing source. Do not equate standard naming with target readiness.",
+      "acceptance": [
+        "negative describe/tabs remains unknown",
+        "positive authoritative exact metadata evidence can resolve supported identities",
+        "report reason names evidence source and coverage limitation"
+      ]
+    },
+    {
+      "priority": 3,
+      "id": "quick-action-parent-field-alias",
+      "classification": "relationship token normalization gap; needs schema-backed mapping",
+      "evidence": [
+        "quickActions/Case.LogACall.quickAction-meta.xml declares targetParentField What -> CustomField:Task.What",
+        "quickActions/Case.NewChildCase.quickAction-meta.xml declares targetParentField Parent -> CustomField:Case.Parent",
+        "quickActions/Quote.SendEmail.quickAction-meta.xml declares targetParentField RelatedTo -> CustomField:OutgoingEmail.RelatedTo"
+      ],
+      "recommendation": "Resolve relationship names against target/local schema (e.g. verified relationshipName/field.name mapping), not by blindly adding Id.",
+      "acceptance": [
+        "What/Parent map only when exact schema relation evidence exists",
+        "ambiguous or polymorphic unresolved field stays explicit"
+      ]
+    },
+    {
+      "priority": 4,
+      "id": "generated-external-service-actions",
+      "classification": "investigation candidate, not proven parser defect",
+      "evidence": [
+        "flows/Employee_Bank_Record.flow-meta.xml lines8-9 and36-37 uses actionType apex with BankService_addAccount__Service and BankService_updateAccount__Service",
+        "No Apex source with these identities; externalServiceRegistrations/BankService.externalServiceRegistration-meta.xml exists"
+      ],
+      "recommendation": "Validate whether these are generated external-service actions via documentation/target action metadata before treating them as missing Apex or reclassifying their prerequisite.",
+      "acceptance": [
+        "ordinary apex action retains ApexClass dependency",
+        "proven generated action links correct provider registration and readiness",
+        "unproven generated-looking strings remain unknown"
+      ]
+    }
+  ],
+  "noClaims": [
+    "Direct-consumer counts are not additive and do not predict how many components will become placed; other blockers remain.",
+    "No global platform namespace allowlist or unknown-edge suppression is justified by this investigation.",
+    "No deployment, source modification or tests executed."
+  ]
+}

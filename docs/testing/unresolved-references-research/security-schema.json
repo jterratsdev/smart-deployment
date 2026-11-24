@@ -1,0 +1,239 @@
+{
+  "scope": "Research-only analysis of Profile, PermissionSet, Layout, SharingRules unresolved references and MatchingRules scan errors.",
+  "inputs": {
+    "inventory": "/private/tmp/sd-unresolved-research-20261104/inventory.json",
+    "snapshot": "/private/tmp/sd-graph-research.dIb4dq",
+    "sourceFiles": [
+      "src/services/scanners/security-metadata-scanner.ts",
+      "src/services/scanners/experience-metadata-scanner.ts",
+      "src/parsers/profile-parser.ts",
+      "src/parsers/permission-set-parser.ts",
+      "src/parsers/layout-reference-analysis.ts",
+      "src/parsers/sharing-rules-parser.ts",
+      "src/services/scanners/data-quality-rule-scanner.ts",
+      "src/parsers/matching-rules-parser.ts"
+    ]
+  },
+  "counts": {
+    "inventorySummary": {
+      "components": 3945,
+      "unresolvedReferences": 2507,
+      "unresolvedEdges": 37300,
+      "unplaced": 833,
+      "byConsumerEdges": {
+        "Layout": 3450,
+        "Profile": 32873,
+        "PermissionSet": 13,
+        "SharingRules": 30
+      }
+    },
+    "consumerCensus": {
+      "Profile": {
+        "uniqueUnresolvedReferences": 1012,
+        "edges": 32873,
+        "uniqueUntypedExactUniqueComponentNameCandidates": 770,
+        "candidateEdges": 27868
+      },
+      "Layout": {
+        "uniqueUnresolvedReferences": 1130,
+        "edges": 3450,
+        "uniqueUntypedExactUniqueComponentNameCandidates": 105,
+        "candidateEdges": 162
+      },
+      "PermissionSet": {
+        "uniqueUnresolvedReferences": 13,
+        "edges": 13,
+        "uniqueUntypedExactUniqueComponentNameCandidates": 3,
+        "candidateEdges": 3
+      },
+      "SharingRules": {
+        "uniqueUnresolvedReferences": 30,
+        "edges": 30,
+        "uniqueUntypedExactUniqueComponentNameCandidates": 0,
+        "candidateEdges": 0
+      }
+    },
+    "crossConsumerCounterfactual": {
+      "uniqueUntypedRefsExactMatchingOneScannedComponentName": 826,
+      "edges": 28055,
+      "distinctExternalReferencesBaseline": 2507,
+      "distinctExternalReferencesIfAllSuchRefsWereResolved": 1681,
+      "unplacedBaseline": 833,
+      "unplacedIfAllSuchRefsWereResolved": 832,
+      "interpretation": "Counterfactual is diagnostic only. Exact name equality does not establish metadata semantics; expected gain in placement is near-zero, so these edges are mostly not the root cause of unplaced results."
+    },
+    "localMatchingRuleContainers": 6,
+    "localMatchingRuleContainersWithRules": 0,
+    "matchingRuleErrorIncidences": 5,
+    "distinctMissingMatchingRuleIdentities": 3,
+    "missingMatchingRuleIdentities": [
+      "Contact.Standard_Contact_Match_Rule_v1_1",
+      "Lead.Standard_Lead_Match_Rule_v1_0",
+      "Account.Standard_Account_Match_Rule_v1_0"
+    ]
+  },
+  "findings": [
+    {
+      "id": "profile-untyped-identities",
+      "classification": "identity/normalization bug",
+      "confidence": "high",
+      "evidence": "The profile parser returns object API names and object.field names as untyped strings. security-metadata-scanner.ts:20-21 adds those values without default types. The graph therefore cannot resolve Profile field permissions such as Account.AccountNumber against CustomField:Account.AccountNumber, despite the exact local component being in the scan. 770 Profile reference strings (27868 incidences) are among the cross-consumer exact-name candidates; this is a diagnostic upper bound, not proof that every one is an object/field identity.",
+      "example": {
+        "reference": "Account.AccountNumber",
+        "consumer": "Profile:test Profile",
+        "consumerFile": "force-app/main/default/profiles/test Profile.profile-meta.xml",
+        "localCandidate": "CustomField:Account.AccountNumber",
+        "sourceEvidence": "The profile XML has <field>Account.AccountNumber</field> at lines 1412-1413; scanner adds parsed.dependencies.fields at security-metadata-scanner.ts:21 without CustomField qualification."
+      },
+      "recommendation": "Emit typed CustomObject and CustomField identities for profile objectPermissions/fieldPermissions. Keep standard objects/fields as target-unknown when the local metadata package does not include a corresponding component; do not fabricate local targets.",
+      "tests": [
+        "Profile with local custom object and local custom field resolves to CustomObject/CustomField nodes.",
+        "Profile standard object/field access remains target-unknown without a false local-missing warning.",
+        "Regression test for existing untyped object and field identity cases."
+      ]
+    },
+    {
+      "id": "layout-field-identities",
+      "classification": "identity/normalization bug",
+      "confidence": "high",
+      "evidence": "Layout parser extracts field names (which Salesforce layout XML stores as bare field API names) and layout scanner adds parsed.fields as raw values at experience-metadata-scanner.ts:23. Owner object is separately available from parsed.object at line 21 but is not applied to fields. Global bare names such as Name, OwnerId, CreatedById and LastModifiedById consequently match many possible object fields and cannot be safely linked. 105 candidate references / 162 incidences in this consumer subset match a unique local component name, but broad bare-field ambiguity is much larger.",
+      "example": {
+        "reference": "Name",
+        "consumer": "Layout:Waypoint__c-Waypoint Layout",
+        "consumerFile": "force-app/main/default/layouts/Waypoint__c-Waypoint Layout.layout-meta.xml",
+        "candidateNote": "A bare Name is semantically ambiguous and is not evidence that a particular CustomField:*.Name is the correct target."
+      },
+      "recommendation": "Qualify layout section/mini/summary fields against the owning object; preserve related-list field ownership separately because those fields belong to related objects. Use a resolver that distinguishes owner fields, related-list fields, standard platform fields and local custom fields.",
+      "tests": [
+        "Custom layout owner field resolves as CustomField:Object.Field.",
+        "Related-list field resolves to the related object, not the layout owner.",
+        "Standard field without local metadata is recorded as target-unknown rather than unresolved local dependency."
+      ]
+    },
+    {
+      "id": "permission-set-untyped-identities",
+      "classification": "retrieve/scanner omission; exact-name candidate is false for object identity",
+      "confidence": "high",
+      "evidence": "PermissionSet object and field dependencies are typed in security-metadata-scanner.ts:55-56. The three PermissionSet exact-name candidates (Bear__c, Session__c, Speaker__c) are tabSettings values, not untyped objectPermissions: Bear__c is also a real object permission at Ursus_Park_User.permissionset-meta.xml:156, but the unresolved Bear__c reference comes from tabSettings/tab at line 171. The local Bear__c.tab-meta.xml exists, but no CustomTab component is represented in inventory, so mapping that unresolved tab identity to CustomObject:Bear__c is a false candidate. Session__c and Speaker__c are likewise Conference_App_User tabSettings and local CustomTab metadata; these are scanner coverage omissions, not object-resolution defects. The `standard-report` tab setting in JT_Dynamic_Queries is platform-owned and has no local component.",
+      "examples": [
+        {
+          "reference": "Bear__c",
+          "consumer": "PermissionSet:Ursus_Park_User",
+          "consumerFile": "force-app/main/default/permissionsets/Ursus_Park_User.permissionset-meta.xml:171",
+          "sourceElement": "tabSettings/tab",
+          "localArtifact": "force-app/main/default/tabs/Bear__c.tab-meta.xml",
+          "classification": "retrieve/scanner omission",
+          "candidateCaution": "Do not resolve this tab reference as CustomObject:Bear__c. The same file also has a separate, already typed objectPermissions/object Bear__c at line 156."
+        },
+        {
+          "reference": "Session__c",
+          "consumer": "PermissionSet:Conference_App_User",
+          "sourceElement": "tabSettings/tab",
+          "localArtifact": "tabs/Session__c.tab-meta.xml",
+          "classification": "retrieve/scanner omission"
+        },
+        {
+          "reference": "Speaker__c",
+          "consumer": "PermissionSet:Conference_App_User",
+          "sourceElement": "tabSettings/tab",
+          "localArtifact": "tabs/Speaker__c.tab-meta.xml",
+          "classification": "retrieve/scanner omission"
+        },
+        {
+          "reference": "standard-report",
+          "consumerFile": "force-app/main/default/permissionsets/JT_Dynamic_Queries.permissionset-meta.xml:144-145",
+          "sourceElement": "tabSettings/tab",
+          "classification": "platform reference",
+          "evidence": "No local tab metadata component is present."
+        }
+      ],
+      "recommendation": "Add scanner/component representation for local CustomTab metadata and preserve tabSettings references as CustomTab identities. Treat standard tabs such as standard-report as platform-owned/target-unknown instead of CustomObject candidates.",
+      "tests": [
+        "PermissionSet tabSettings Bear__c resolves to CustomTab:Bear__c when tabs/Bear__c.tab-meta.xml exists.",
+        "Object permission Bear__c continues to resolve separately to CustomObject:Bear__c.",
+        "Standard tab references do not become false missing-local errors."
+      ]
+    },
+    {
+      "id": "sharing-rule-standard-objects",
+      "classification": "platform reference",
+      "confidence": "high",
+      "evidence": "All 30 SharingRules unresolved edges are CustomObject:<name> references from the rule metadata files' owning-object dependency. The 30 referenced names have no local CustomObject components; examples include ActivityRecurrence2, FlowInterview, UserDefinedLabel and SurveyEngagementContext. A number of these are standard/platform objects whose object metadata is not present in this retrieve, rather than principals or fields the parser failed to recognize.",
+      "example": {
+        "reference": "CustomObject:ActivityRecurrence2",
+        "consumer": "SharingRules:ActivityRecurrence2",
+        "consumerFile": "force-app/main/default/sharingRules/ActivityRecurrence2.sharingRules-meta.xml",
+        "xml": "The retrieved file is an empty <SharingRules/> container; scanner still adds the owning-object edge at security-metadata-scanner.ts:85-90."
+      },
+      "recommendation": "Model owning-object existence as a typed target reference with a target-unknown outcome when standard object metadata is not locally retrieved. Preserve hard local edge for custom objects that are present in the package.",
+      "tests": [
+        "SharingRules on a local custom object depends on its CustomObject component.",
+        "SharingRules on a standard object without a local object file is not reported as an unresolved local target."
+      ]
+    },
+    {
+      "id": "duplicate-rule-matching-rules",
+      "classification": "target verification required; likely scanner false positive for standard rules",
+      "confidence": "high for observed mismatch; medium for platform ownership attribution",
+      "evidence": "All six local *.matchingRule-meta.xml files in the retrieve parse as empty <MatchingRules/> containers. The three local DuplicateRule files produce five error/reference incidences over three distinct rule identities (Lead.Standard_Lead_Match_Rule_v1_0, Contact.Standard_Contact_Match_Rule_v1_1 and Account.Standard_Account_Match_Rule_v1_0). Because a container exists for those objects, data-quality-rule-scanner.ts:153-165 treats missing children as local-missing and adds five errors. The actual files are present but do not define the referenced rule definitions; the rules may be standard Salesforce rules omitted from retrieval. This is not a MatchingRules filename/parser failure, and current evidence does not prove these rules are deployable from this snapshot.",
+      "examples": [
+        {
+          "error": "DuplicateRule Lead.Standard_Lead_Duplicate_Rule references missing local matching rule Contact.Standard_Contact_Match_Rule_v1_1",
+          "duplicateRuleFile": "force-app/main/default/duplicateRules/Lead.Standard_Lead_Duplicate_Rule.duplicateRule-meta.xml:14-15",
+          "matchingRuleFile": "force-app/main/default/matchingRules/Contact.matchingRule-meta.xml:2 (empty container)"
+        },
+        {
+          "error": "DuplicateRule Account.Standard_Account_Duplicate_Rule references missing local matching rule Account.Standard_Account_Match_Rule_v1_0",
+          "duplicateRuleFile": "force-app/main/default/duplicateRules/Account.Standard_Account_Duplicate_Rule.duplicateRule-meta.xml:9-10",
+          "matchingRuleFile": "force-app/main/default/matchingRules/Account.matchingRule-meta.xml:2 (empty container)"
+        }
+      ],
+      "recommendation": "Before producing a hard error, distinguish a truly retrieved local MatchingRules definition from an empty container and verify whether Salesforce standard matching rules are target-owned/non-retrievable in the deployed API/version. Represent absent rule definitions as target-unknown unless an authoritative retrieve/deploy check proves the definition is missing locally and required.",
+      "tests": [
+        "Duplicate rule referencing an explicit local matching rule resolves and adds expected dependency.",
+        "Duplicate rule referencing a rule absent from a locally retrieved empty container is target-unknown unless catalog/target evidence identifies it as package-local.",
+        "Unknown custom matching-rule reference remains reportable as unverified without claiming a target exists."
+      ],
+      "counts": {
+        "errorIncidences": 5,
+        "distinctMissingIdentities": 3,
+        "distinctMissingIdentitiesList": [
+          "Contact.Standard_Contact_Match_Rule_v1_1",
+          "Lead.Standard_Lead_Match_Rule_v1_0",
+          "Account.Standard_Account_Match_Rule_v1_0"
+        ]
+      }
+    },
+    {
+      "id": "parser-false-positive-assessment",
+      "classification": "parser false positive (not established for this corpus slice)",
+      "confidence": "medium",
+      "evidence": "The reviewed Profile and PermissionSet parsers extract XML facts as documented, and the reviewed SharingRules parser produces empty-rule container dependencies as intentionally assembled. The dominant errors arise from typed identity omission, standard/platform metadata absent from the retrieve, and conservative scan completeness. No inspected example proves malformed XML or an incorrectly extracted XML token. Bare layout fields are a dependency-resolution modeling error rather than an XML parsing false positive.",
+      "recommendation": "Do not label the unresolved corpus as parser false positives without XML-level counter-evidence. Keep parser-false-positive as a per-reference category for cases where the source element is not a deploy-time dependency (for example, a presentation-only field accidentally treated as dependency), and add a source-path-aware parser test if such a case is verified."
+    }
+  ],
+  "officialReferences": [
+    "https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_profile.htm",
+    "https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_permissionset.htm",
+    "https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_layouts.htm",
+    "https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_sharingrules.htm",
+    "https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_matchingrules.htm",
+    "https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_duplicaterule.htm"
+  ],
+  "verification": {
+    "method": "Counts were recomputed by grouping inventory.unresolved consumers by component type and intersecting reference strings with normalization-candidates.json; cross-consumer counterfactual was read from counterfactual.json and independently checked for consumer-scoped counts.",
+    "commands": [
+      "python3 inventory aggregation: consumer edge/unique reference counts",
+      "python3 candidate intersection: exact unique-name candidates and edge incidence counts",
+      "rg/nl source inspection of scanner/parser files and retrieved XML examples"
+    ],
+    "testsRun": false,
+    "reasonTestsNotRun": "Research-only assignment; no production changes or test modifications authorized."
+  },
+  "remainingGaps": [
+    "No authoritative target-side Salesforce API query was performed to determine whether the three Standard_*_Match_Rule definitions are target standard rules or expected locally retrieved definitions.",
+    "Unique-name candidates are not proof of typed semantic identity. The Profile candidate list includes multiple component types and bare layout candidates can be ambiguous.",
+    "The Salesforce developer-doc MCP was discovered and attempted first, but its available deliverable catalog did not expose the Metadata API pages; URLs are direct official documentation locations and should be verified before using them as implementation constraints.",
+    "No deployment or mutation was performed."
+  ]
+}

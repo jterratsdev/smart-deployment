@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-04",
+  "source": "Existing Developer-org retrieve, source files unchanged",
+  "scope": "All 5,565 XML files under force-app; local partial validator only, no deployment",
+  "total": 5565,
+  "valid": 5433,
+  "invalid": 132,
+  "types": {
+    "Unknown": 2296,
+    "ApexClass": 308,
+    "PermissionSet": 15,
+    "Profile": 55,
+    "ApexTrigger": 14,
+    "CustomObject": 299,
+    "CustomField": 2565,
+    "RecordType": 7,
+    "WebLink": 6
+  },
+  "errors": {
+    "error:version:API version 36 is too old (minimum: 40)": 27,
+    "error:version:API version 39 is too old (minimum: 40)": 36,
+    "error:version:API version 33 is too old (minimum: 40)": 2,
+    "error:version:API version 38 is too old (minimum: 40)": 8,
+    "error:version:API version 32 is too old (minimum: 40)": 2,
+    "error:version:API version 25 is too old (minimum: 40)": 2,
+    "error:version:API version 37 is too old (minimum: 40)": 53,
+    "error:version:API version 30 is too old (minimum: 40)": 2
+  },
+  "warnings": {
+    "API version 45 is outdated": 59,
+    "API version 46 is outdated": 11,
+    "API version 50 is outdated": 1,
+    "API version 43 is outdated": 5,
+    "API version 41 is outdated": 7,
+    "API version 51 is outdated": 8,
+    "API version 47 is outdated": 3,
+    "API version 44 is outdated": 24,
+    "API version 42 is outdated": 3,
+    "API version 56 is outdated": 2,
+    "API version 59 is outdated": 1,
+    "API version 54 is outdated": 3,
+    "API version 60 is outdated": 1,
+    "API version 55 is outdated": 1,
+    "API version 49 is outdated": 2
+  },
+  "limits": [
+    "Unknown denotes XML validator coverage, not graph dependency resolution.",
+    "2,296 documents receive syntax-only validation.",
+    "132 failures are the unchanged API <40 policy; no syntax, selected schema or reference errors remain.",
+    "Passing local validation does not establish target-org deployability."
+  ]
+}

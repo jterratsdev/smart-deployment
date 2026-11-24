@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-04",
+  "scope": "Audit of documented plugin promises against local implementation and available tests; no remote issue/release audit.",
+  "summary": "The plugin implements useful bounded capabilities, but deployment-scope safety, XML source-format validation and complete real-metadata planning remain incomplete. Ongoing graph implementation is tracked separately from verified delivered behavior.",
+  "sourceOfWork": "docs/handoff/next-session.md:31",
+  "followUpDelivery": "docs/testing/p0-scope-xml-delivery-2026-11-04.json",
+  "statuses": [
+    {
+      "capability": "Scope manifest as exact deployment boundary",
+      "status": "not-fulfilled",
+      "promise": "README.md:137",
+      "implementation": [
+        "src/deployment/commit-scope-service.ts:86",
+        "src/deployment/commit-scope-service.ts:183",
+        "src/deployment/commit-scope-service.ts:345"
+      ],
+      "finding": "includedComponents is unioned with changedComponents and dependencyComponents; an empty manifest with no commits disables scoping and returns the full scan; dependencies outside scope are removed rather than preserved as unresolved prerequisites.",
+      "impact": "Potential unauthorized inclusion or omission and false plan readiness.",
+      "testsInspected": ["test/unit/deployment/commit-scope-service.test.ts", "test/commit-scoped-deployments.nut.ts"],
+      "evidence": "In-memory probes confirmed the union and empty-scope behavior in compiled source. No regression test for these negative cases was identified in the inspected unit file."
+    },
+    {
+      "capability": "Dependency graph and waves on real metadata",
+      "status": "partial-in-progress",
+      "promise": "README.md:13",
+      "implementation": [
+        "src/analysis/project-analysis-service.ts",
+        "src/waves/wave-builder.ts",
+        "src/waves/deployment-units.ts"
+      ],
+      "finding": "Scanner and planning exist; the persisted pre-integration census still contains unresolved identities and unplaced components. Root and separate implementation agents are currently integrating reference resolution and compile units.",
+      "evidence": "docs/testing/unresolved-references-research/implementation.json records 1180 unresolved identities and 844 unplaced components before the current integration.",
+      "limit": "These are a historical baseline, not a claim about the final result of the ongoing implementation. New unvalidated working-tree modules are neither counted as delivered nor classified as regressions by this audit."
+    },
+    {
+      "capability": "Pre-deployment XML validation",
+      "status": "partial-confirmed-defect",
+      "promise": "docs/known-limitations.md:XML Validation",
+      "implementation": ["src/validators/xml/xml-schema-rules.ts:6", "src/validators/xml-metadata-validator.ts:97"],
+      "finding": "Any /objects/ source path is classified as CustomObject, including decomposed fields. Syntax validation is regex-based rather than XML-parser-based.",
+      "impact": "A valid CustomField source document can be rejected for missing a CustomObject root.",
+      "testsInspected": ["test/unit/validators/xml-metadata-validator.test.ts"],
+      "evidence": "In-memory validateSchema probe with a valid CustomField document returned Missing CustomObject root element."
+    },
+    {
+      "capability": "Manual wave actions: header, discovery, fingerprint and durable checkpoint",
+      "status": "fulfilled-within-documented-scope",
+      "promise": "docs/wave-actions.md:45",
+      "implementation": [
+        "src/parsers/apex-action-script-parser.ts:10",
+        "src/waves/wave-action-planner.ts:15",
+        "src/waves/wave-action-planner.ts:29",
+        "src/deployment/resume-deployment-service.ts:107"
+      ],
+      "finding": "Strict discovery, duplicate/header rejection, script hashing and checkpoint continuation match the documented manual contract. Automatic anonymous Apex execution is deliberately excluded.",
+      "testsInspected": [
+        "test/unit/parsers/apex-action-script-parser.test.ts",
+        "test/unit/waves/wave-action-planner.test.ts",
+        "test/unit/deployment/resume-deployment-service.test.ts"
+      ],
+      "limit": "Tests were inspected, not rerun as a suite by this audit."
+    },
+    {
+      "capability": "Installed AI-native authoring guidance for Claude, Codex and OpenCode",
+      "status": "not-found-in-product",
+      "promise": "User-requested product intent; not an explicit current README promise.",
+      "implementation": [
+        "rules/wave-action-authoring.mdc",
+        "package.json:43",
+        "src/config/init-config-generation-service.ts:57"
+      ],
+      "finding": "The rule exists in the local checkout, but rules are not included in package.json files, and init writes only .smart-deployment.json. No provider-specific installer, append/idempotence implementation or corresponding tests were found.",
+      "impact": "Agents using an installed plugin are not guaranteed to receive the header-authoring guidance. Existing local AGENTS guidance is not equivalent to distributed installation."
+    },
+    {
+      "capability": "plan explain reasons, provider classifications and target states",
+      "status": "partial",
+      "promise": "docs/handoff/next-session.md:40",
+      "implementation": [
+        "src/deployment/plan-explain-service.ts:14",
+        "src/deployment/plan-explain-service.ts:203",
+        "src/deployment/plan-explain-service.ts:209"
+      ],
+      "finding": "At inspection, resolved means local-node presence and provider projection does not expose phase.classifications. C4 classification and evidence-backed target outcomes require integration.",
+      "limit": "Graph/explanation code may change during the concurrent root implementation; recheck against final integration before closing this finding."
+    },
+    {
+      "capability": "MatchingRules and DuplicateRule deployment",
+      "status": "guard-fulfilled-deployment-deliberately-disabled",
+      "promise": "docs/handoff/next-session.md:55",
+      "implementation": [
+        "src/deployment/data-quality-rule-guard.ts:4",
+        "src/deployment/special-deployment-executor.ts:75"
+      ],
+      "finding": "The fail-closed guard matches the declared scope. Deploy enablement and lifecycle behavior remain AC-004 work. Observing active standard rules does not alone establish full deploy/activation behavior."
+    },
+    {
+      "capability": "Coordinated publication and OmniStudio",
+      "status": "partial-with-correct-boundaries",
+      "promise": "docs/cli-reference.md:211",
+      "implementation": [
+        "src/deployment/special-deployment-plan.ts:280",
+        "src/deployment/special-deployment-plan.ts:303",
+        "src/deployment/special-deployment-executor.ts:75"
+      ],
+      "finding": "OmniStudio emits classifications with an empty commands array. The CLI reference introduction can imply executable DataPack support, while known-limitations correctly states classification-only. All-or-nothing execution guard is implemented.",
+      "testsInspected": [
+        "test/unit/deployment/omnistudio-channel-classifier.test.ts",
+        "test/unit/deployment/special-deployment-executor.test.ts"
+      ]
+    },
+    {
+      "capability": "Versioned advisory release reports",
+      "status": "fulfilled-within-reviewed-contract",
+      "promise": "README.md:195",
+      "implementation": ["src/reports/release-report-service.ts:52"],
+      "finding": "Build, sanitization, serialization and persistence failures preserve the underlying operation result, consistent with the documented advisory contract.",
+      "testsInspected": [
+        "test/unit/reports/release-report-service.test.ts",
+        "test/unit/reports/release-report-sanitizer.test.ts",
+        "test/unit/reports/release-report-store.test.ts",
+        "test/e2e/release-report-installed-cli.e2e.test.ts"
+      ]
+    },
+    {
+      "capability": "Resume and recovery",
+      "status": "local-fulfilled-remote-partial",
+      "promise": "README.md:42",
+      "implementation": [
+        "src/deployment/resume-deployment-service.ts:107",
+        "src/deployment/resume-deployment-service.ts:119",
+        "src/deployment/resume-deployment-service.ts:145"
+      ],
+      "finding": "Checkpoint and failed-wave continuation, target checks and plan validation exist. Full remote polling/recovery remains explicitly limited.",
+      "testsInspected": [
+        "test/unit/deployment/resume-deployment-service.test.ts",
+        "test/e2e/resume-command.e2e.test.ts"
+      ]
+    },
+    {
+      "capability": "Optional AI and two provider adapters",
+      "status": "fulfilled-bounded-quality-not-verified",
+      "promise": "README.md:234",
+      "implementation": ["src/ai/llm-provider-factory.ts:31"],
+      "finding": "Agentforce and OpenAI implementations match the listed provider scope. No live provider calls or output-quality evaluation were performed."
+    },
+    {
+      "capability": "Coverage enforcement",
+      "status": "partial",
+      "promise": "docs/handoff/next-session.md:27",
+      "implementation": [".nycrc", "package.json:167", "package.json:97"],
+      "finding": "Configuration declares 90 percent coverage, while unit/general and NUT commands disable check-coverage. The historical 82.6 percent figure was not remeasured."
+    }
+  ],
+  "probes": [
+    {
+      "id": "scope-union",
+      "module": "lib/deployment/commit-scope-service.js",
+      "input": { "scope": { "includedComponents": ["ApexClass:A"], "changedComponents": ["ApexClass:B"] } },
+      "observation": { "includedComponents": ["ApexClass:A", "ApexClass:B"], "hasIncludedComponentContract": true }
+    },
+    {
+      "id": "empty-scope",
+      "module": "lib/deployment/commit-scope-service.js",
+      "method": "Injected readManifest returning schemaVersion 1 and empty includedComponents; passed an in-memory scan to apply with manifestPath.",
+      "observation": { "sameScanReturned": true, "scopeEnabled": false, "originalComponentsPreserved": true }
+    },
+    {
+      "id": "decomposed-field-xml",
+      "module": "lib/validators/xml/xml-schema-rules.js",
+      "path": "force-app/main/default/objects/Account/fields/Foo__c.field-meta.xml",
+      "xml": "<CustomField xmlns=\"http://soap.sforce.com/2006/04/metadata\"><fullName>Foo__c</fullName><label>Foo</label><type>Text</type><length>80</length></CustomField>",
+      "observation": { "severity": "error", "type": "schema", "message": "Missing CustomObject root element" }
+    }
+  ],
+  "probeLimits": "Probes ran in memory against compiled lib modules available at audit time; the relevant source branches were inspected and matched these behaviors. They are not a fresh build, end-to-end deploy, newly committed regression suite or proof that later concurrent edits retain the same behavior. No probe wrote files or contacted an org.",
+  "workPlan": [
+    {
+      "order": 1,
+      "priority": "P0",
+      "title": "Close safe scope boundaries (#270/#272)",
+      "size": "M",
+      "dependsOn": [],
+      "acceptance": [
+        "Empty explicit scope never expands to a full deployment",
+        "An explicit includedComponents contract is respected",
+        "Contradictory manifests and unknown identities fail closed",
+        "Excluded prerequisites remain visible as blockers",
+        "The final package contains exactly authorized components"
+      ],
+      "tests": "Commit and manifest negative cases, aliases, bundles, decomposed metadata, forceignore and installed CLI package membership."
+    },
+    {
+      "order": 2,
+      "priority": "P0",
+      "title": "Finish current graph contract integration (C1-GRAPH/#273)",
+      "size": "L split into slices",
+      "dependsOn": ["Existing in-progress root implementation"],
+      "acceptance": [
+        "Analyze, explain, validate, start and resume consume consistent execution semantics",
+        "Target evidence cannot replace a changed local prerequisite",
+        "SCC grouping requires compatible semantics",
+        "Wave limits never split atomic units",
+        "Real positive and negative deploy evidence is recorded with cleanup"
+      ],
+      "coordination": "Do not create a parallel implementation; integrate the already assigned graph/resolution work."
+    },
+    {
+      "order": 3,
+      "priority": "P0",
+      "title": "Correct XML source-format classification and syntax validation",
+      "size": "S-M",
+      "dependsOn": [],
+      "acceptance": [
+        "CustomField, RecordType and WebLink sources are not validated as CustomObject",
+        "Metadata type/root and source format drive validation",
+        "Malformed XML fails while valid namespaces, comments and CDATA pass",
+        "Real retrieve validation is reviewed for false positives"
+      ],
+      "tests": "Parser/rule unit regressions and validation-service integration fixtures."
+    },
+    {
+      "order": 4,
+      "priority": "P1",
+      "title": "Align plan explain, capability catalog and reports with evidence",
+      "size": "M",
+      "dependsOn": [2],
+      "acceptance": [
+        "Expose local, platform and target outcomes with evidence",
+        "Preserve per-artifact C4 classifications",
+        "Distinguish discovered, parsed, orderable and executable capabilities",
+        "Explain all remaining blockers",
+        "Analysis success is not represented as deployment readiness"
+      ],
+      "tests": "Versioned JSON contract tests and human-output fixtures."
+    },
+    {
+      "order": 5,
+      "priority": "P1",
+      "title": "Ship provider-specific AI-native authoring guidance",
+      "size": "M",
+      "dependsOn": [],
+      "acceptance": [
+        "Installer and canonical rule are included in the npm package",
+        "Claude, Codex and OpenCode formats are verified",
+        "Managed guidance appends without replacing existing project instructions",
+        "Repeated installation is idempotent and updates only its own block",
+        "Installation from a tarball is tested"
+      ],
+      "tests": "Provider fixtures with existing instruction files and packaged-install tests."
+    },
+    {
+      "order": 6,
+      "priority": "P1",
+      "title": "Complete partial metadata families through bounded lifecycle slices",
+      "size": "L split by family",
+      "dependsOn": [2, 4],
+      "acceptance": [
+        "AC-004 MatchingRules/DuplicateRule has retrieve, deploy, activation and behavior evidence before guard removal",
+        "C2-SOURCES models DataSourceObject dependencies and DataStreamDefinition explicitly",
+        "Prompt and authoring lifecycle/provenance limits are explicit",
+        "Each family has identity, dependency and lifecycle fixtures"
+      ],
+      "evidence": "src/analysis/metadata-capability-definitions.ts:147-208 already records partial or absent capabilities."
+    },
+    {
+      "order": 7,
+      "priority": "P1",
+      "title": "Reconcile documentation and validation gates with delivered behavior",
+      "size": "S-M",
+      "dependsOn": ["Update incrementally with each accepted delivery"],
+      "acceptance": [
+        "Handoff reflects current version and accepted graph policy",
+        "CLI documentation explicitly distinguishes OmniStudio classification from execution",
+        "Case-sensitive/case-folded contradiction in known-limitations is removed",
+        "Required contract tests are enforced",
+        "Coverage policy is explicit and enforced for the agreed scope rather than disabled silently"
+      ]
+    },
+    {
+      "order": 8,
+      "priority": "P2",
+      "title": "Resume product settings and provider boundaries backlog",
+      "size": "L split by family",
+      "dependsOn": [1, 2, 3, 4],
+      "acceptance": [
+        "C3/C5/C6/C7 additions include identity, XML roots and explicit dependencies",
+        "Provider readiness is verified independently of metadata deployment",
+        "Executable OmniStudio DataPack imports remain separately scoped",
+        "Refactors reduce delivery risk in touched modules instead of starting an unrelated rewrite"
+      ],
+      "handoff": "docs/handoff/next-session.md:42"
+    }
+  ],
+  "refactorBacklogAssessment": {
+    "source": "docs/technical-refactor-backlog.md",
+    "finding": "The backlog is partly stale and should be reconciled before execution. Apex and Layout parsers already have extracted helper stages.",
+    "observedLineCounts": {
+      "apex-class-parser.ts": 84,
+      "layout-parser.ts": 131,
+      "dependency-graph-builder.ts": 417,
+      "metadata-scanner-service.ts": 475,
+      "dependency-merger.ts": 443,
+      "start.ts": 425
+    },
+    "recommendation": "Follow docs/handoff/next-session.md:48: close product P0 issues first and refactor only the seams needed by those changes. Line counts are indicators, not proof of architectural failure."
+  },
+  "reviewedDocumentation": [
+    "AGENTS.md",
+    "README.md",
+    "docs/cli-reference.md",
+    "docs/known-limitations.md",
+    "docs/wave-actions.md",
+    "docs/handoff/next-session.md",
+    "docs/technical-refactor-backlog.md",
+    "docs/research/metadata-catalog/"
+  ],
+  "limitations": [
+    "No full suite, coverage run, remote issue review or remote release-state validation was performed.",
+    "No deployment or provider API call was executed by this audit agent.",
+    "Tests listed in statuses are inspected evidence of intended coverage, not claims of a fresh passing run.",
+    "The repository contains concurrent in-progress graph work; line references describe the observed audit snapshot and may shift.",
+    "The rule-installation finding reflects the inspected product sources and package file list; local generated agent tooling is not treated as shipped product support.",
+    "The audit is focused on high-impact promises and backlog alignment, not an exhaustive correctness/security assessment."
+  ]
+}

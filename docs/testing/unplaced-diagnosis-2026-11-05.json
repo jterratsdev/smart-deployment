@@ -1,0 +1,619 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "followUpDelivery": "docs/testing/ui-apex-identity-delivery-2026-11-05.json",
+  "scope": "Read-only diagnosis of target-aware API60-floor experiment. No product source edits or deploy.",
+  "method": "Rebuilt reference graph from report, replayed execution projection at report generation time and existing deployment-unit policy. WaveBuilder reproduced 754 unplaced, 13 waves, 2 cycles. Reverse dependency reach computed over deployment units.",
+  "summary": {
+    "source": "/private/tmp/sd-api60-unplaced-analysis.json",
+    "generatedAt": "2026-11-05T18:47:27.180Z",
+    "unplaced": 754,
+    "byType": {
+      "ApexClass": 187,
+      "CustomField": 168,
+      "Layout": 76,
+      "AuraDefinitionBundle": 57,
+      "Profile": 55,
+      "FlexiPage": 48,
+      "VisualforcePage": 29,
+      "LightningApp": 27,
+      "QuickAction": 17,
+      "SharingRules": 15,
+      "EmailTemplate": 15,
+      "ApexTrigger": 13,
+      "CustomTab": 12,
+      "LightningComponentBundle": 7,
+      "PermissionSet": 7,
+      "CustomObject": 5,
+      "RecordType": 5,
+      "Flow": 4,
+      "WebLink": 4,
+      "DuplicateRule": 2,
+      "VisualforceComponent": 1
+    },
+    "externalIdentities": 648,
+    "directMissing": 407,
+    "missingReach": 754,
+    "cycleReach": 106,
+    "both": 106,
+    "neither": [],
+    "families": [
+      {
+        "family": "LightningComponentBundle",
+        "identities": 42,
+        "affectedComponents": 342
+      },
+      {
+        "family": "ApexClass",
+        "identities": 146,
+        "affectedComponents": 302
+      },
+      {
+        "family": "flexipage",
+        "identities": 2,
+        "affectedComponents": 172
+      },
+      {
+        "family": "CustomObject",
+        "identities": 21,
+        "affectedComponents": 162
+      },
+      {
+        "family": "untyped",
+        "identities": 254,
+        "affectedComponents": 141
+      },
+      {
+        "family": "ltng",
+        "identities": 1,
+        "affectedComponents": 115
+      },
+      {
+        "family": "QuickAction",
+        "identities": 11,
+        "affectedComponents": 81
+      },
+      {
+        "family": "CustomField",
+        "identities": 110,
+        "affectedComponents": 80
+      },
+      {
+        "family": "force",
+        "identities": 2,
+        "affectedComponents": 74
+      },
+      {
+        "family": "CustomTab",
+        "identities": 36,
+        "affectedComponents": 70
+      },
+      {
+        "family": "WebLink",
+        "identities": 4,
+        "affectedComponents": 66
+      },
+      {
+        "family": "BusinessProcess",
+        "identities": 3,
+        "affectedComponents": 54
+      },
+      {
+        "family": "VisualforceComponent",
+        "identities": 6,
+        "affectedComponents": 20
+      },
+      {
+        "family": "forceCommunity",
+        "identities": 3,
+        "affectedComponents": 9
+      },
+      {
+        "family": "AuraDefinitionBundle",
+        "identities": 2,
+        "affectedComponents": 7
+      },
+      {
+        "family": "CustomMetadata",
+        "identities": 2,
+        "affectedComponents": 2
+      },
+      {
+        "family": "lightningsnapin",
+        "identities": 2,
+        "affectedComponents": 1
+      },
+      {
+        "family": "lightning",
+        "identities": 1,
+        "affectedComponents": 1
+      }
+    ],
+    "cycles": [
+      {
+        "nodes": [
+          "ApexClass:AttachmentController",
+          "AuraDefinitionBundle:ImageUploader",
+          "CustomField:Speaker__c.Bio__c",
+          "CustomField:Speaker__c.Email__c",
+          "CustomField:Speaker__c.First_Name__c",
+          "CustomField:Speaker__c.Last_Name__c",
+          "CustomField:Speaker__c.Picture_Path__c",
+          "CustomField:Speaker__c.Picture__c",
+          "CustomObject:Speaker__c",
+          "FlexiPage:Speaker_Record_Page"
+        ],
+        "affectedComponents": 83
+      },
+      {
+        "nodes": [
+          "ApexClass:fflib_AnyOrder",
+          "ApexClass:fflib_ApexMocks",
+          "ApexClass:fflib_InvocationOnMock",
+          "ApexClass:fflib_Match",
+          "ApexClass:fflib_MatcherDefinitions",
+          "ApexClass:fflib_MethodReturnValue",
+          "ApexClass:fflib_MethodReturnValueRecorder",
+          "ApexClass:fflib_MethodVerifier"
+        ],
+        "affectedComponents": 24
+      }
+    ],
+    "topRoots": [
+      {
+        "reference": "LightningComponentBundle:runtime_sales_activities:activityPanel",
+        "directConsumers": 9,
+        "affectedComponents": 280,
+        "examples": [
+          "FlexiPage:Account_Page",
+          "FlexiPage:Account_Record_Page",
+          "FlexiPage:Contact_Record_Page",
+          "FlexiPage:Contact_Record_Page1",
+          "FlexiPage:Contact_Record_Page2"
+        ]
+      },
+      {
+        "reference": "LightningComponentBundle:lst:dynamicRelatedList",
+        "directConsumers": 1,
+        "affectedComponents": 241,
+        "examples": ["FlexiPage:Account_Page"]
+      },
+      {
+        "reference": "LightningComponentBundle:runtime_sales_merge:mergeCandidatesPreviewCard",
+        "directConsumers": 7,
+        "affectedComponents": 241,
+        "examples": [
+          "FlexiPage:Account_Page",
+          "FlexiPage:Account_Record_Page",
+          "FlexiPage:Contact_Record_Page",
+          "FlexiPage:Contact_Record_Page1",
+          "FlexiPage:Contact_Record_Page2"
+        ]
+      },
+      {
+        "reference": "LightningComponentBundle:runtime_sales_social:socialPanel",
+        "directConsumers": 8,
+        "affectedComponents": 241,
+        "examples": [
+          "FlexiPage:Account_Page",
+          "FlexiPage:Account_Record_Page",
+          "FlexiPage:Contact_Record_Page",
+          "FlexiPage:Contact_Record_Page1",
+          "FlexiPage:Contact_Record_Page2"
+        ]
+      },
+      {
+        "reference": "CustomObject:Record",
+        "directConsumers": 2,
+        "affectedComponents": 143,
+        "examples": ["FlexiPage:Enhanced_Case_Layout", "FlexiPage:Run_As_Test_Execution_Record_Page"]
+      },
+      {
+        "reference": "flexipage:availableForAllPageTypes",
+        "directConsumers": 29,
+        "affectedComponents": 136,
+        "examples": [
+          "AuraDefinitionBundle:AssetClassSelector",
+          "AuraDefinitionBundle:Books4EveryoneHome",
+          "AuraDefinitionBundle:Books4EveryoneMissingAuthors",
+          "AuraDefinitionBundle:Books4EveryoneRecommendations",
+          "AuraDefinitionBundle:Bot"
+        ]
+      },
+      {
+        "reference": "ltng:require",
+        "directConsumers": 10,
+        "affectedComponents": 115,
+        "examples": [
+          "AuraDefinitionBundle:AssetClassSelector",
+          "AuraDefinitionBundle:CinepolisNavMenu",
+          "AuraDefinitionBundle:ContactsToday",
+          "AuraDefinitionBundle:DaysOnMarketEstimator",
+          "AuraDefinitionBundle:Map"
+        ]
+      },
+      {
+        "reference": "LightningComponentBundle:runtime_sales_pathassistant:pathAssistant",
+        "directConsumers": 1,
+        "affectedComponents": 93,
+        "examples": ["FlexiPage:Property_Record_Page"]
+      },
+      {
+        "reference": "flexipage:availableForRecordHome",
+        "directConsumers": 7,
+        "affectedComponents": 91,
+        "examples": [
+          "AuraDefinitionBundle:ImageUploader",
+          "AuraDefinitionBundle:MyContactList",
+          "AuraDefinitionBundle:SmartHomeCard",
+          "AuraDefinitionBundle:SpeakerForm",
+          "AuraDefinitionBundle:TestComponent1"
+        ]
+      },
+      {
+        "reference": "LightningComponentBundle:accDisplay",
+        "directConsumers": 2,
+        "affectedComponents": 84,
+        "examples": ["FlexiPage:Account_Record_Page", "FlexiPage:Speaker_Record_Page"]
+      },
+      {
+        "reference": "ApexClass:ContentDocumentLink",
+        "directConsumers": 1,
+        "affectedComponents": 83,
+        "examples": ["ApexClass:AttachmentController"]
+      },
+      {
+        "reference": "ACTIVITY.TASK",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "CORE.USERS.FULL_NAME",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "RelatedActivityList",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "RelatedHistoryList",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "TASK.DUE_DATE",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "TASK.LAST_UPDATE",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "TASK.PRIORITY",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "TASK.STATUS",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "TASK.SUBJECT",
+        "directConsumers": 27,
+        "affectedComponents": 81,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "QuickAction:FeedItem.TextPost",
+        "directConsumers": 26,
+        "affectedComponents": 80,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Campaign-Campaign Layout"
+        ]
+      },
+      {
+        "reference": "QuickAction:FeedItem.ContentPost",
+        "directConsumers": 25,
+        "affectedComponents": 79,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Campaign-Campaign Layout"
+        ]
+      },
+      {
+        "reference": "QuickAction:FeedItem.LinkPost",
+        "directConsumers": 25,
+        "affectedComponents": 79,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Campaign-Campaign Layout"
+        ]
+      },
+      {
+        "reference": "QuickAction:FeedItem.PollPost",
+        "directConsumers": 24,
+        "affectedComponents": 78,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Campaign-Campaign Layout"
+        ]
+      },
+      {
+        "reference": "TASK.WHO_NAME",
+        "directConsumers": 20,
+        "affectedComponents": 74,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "RelatedNoteList",
+        "directConsumers": 19,
+        "affectedComponents": 73,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "QuickAction:FeedItem.QuestionPost",
+        "directConsumers": 18,
+        "affectedComponents": 72,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Campaign-Campaign Layout"
+        ]
+      },
+      {
+        "reference": "NAME",
+        "directConsumers": 17,
+        "affectedComponents": 71,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "RelatedEntityHistoryList",
+        "directConsumers": 13,
+        "affectedComponents": 67,
+        "examples": [
+          "Layout:Account-Account Layout",
+          "Layout:Case-Case %28Marketing%29 Layout",
+          "Layout:Case-Case %28Sales%29 Layout",
+          "Layout:Case-Case %28Support%29 Layout",
+          "Layout:Case-Case Layout"
+        ]
+      },
+      {
+        "reference": "ACCOUNT.NAME",
+        "directConsumers": 10,
+        "affectedComponents": 64,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:DandBCompany-D%26B Company Layout"
+        ]
+      },
+      {
+        "reference": "CASES.CASE_NUMBER",
+        "directConsumers": 10,
+        "affectedComponents": 64,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "CASES.PRIORITY",
+        "directConsumers": 10,
+        "affectedComponents": 64,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "CASES.STATUS",
+        "directConsumers": 10,
+        "affectedComponents": 64,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "CASES.SUBJECT",
+        "directConsumers": 10,
+        "affectedComponents": 64,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      },
+      {
+        "reference": "OWNER_NAME",
+        "directConsumers": 10,
+        "affectedComponents": 64,
+        "examples": [
+          "Layout:Account-Account %28Marketing%29 Layout",
+          "Layout:Account-Account %28Sales%29 Layout",
+          "Layout:Account-Account %28Support%29 Layout",
+          "Layout:Account-Account Layout",
+          "Layout:Asset-Asset Layout"
+        ]
+      }
+    ]
+  },
+  "countSemantics": [
+    "407 components directly reference unresolved identities; the remaining347 are blocked transitively or through their deployment unit.",
+    "All754 reach an unresolved external identity.106 also reach a reported cycle.",
+    "Affected counts overlap between families and are NOT counts guaranteed to become deployable after fixing a family.",
+    "External means absent from the scanner inventory, not proved absent from the filesystem or target org."
+  ],
+  "prioritizedWork": [
+    {
+      "order": 1,
+      "title": "Correct UI identity and context",
+      "scope": [
+        "Resolve c: components against local Aura/LWC inventory",
+        "Resolve Record.* against FlexiPage sobjectType",
+        "Register only evidence-backed platform interfaces/components; never blanket-ignore namespaces"
+      ],
+      "reach": "LWC reference family342; CustomObject:Record143; overlapping"
+    },
+    {
+      "order": 2,
+      "title": "Correct Apex symbol extraction and classification",
+      "scope": [
+        "Exclude SOQL keywords, declared variables/parameters and implicit setter values",
+        "Recognize nested interfaces/types",
+        "Resolve platform types and sObjects before assuming ApexClass"
+      ],
+      "reach": "146 external ApexClass identities reach302 components; representative defects verified, not all146 classified"
+    },
+    {
+      "order": 3,
+      "title": "Recover metadata identities currently lost",
+      "scope": [
+        "Scan three local BusinessProcess definitions",
+        "Normalize typed layout reference semantics",
+        "Resolve customMetadataTypeAccesses to definition identities",
+        "Resolve QuickAction relationship fields using schema evidence"
+      ],
+      "reach": "Untyped references141; BusinessProcess54; CustomMetadata2; overlapping"
+    },
+    {
+      "order": 4,
+      "title": "Integrate bounded cycle rules with existing deployment evidence",
+      "scope": [
+        "Speaker object/page/Aura/controller pattern: existing positive real+new-fixture probes, preserve external prerequisites",
+        "fflib: distinguish acyclic inheritance within a reference SCC from actual inheritance cycles"
+      ],
+      "reach": "Speaker83 and fflib24; union106, also affected by unresolved references"
+    },
+    {
+      "order": 5,
+      "title": "Re-census and investigate residual target requirements",
+      "scope": [
+        "Keep unobserved fields/tabs unknown rather than declaring them absent",
+        "Validate generated external-service action semantics",
+        "Resolve genuine missing metadata or org-feature prerequisites individually"
+      ]
+    }
+  ],
+  "artifacts": {
+    "inventory": "docs/testing/unplaced-component-inventory-2026-11-05.json",
+    "apex": "docs/testing/unplaced-apex-review-2026-11-05.json",
+    "metadata": "docs/testing/unplaced-metadata-review-2026-11-05.json",
+    "existingMixedCycleEvidence": "docs/testing/unresolved-references-research/mixed-aura-cycle-probe.json",
+    "rawDetailedReach": "/private/tmp/sd-unplaced-breakdown.json"
+  }
+}

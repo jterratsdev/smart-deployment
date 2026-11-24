@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-11-04",
+  "status": "implemented-and-verified",
+  "plugin": { "version": "1.8.1", "installation": "linked local checkout", "compiled": true },
+  "contract": {
+    "referenceGraph": "Retained, including object actionOverrides to FlexiPage",
+    "typeStages": "Priority among dependency-ready units, not a hard rejection rule",
+    "coDeployment": "Object/FlexiPage override plus local schema/code/UI prerequisites form an indivisible package",
+    "supportedClosureTypes": ["CustomObject", "CustomField", "ApexClass", "LightningComponentBundle", "FlexiPage"],
+    "guards": [
+      "Unresolved external dependencies stay blocking",
+      "Unrelated cycles stay blocking",
+      "Unsupported activation types are not absorbed into units",
+      "Oversized units fail instead of being split",
+      "Validation rejects manually split units",
+      "Execution evaluates cycles between deployment units",
+      "Plans are revalidated after OWD transformations",
+      "Destructive execution of units requires a separate deactivation plan"
+    ]
+  },
+  "additionalFixes": [
+    "Canonical node IDs for FlexiPage, LWC Apex imports and PermissionSet object/field references",
+    "Custom object variable declarations are not ApexClass:c references",
+    "Known platform Apex types are not missing custom classes",
+    "Numeric/boolean FlexiPage visibility operands no longer crash parsing"
+  ],
+  "localValidation": {
+    "typescript": "passed",
+    "unitTestsPassed": 1803,
+    "integrationTestsPassed": 34,
+    "focusedGuardTestsAfterExtractionPassed": 15,
+    "lintErrors": 0,
+    "remainingLintWarnings": "Existing complexity and boolean-coalescing warnings in start-execution-service; guard extraction reduced execute complexity"
+  },
+  "linkedPluginRealDeployment": {
+    "command": "sf smart-deployment start --source-path force-app --target-org <authorized-developer-org> --skip-tests --json",
+    "success": true,
+    "outcome": "completed",
+    "waves": 3,
+    "components": 8,
+    "jobs": ["0Afg700000IGNRJCA5", "0Afg700000IGN4kCAH", "0Afg700000IGOATCA5"],
+    "componentErrors": 0,
+    "apexPostDeploymentTest": { "outcome": "Passed", "testsRan": 1, "failures": 0, "testRunId": "707g7000017app3" }
+  },
+  "realOrgRetrieveAnalysis": {
+    "source": "/private/tmp/sd-graph-research.dIb4dq",
+    "before": "Analysis aborted on CustomObject:Account stage 1 depending on FlexiPage:Account_Page stage 6",
+    "after": {
+      "components": 3945,
+      "waves": 10,
+      "placed": 3112,
+      "unplaced": 833,
+      "parserCrashes": 0,
+      "missingMatchingRuleDiagnostics": 5
+    },
+    "fullProjectExecutable": false,
+    "accountUnit": { "members": 105, "unverifiedExternalReferences": 7, "placed": false },
+    "remainingWork": [
+      "Verify target availability of platform/managed component references without silently dropping them",
+      "Resolve standard MatchingRule inventory versus actual target state",
+      "Classify remaining unresolved references and unsupported cycles"
+    ],
+    "deploymentScope": "The full retrieve was analyzed, not deployed"
+  },
+  "evidence": [
+    "/private/tmp/sd-graph-expanded-20261104/evidence/plugin-fixed-start.json",
+    "/private/tmp/real-graph-summary.json",
+    "/private/tmp/graph-all-unit-final.log",
+    "/private/tmp/graph-final-guards.log"
+  ],
+  "cleanup": {
+    "success": true,
+    "deactivationJobId": "0Afg700000IGRY9CAP",
+    "deletionJobId": "0Afg700000IGRbNCAX",
+    "finalQueryCounts": {
+      "CustomObject": 0,
+      "FlexiPage": 0,
+      "LightningComponentBundle": 0,
+      "ApexClass": 0,
+      "PermissionSet": 0
+    }
+  },
+  "sources": [
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-classes-exception-methods.html"
+  ]
+}

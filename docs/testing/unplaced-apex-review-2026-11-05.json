@@ -1,0 +1,175 @@
+{
+  "date": "2026-11-05",
+  "mode": "read-only source and analysis review; no product edits or deploy",
+  "analysis": "/private/tmp/sd-api60-unplaced-analysis.json",
+  "snapshot": "/private/tmp/sd-api60-experiment-q102cmvq",
+  "summary": {
+    "components": 4074,
+    "dependencies": 48678,
+    "dependencyBreakdown": {
+      "hard": 36990,
+      "soft": 11688,
+      "inferred": 0
+    },
+    "waves": 13,
+    "circularDependencies": 2,
+    "unplacedComponents": 754,
+    "estimatedTimeSeconds": 337
+  },
+  "unresolvedApexIdentitiesFromUnplaced": 146,
+  "classificationScope": "Representative confirmed defects, not a classification of every unresolved Apex identity. Counts are direct consumers, not projected unlock counts.",
+  "findings": [
+    {
+      "reference": "ApexClass:Cache.Org",
+      "classification": "platform symbol misclassified",
+      "source": "force-app/main/default/classes/JT_DataSelector.cls:30-31",
+      "evidence": "Cache.Org.getPartition; explicit Salesforce Cache namespace",
+      "owner": "src/parsers/apex-class-names.ts STANDARD_APEX_CLASSES missing Cache namespace",
+      "directUnplacedConsumers": 7
+    },
+    {
+      "reference": "ApexClass:RestRequest",
+      "classification": "platform symbol misclassified",
+      "source": "force-app/main/default/classes/AccountManager.cls:6",
+      "evidence": "RestRequest request = RestContext.request",
+      "owner": "src/parsers/apex-class-names.ts missing RestRequest",
+      "directUnplacedConsumers": 5
+    },
+    {
+      "reference": "ApexClass:Queueable",
+      "classification": "platform symbol misclassified",
+      "source": "force-app/main/default/classes/AddPrimaryContact.cls:1,11",
+      "evidence": "implements Queueable; execute(System.QueueableContext qc)",
+      "owner": "src/parsers/apex-class-names.ts missing Queueable",
+      "directUnplacedConsumers": 4
+    },
+    {
+      "reference": "ApexClass:WHERE",
+      "classification": "SOQL token parsed as Apex type",
+      "source": "force-app/main/default/classes/HandlerNext.cls:6",
+      "evidence": "Opportunity WHERE isClosed=false matches generic variable declaration regex",
+      "owner": "src/parsers/apex-class-dependencies.ts extractVariableDeclarations does not mask SOQL",
+      "directUnplacedConsumers": 4
+    },
+    {
+      "reference": "ApexClass:addresses",
+      "classification": "array parameter parsed as static class receiver",
+      "source": "force-app/main/default/classes/EmailManager.cls:2-4",
+      "evidence": "String [] addresses parameter then addresses.size()",
+      "owner": "src/parsers/apex-class-dependencies.ts declaredVariables misses [] parameter syntax",
+      "directUnplacedConsumers": 3
+    },
+    {
+      "reference": "ApexClass:value",
+      "classification": "implicit setter variable parsed as class",
+      "source": "force-app/main/default/classes/CommunitiesSelfRegController.cls:9-11",
+      "evidence": "property setters call value.trim()",
+      "owner": "src/parsers/apex-class-dependencies.ts receiver binding lacks setter value",
+      "directUnplacedConsumers": 3
+    },
+    {
+      "reference": "ApexClass:MY_MOCKS",
+      "classification": "uppercase variable parsed as class",
+      "source": "force-app/main/default/classes/fflib_ApexMocksTest.cls:7,805",
+      "evidence": "private static final fflib_ApexMocks MY_MOCKS then MY_MOCKS.startStubbing()",
+      "owner": "src/parsers/apex-class-dependencies.ts declaredVariables only accepts lowercase initial",
+      "directUnplacedConsumers": 2
+    },
+    {
+      "reference": "ApexClass:JSONParserEvents",
+      "classification": "nested interface parsed as absent external class",
+      "source": "force-app/main/default/classes/fflib_ApexMocksUtils.cls:95,171",
+      "evidence": "inner class implements JSONParserEvents, declared as private interface in same file",
+      "owner": "src/parsers/apex-class-symbols.ts extractInnerClasses excludes interfaces; implements extraction visits nested declarations",
+      "directUnplacedConsumers": 1
+    },
+    {
+      "reference": "ApexClass:IContactService.class",
+      "classification": "nested interface type literal parsed as class owner",
+      "source": "force-app/main/default/classes/fflib_ApplicationTest.cls:242,600",
+      "evidence": "IContactService.class.getName(); public interface IContactService {}",
+      "owner": "src/parsers/apex-class-dependencies.ts static receiver parser plus missing nested interface binding",
+      "directUnplacedConsumers": 1
+    },
+    {
+      "reference": "ApexClass:Profile",
+      "classification": "sObject reference misclassified as Apex",
+      "source": "force-app/main/default/classes/fflib_SecurityUtilsTest.cls:38",
+      "evidence": "Profile p = [SELECT id, Name FROM Profile WHERE Name = :profileName]",
+      "owner": "src/services/scanners/apex-reference-resolver.ts fallback assumes ApexClass when no .object-meta.xml exists",
+      "directUnplacedConsumers": 6
+    }
+  ],
+  "officialSources": [
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-namespace-cache.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-methods-system-restrequest.html",
+    "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-queueing-jobs.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-class-schema-sobjecttype.html"
+  ],
+  "cycles": [
+    {
+      "name": "Speaker mixed cycle",
+      "chain": [
+        "CustomObject:Speaker__c",
+        "FlexiPage:Speaker_Record_Page",
+        "AuraDefinitionBundle:ImageUploader",
+        "ApexClass:AttachmentController",
+        "CustomObject:Speaker__c"
+      ],
+      "realReferences": true,
+      "blocker": "CO_DEPLOYMENT_TYPES omits AuraDefinitionBundle so dependency closure does not include full chain",
+      "existingEvidence": "docs/testing/unresolved-references-research/mixed-aura-cycle-probe.json: real unchanged11-component deployment + new5-component cold fixture combined deployment succeeded; object-only negative failed and rolled back",
+      "nextStep": "Integrate narrowly proven View override -> record FlexiPage -> local Aura controller -> Apex schema pattern; preserve external prerequisites and destructive restrictions"
+    },
+    {
+      "name": "fflib8 Apex SCC",
+      "members": [
+        "fflib_AnyOrder",
+        "fflib_ApexMocks",
+        "fflib_InvocationOnMock",
+        "fflib_Match",
+        "fflib_MatcherDefinitions",
+        "fflib_MethodReturnValue",
+        "fflib_MethodReturnValueRecorder",
+        "fflib_MethodVerifier"
+      ],
+      "realReferences": true,
+      "strictEdge": "fflib_AnyOrder extends fflib_MethodVerifier",
+      "sourceEvidence": ["classes/fflib_AnyOrder.cls:10", "classes/fflib_ApexMocks.cls:53,133"],
+      "blocker": "findApexCompilationUnits requires every internal edge same-transaction-allowed, so one inheritance edge blocks otherwise mutual references",
+      "nextStep": "Separate true inheritance-cycle invalidity from a reference SCC containing acyclic inheritance. Existing real fflib deployment evidence is useful, but must not authorize arbitrary inheritance cycles."
+    }
+  ],
+  "priorities": [
+    {
+      "order": 1,
+      "boundary": "Apex lexical/symbol parsing",
+      "acceptance": [
+        "SOQL tokens never become ApexClass deps",
+        "Array parameters, uppercase variables, setter value, nested interfaces and .class literals bind correctly",
+        "Real custom static class calls, external unknowns and dynamic references stay visible",
+        "Regression tests use source snippets listed above and compare inferred IDs"
+      ]
+    },
+    {
+      "order": 2,
+      "boundary": "Apex platform and sObject identity resolution",
+      "acceptance": [
+        "Documented System/Cache/Schema symbols use explicit catalog contracts instead of absent ApexClass nodes",
+        "sObject identities do not depend on having customizable object source locally",
+        "Do not mark arbitrary namespace symbols as present; unknown names remain unresolved"
+      ]
+    },
+    {
+      "order": 3,
+      "boundary": "Proven deployment-unit semantics",
+      "acceptance": [
+        "Speaker bounded cycle becomes one forward package with external blockers retained",
+        "fflib reference cycle with acyclic inheritance tested separately from illegal inheritance cycles",
+        "No source edits or automatic delete reverse-order assumptions"
+      ]
+    }
+  ],
+  "genuineMissingSourceAssessment": "No truly absent custom Apex definition was established by these representative inspections. Absence of a .cls file alone is not proof: unresolved names include language/platform symbols, local variables and nested interfaces. Generated external-service Flow action names require a different resolver investigation.",
+  "validation": "Read current analysis, exact source snippets, parser implementation and existing live experiment artifacts; official docs searched for platform symbols. No tests run because no code was changed."
+}

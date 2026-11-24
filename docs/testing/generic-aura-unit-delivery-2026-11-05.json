@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "status": "implemented-reviewed-tested-and-live-verified",
+  "scope": "Generic forward co-deployment rule for a View override, record page, local Aura controller and Apex schema reference. No component-name exceptions.",
+  "contract": {
+    "relations": ["view-override", "page-component", "aura-controller", "schema-reference"],
+    "requiredEvidence": "Hard deterministic parser evidence on each critical relation; direct controller reference back to the overridden object or its owned field.",
+    "unionValidation": "Verify every critical internal relation before and after merging overlapping units; shared components cannot transfer proof to unproven routes.",
+    "blocked": [
+      "Missing, manual, AI, merged or conflicting relation evidence",
+      "Explicit must-exist-before, activation-after or runtime-only evidence on the authorization path",
+      "Unrelated internal cycles",
+      "Unresolved external prerequisites",
+      "Splitting a unit to meet size limits",
+      "Using forward compatibility as authorization for destructive deployment"
+    ],
+    "publicShape": "DependencyEdge and MetadataDependencyReference gain optional typed relation facts; the analysis reference graph is retained."
+  },
+  "changes": [
+    "Focused view-override-policy helper matches structural relations, independently of names.",
+    "Object scanner distinguishes View from other or mixed action overrides; page, Aura, Apex and field-owner scanner facts flow through graph intake.",
+    "Conflicting or absent relation evidence is not combined into positive proof. Explicit strict/activation constraints survive unknown duplicate observations.",
+    "Original LWC co-deployment behavior remains supported. fflib/Apex inheritance semantics are not expanded."
+  ],
+  "verification": [
+    { "command": "npx tsc -p .", "result": "passed" },
+    {
+      "command": "npx mocha 'test/unit/**/*.test.ts'",
+      "result": "2068 passing",
+      "log": "/private/tmp/sd-generic-final-tests.log"
+    },
+    {
+      "check": "Renamed Parcel and Observatory source integration",
+      "result": "Scanner through manifest generation produces an atomic5-component unit followed by PermissionSet; original sources preserved"
+    },
+    {
+      "check": "Independent adversarial review",
+      "result": "Found and corrected strict-constraint erasure and shared-Aura proof laundering; no remaining P0/P1 findings in reviewed scope"
+    },
+    {
+      "check": "Real retrieve, target-aware linked analysis",
+      "before": { "components": 4078, "unplaced": 707, "cycles": 2, "waves": 15 },
+      "after": { "components": 4078, "unplaced": 684, "cycles": 1, "waves": 16 },
+      "newlyPlaced": 23,
+      "newlyBlocked": 0,
+      "rawReport": "/private/tmp/sd-generic-aura-final-analysis.json"
+    },
+    {
+      "check": "Linked-plugin cold-fixture actual deployment",
+      "result": "One wave,5 newly created components,0component errors,checkOnly=false; source hashes unchanged during deployment; cleanup verified",
+      "artifact": "docs/testing/generic-aura-unit-live-2026-11-05.json"
+    },
+    {
+      "check": "Touched-file ESLint, Prettier and git diff --check",
+      "result": "No errors; existing sequential-await warning in bundle source selection remains"
+    }
+  ],
+  "evidenceBasis": "docs/testing/unresolved-references-research/mixed-aura-cycle-probe.json",
+  "remaining": [
+    "684 components remain unplaced due to other unresolved prerequisites.",
+    "The remaining execution cycle is the fflib reference SCC; inheritance/compile semantics require their own bounded rule.",
+    "This generic rule intentionally covers a direct Aura controller-to-schema return, not arbitrary component chains or mixed cycles.",
+    "Successful metadata deployment does not establish UI or application runtime correctness."
+  ]
+}

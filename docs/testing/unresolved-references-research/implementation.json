@@ -1,0 +1,78 @@
+{
+  "dateUtc": "2026-11-04",
+  "scope": "Local reference identity and discovery of retrieved UI definitions",
+  "changes": [
+    "Profiles preserve CustomObject and CustomField reference kinds; Profile and PermissionSet tabs use CustomTab identities.",
+    "Layout owner fields are qualified; related-list field scope is preserved separately rather than assigned to the owner.",
+    "Aura local bundles no longer receive doubled c: prefixes; enclosing local Apex classes resolve qualified nested symbols.",
+    "Known Apex platform names are compared case-insensitively; unavailable and managed qualifiers remain unresolved.",
+    "Discover QuickAction, CustomApplication, CustomTab, WebLink and RecordType definitions with explicit typed references.",
+    "Manifest generation maps canonical names to Metadata API vendor names through the capability registry, including LightningApp to CustomApplication."
+  ],
+  "snapshot": "/private/tmp/sd-graph-research.dIb4dq/force-app",
+  "before": {
+    "components": 3945,
+    "scannedTypes": 25,
+    "distinctUnresolvedReferences": 2507,
+    "unresolvedConsumerEdges": 37300,
+    "directlyAffectedComponents": 583,
+    "unplacedComponents": 833
+  },
+  "after": {
+    "components": 4074,
+    "scannedTypes": 30,
+    "distinctUnresolvedReferences": 1180,
+    "unresolvedConsumerEdges": 5443,
+    "directlyAffectedComponents": 512,
+    "unplacedComponents": 844
+  },
+  "newComponents": { "QuickAction": 38, "LightningApp": 34, "CustomTab": 44, "WebLink": 6, "RecordType": 7 },
+  "placementReconciliation": {
+    "previouslyUnplacedNowPlaced": 61,
+    "existingComponentsNewlyUnplaced": 0,
+    "newComponentsPlaced": 57,
+    "newComponentsUnplaced": 72
+  },
+  "linkedCli": {
+    "version": "1.8.1",
+    "type": "link",
+    "command": "sf smart-deployment analyze --source-path /private/tmp/sd-graph-research.dIb4dq/force-app --json",
+    "status": 0,
+    "success": true,
+    "components": 4074,
+    "dependencies": 48728,
+    "warnings": "The same five unresolved standard MatchingRule incidences remain. No new scan errors."
+  },
+  "reproduce": [
+    "./node_modules/.bin/tsc -p . --pretty false",
+    "node scripts/research/reference-census.mjs SOURCE_PATH OUTPUT_JSON"
+  ],
+  "validation": {
+    "testsPassed": 1849,
+    "compilation": "passed",
+    "focusedLint": "passed without errors or warnings",
+    "testsCommand": "./node_modules/.bin/mocha 'test/unit/**/*.test.ts' 'test/integration/**/*.test.ts'",
+    "testsLog": "/private/tmp/sd-identity-validation.log",
+    "lintLog": "/private/tmp/sd-identity-lint-final.log",
+    "cliLog": "/private/tmp/sd-identity-cli.json",
+    "beforeInventory": "/private/tmp/sd-unresolved-research-20261104/inventory.json",
+    "afterInventory": "/private/tmp/sd-identity-after-20261104/inventory.json"
+  },
+  "liveApexCycleProbe": {
+    "deployJobId": "0Afg700000IGYPxCAP",
+    "status": "Succeeded",
+    "checkOnly": false,
+    "componentsDeployed": 8,
+    "componentErrors": 0,
+    "sourceEdits": false,
+    "testLevel": "NoTestRun",
+    "limits": "Existing org dependencies; does not prove empty-org deployment or runtime behavior. Generic Apex SCC scheduling remains unchanged."
+  },
+  "remainingGaps": [
+    "1180 unresolved identities are not a count of unknown metadata types. Zero unknown scanned types does not imply complete retrieve coverage.",
+    "UI dependency extraction is partial: explicit supported XML fields only; no arbitrary URL/formula interpretation or complete application/quick-action schema claim.",
+    "Apex nested-owner lookup is limited to sibling source definitions; cross-package symbols and deeper namespace models need further work.",
+    "Related-list ownership, external platform/feature/package readiness, standard MatchingRules and genuine Apex compile units remain separate follow-up slices.",
+    "No deploy of the complete retrieved snapshot was attempted. The linked analyze success does not imply that all components can be deployed."
+  ]
+}

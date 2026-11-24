@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-04",
+  "status": "implemented-and-locally-verified",
+  "problem": "XML validation treated component apiVersion below 40 as a blocking global API requirement, conflating component behavior versioning with endpoint retirement.",
+  "sources": [
+    {
+      "url": "https://help.salesforce.com/s/articleView?id=000389618&type=1",
+      "access": "setup-agents-sf-docs MCP get_help_article, article 000389618; updated March 17, 2026",
+      "finding": "Retirement of SOAP/REST/Bulk endpoints 21-30 explicitly excludes the API version settings of Apex classes, Apex triggers, Visualforce pages, Flows and Process Builders."
+    },
+    {
+      "url": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-version-settings-intro.html",
+      "access": "Official Salesforce Apex Developer Guide via web",
+      "finding": "Classes and triggers retain version settings for backward compatibility and known behavior. Salesforce recommends current versions, but changing component versions is distinct from endpoint support."
+    }
+  ],
+  "decision": [
+    "Component age alone is advisory, including versions below 40; no automatic source-version rewrite or upgrade/downgrade suggestion.",
+    "Explicitly malformed, non-positive, fractional or unsafe version numbers are errors. Missing Apex version remains a warning.",
+    "The tested baseline remains 67; newer component versions receive advisory target-support guidance.",
+    "Project sourceApiVersion, package version and CLI connection version remain distinct. This change does not configure transport versions.",
+    "The target reference resolver retains its separate API >=61 coverage guard.",
+    "Exported MIN_API_VERSION and validateApiVersion remain as deprecated legacy helper contracts with original result behavior. They have no production caller enforcing component or CLI transport validation; comments and messages now state that limitation."
+  ],
+  "implementation": [
+    "src/validators/xml/xml-api-version-rules.ts",
+    "src/validators/xml-metadata-validator.ts",
+    "src/validators/xml/xml-reference-rules.ts",
+    "src/constants/api-version.ts",
+    "docs/known-limitations.md"
+  ],
+  "delegation": {
+    "implementation": "component_api_policy owned component policy, legacy helper descriptions and related tests",
+    "independentBoundaryTests": "api_policy_review owned a new deployment boundary integration test",
+    "parent": "Official documentation research, source review, target-resolver guard regression, real retrieve census, full validation and documentation"
+  },
+  "verification": [
+    { "command": "npx tsc -p .", "result": "passed" },
+    {
+      "command": "npx mocha 'test/unit/**/*.test.ts'",
+      "result": "1980 passing",
+      "log": "/private/tmp/sd-component-api-full-tests.log"
+    },
+    {
+      "test": "test/unit/deployment/component-api-version-boundary.test.ts",
+      "result": "Real detector, XML validator, scoped staging and manifest generation preserve API25/30 descriptors byte-for-byte while emitting package version68. Invalid XML/API versions remain blocking."
+    },
+    {
+      "test": "test/unit/deployment/sf-target-reference-provider.test.ts",
+      "result": "Reference API60 still returns unknown without connecting; API61 can produce observed evidence."
+    },
+    {
+      "command": "node --loader ts-node/esm /private/tmp/sd-component-api-census.mjs",
+      "result": "Same 5565 retrieved XML files: 5565 locally valid, 0 invalid, 263 advisory warnings; previous132 API-age errors eliminated without rewriting source.",
+      "artifact": "docs/testing/component-api-version-census-2026-11-04.json"
+    },
+    { "check": "Touched-file ESLint, Prettier and git diff --check", "result": "passed" }
+  ],
+  "limits": [
+    "No org deployment was necessary to establish this policy distinction: official documentation is explicit and local behavior is regression-tested.",
+    "This is not proof that the complete retrieve deploys. Dependency, lifecycle, target support and compile behavior remain separate checks.",
+    "XML validation remains partial; 2296 documents in this census receive syntax-only validation."
+  ]
+}
