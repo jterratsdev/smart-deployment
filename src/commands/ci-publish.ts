@@ -1,4 +1,5 @@
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { Messages } from '@salesforce/core';
 import {
   SpecialDeploymentPlanExecutor,
   type SpecialDeploymentExecutionResult,
@@ -13,8 +14,13 @@ import { getLogger } from '../utils/logger.js';
 
 const logger = getLogger('CiPublishCommand');
 const releaseReportAdapter = new ReleaseReportCommandAdapter();
+Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
+const messages = Messages.loadMessages('@jterrats/smart-deployment', 'ci-publish');
 
-type CiPublishResult = SpecialDeploymentPlan & ReleaseReportCommandOutput;
+type CiPublishResult = SpecialDeploymentPlan &
+  ReleaseReportCommandOutput & {
+    lifecycle?: { resumedCommands: number; publishedVersions: Array<{ agent: string; version: string }> };
+  };
 
 export default class CiPublish extends SfCommand<CiPublishResult> {
   public static readonly aliases = ['smart-deployment ci-publish'];
@@ -45,6 +51,8 @@ export default class CiPublish extends SfCommand<CiPublishResult> {
       summary: 'Include Agentforce activation commands after authoring bundle publish.',
       default: false,
     }),
+    resume: Flags.boolean({ summary: messages.getMessage('flags.resume.summary'), default: false }),
+    'state-file': Flags.string({ summary: messages.getMessage('flags.state-file.summary') }),
   };
 
   public async run(): Promise<CiPublishResult> {
@@ -54,6 +62,9 @@ export default class CiPublish extends SfCommand<CiPublishResult> {
     const targetOrg = typeof flags['target-org'] === 'string' ? flags['target-org'] : undefined;
     const dryRun = flags['dry-run'] !== false;
     const autoActivate = flags['auto-activate'] === true;
+    const resume = flags.resume === true;
+    const stateFile = typeof flags['state-file'] === 'string' ? flags['state-file'] : undefined;
+    if (dryRun && (resume || stateFile)) this.error(messages.getMessage('errors.executeRequired'));
 
     logger.info('Building CI publish plan', { sourcePath, since, targetOrg, dryRun, autoActivate });
 
@@ -70,7 +81,11 @@ export default class CiPublish extends SfCommand<CiPublishResult> {
     let resultPlan = plan;
     let executionFailure: string | undefined;
     if (!dryRun) {
-      execution = await new SpecialDeploymentPlanExecutor().execute(plan);
+      execution = await new SpecialDeploymentPlanExecutor().execute(plan, {
+        persist: plan.phases.some((phase) => phase.kind === 'agentforce-publish' && !phase.skipped),
+        resume,
+        stateFile,
+      });
       if (!execution.success) {
         const message = execution.blockedBeforeExecution
           ? buildBlockedBeforeExecutionMessage(execution.errors)
@@ -90,6 +105,7 @@ export default class CiPublish extends SfCommand<CiPublishResult> {
         this.log('');
         this.log('Coordinated publish execution completed successfully.');
       }
+      if (execution.resumedCommands) this.log(messages.getMessage('info.resumed', [execution.resumedCommands]));
     }
 
     const result = await this.finalizeReleaseReport(resultPlan, execution);
@@ -107,7 +123,18 @@ export default class CiPublish extends SfCommand<CiPublishResult> {
       buildCiPublishReportFacts(plan, execution),
       { projectRoot: plan.projectRoot }
     );
-    return { ...plan, ...releaseReport };
+    return {
+      ...plan,
+      ...releaseReport,
+      ...(execution
+        ? {
+            lifecycle: {
+              resumedCommands: execution.resumedCommands ?? 0,
+              publishedVersions: execution.publishedVersions ?? [],
+            },
+          }
+        : {}),
+    };
   }
 
   private reportPlan(plan: SpecialDeploymentPlan): void {

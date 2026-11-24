@@ -168,8 +168,8 @@ function toSpecialPhaseFact(
       const result = commandResults[index];
       return {
         tool: command.tool,
-        operationId: `${phase.kind}:${index + 1}`,
-        exitCode: result?.exitCode ?? (result?.success ? 0 : undefined),
+        operationId: `${phase.kind}:${index + 1}${result?.resumed ? ':recovered' : ''}`,
+        exitCode: result?.resumed ? undefined : result?.exitCode ?? (result?.success ? 0 : undefined),
       };
     }),
     remediation: [...(phase.errors ?? []), ...(phase.warnings ?? []), ...(phase.skipReason ? [phase.skipReason] : [])],

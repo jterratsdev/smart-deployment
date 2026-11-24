@@ -234,6 +234,8 @@ Supported flags:
 - `--dry-run`
 - `--no-dry-run`
 - `--auto-activate`
+- `--resume`
+- `--state-file <project-relative-jsonl-path>`
 - `--json`
 
 Behavior:
@@ -250,6 +252,7 @@ Behavior:
 - `--target-org` is passed through to Salesforce CLI commands and enables target-org subject lookup for AI evaluations
 - `--dry-run` is enabled by default and prints/returns the plan without executing commands
 - `--no-dry-run` executes non-skipped phase commands sequentially and stops at the first failed phase
+- Agentforce execution persists version receipts, requires an explicit target org, and supports `--resume` for the unchanged plan; see [Agentforce resume](agentforce-resume.md) for state, locking and uncertain-outcome handling
 
 ## `sf smart-deployment ci preset`
 

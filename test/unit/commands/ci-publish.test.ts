@@ -133,11 +133,13 @@ describe('CiPublishCommand', () => {
 
   it('executes the plan when dry-run is disabled', async () => {
     let executedPlan: SpecialDeploymentPlan | undefined;
+    let executionOptions: unknown;
     SpecialDeploymentPlanService.prototype.buildPlan = async function buildPlanMock() {
       return plan({ dryRun: false });
     };
-    SpecialDeploymentPlanExecutor.prototype.execute = async function executeMock(nextPlan) {
+    SpecialDeploymentPlanExecutor.prototype.execute = async function executeMock(nextPlan, options) {
       executedPlan = nextPlan;
+      executionOptions = options;
       return {
         success: true,
         completedPhases: ['agentforce-publish'],
@@ -168,10 +170,82 @@ describe('CiPublishCommand', () => {
     const result = await command.run();
 
     expect(executedPlan?.projectRoot).to.equal(result.projectRoot);
+    expect(executionOptions).to.deep.equal({ persist: true, resume: false, stateFile: undefined });
     expect(result.releaseReport?.outcome).to.equal('succeeded');
     expect(result.releaseReport?.phases[0]?.status).to.equal('succeeded');
     expect(result.releaseReportPath).to.match(/release-report\.json$/u);
     expect(logs).to.include('Coordinated publish execution completed successfully.');
+  });
+
+  it('passes explicit resume options and returns recovered version facts', async () => {
+    const projectRoot = await mkdtemp(path.join(os.tmpdir(), 'ci-publish-resume-'));
+    let executionOptions: unknown;
+    SpecialDeploymentPlanService.prototype.buildPlan = async () => plan({ projectRoot, dryRun: false });
+    SpecialDeploymentPlanExecutor.prototype.execute = async (_plan, options) => {
+      executionOptions = options;
+      return {
+        success: true,
+        completedPhases: ['agentforce-publish'],
+        skippedPhases: [],
+        errors: [],
+        commands: [],
+        resumedCommands: 1,
+        publishedVersions: [{ agent: 'SupportAgent', version: '7' }],
+      };
+    };
+    const command = new CiPublish([], {} as never);
+    const double = command as unknown as CiPublishCommandTestDouble;
+    double.parse = async () => ({
+      flags: { 'dry-run': false, resume: true, 'state-file': '.smart-deployment/run.jsonl' },
+      args: {},
+      argv: [],
+      raw: [],
+      metadata: { flags: {}, args: {} },
+      nonExistentFlags: [],
+      _runtime: {},
+    });
+    double.log = () => undefined;
+    double.warn = () => undefined;
+    try {
+      const result = await command.run();
+      expect(executionOptions).to.deep.equal({ persist: true, resume: true, stateFile: '.smart-deployment/run.jsonl' });
+      expect(result.lifecycle).to.deep.equal({
+        resumedCommands: 1,
+        publishedVersions: [{ agent: 'SupportAgent', version: '7' }],
+      });
+    } finally {
+      await rm(projectRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects resume during dry-run before planning or execution', async () => {
+    let planned = false;
+    SpecialDeploymentPlanService.prototype.buildPlan = async () => {
+      planned = true;
+      return plan();
+    };
+    const command = new CiPublish([], {} as never);
+    const double = command as unknown as CiPublishCommandTestDouble;
+    double.parse = async () => ({
+      flags: { resume: true },
+      args: {},
+      argv: [],
+      raw: [],
+      metadata: { flags: {}, args: {} },
+      nonExistentFlags: [],
+      _runtime: {},
+    });
+    double.error = (message) => {
+      throw new Error(message);
+    };
+    let error: unknown;
+    try {
+      await command.run();
+    } catch (caught) {
+      error = caught;
+    }
+    expect(String(error)).to.include('require --no-dry-run');
+    expect(planned).to.equal(false);
   });
 
   it('persists a failed report before preserving the command failure', async () => {

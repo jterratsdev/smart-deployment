@@ -1,0 +1,6 @@
+{
+  "flags.resume.summary": "Resume confirmed commands from the lifecycle state without publishing them again. Requires --no-dry-run and the original plan options.",
+  "flags.state-file.summary": "Lifecycle JSONL file inside the project and outside package source directories. Defaults to .smart-deployment/ci-publish/lifecycle.jsonl.",
+  "errors.executeRequired": "--resume and --state-file require --no-dry-run. Dry runs do not read or write lifecycle state.",
+  "info.resumed": "Recovered %s completed command(s) from lifecycle receipts; these commands were not executed again."
+}

@@ -1,6 +1,15 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import type { SpecialDeploymentCommand, SpecialDeploymentPlan } from './special-deployment-plan.js';
+import type {
+  SpecialDeploymentCommand,
+  SpecialDeploymentPhase,
+  SpecialDeploymentPlan,
+} from './special-deployment-plan.js';
+import {
+  LifecycleExecution,
+  type LifecycleExecutionOptions,
+  type LifecycleExecutionDependencies,
+} from './lifecycle-execution.js';
 import { prepareCommand } from './special-deployment-command-preparer.js';
 import { findPublishedVersion } from './published-agent-version.js';
 import { ForceIgnoreStagingService } from './forceignore-staging-service.js';
@@ -15,6 +24,7 @@ export type SpecialDeploymentCommandResult = {
   stdout: string;
   stderr: string;
   exitCode?: number;
+  resumed?: boolean;
 };
 
 export type SpecialDeploymentExecutionResult = {
@@ -26,6 +36,7 @@ export type SpecialDeploymentExecutionResult = {
   errors: string[];
   commands: SpecialDeploymentCommandResult[];
   publishedVersions?: Array<{ agent: string; version: string }>;
+  resumedCommands?: number;
   /**
    * `true` when {@link SpecialDeploymentPlanExecutor.execute} refused the plan before running
    * any command (AC-004 / security review F1: the incoming plan already had `success: false`
@@ -43,6 +54,7 @@ export type SpecialDeploymentCommandRunner = (
 export type SpecialDeploymentPlanExecutorDependencies = {
   runCommand?: SpecialDeploymentCommandRunner;
   forceIgnoreStagingService?: ForceIgnoreStagingService;
+  lifecycle?: LifecycleExecutionDependencies;
 };
 
 type ExecFileFailure = {
@@ -55,15 +67,19 @@ type ExecFileFailure = {
 export class SpecialDeploymentPlanExecutor {
   private readonly runCommand: SpecialDeploymentCommandRunner;
   private readonly forceIgnoreStagingService: ForceIgnoreStagingService;
+  private readonly lifecycleDependencies: LifecycleExecutionDependencies;
 
   public constructor(dependencies: SpecialDeploymentCommandRunner | SpecialDeploymentPlanExecutorDependencies = {}) {
     const resolved = typeof dependencies === 'function' ? { runCommand: dependencies } : dependencies;
     this.runCommand = resolved.runCommand ?? defaultCommandRunner;
     this.forceIgnoreStagingService = resolved.forceIgnoreStagingService ?? new ForceIgnoreStagingService();
+    this.lifecycleDependencies = resolved.lifecycle ?? {};
   }
 
-  public async execute(plan: SpecialDeploymentPlan): Promise<SpecialDeploymentExecutionResult> {
-    const publishedVersions = new Map<string, string>();
+  public async execute(
+    plan: SpecialDeploymentPlan,
+    options: LifecycleExecutionOptions = {}
+  ): Promise<SpecialDeploymentExecutionResult> {
     // AC-004 / security review F1: a plan the scanner or a provider already marked as failed
     // (e.g. a scanner `local-missing` error, or the core-metadata phase error for a
     // MatchingRules/DuplicateRule node) must never reach a command. This is a minimal,
@@ -80,6 +96,33 @@ export class SpecialDeploymentPlanExecutor {
       };
     }
 
+    let lifecycle: LifecycleExecution | undefined;
+    try {
+      if (options.persist || options.resume || options.stateFile)
+        lifecycle = await LifecycleExecution.open(plan, options, this.lifecycleDependencies);
+    } catch (error) {
+      return {
+        success: false,
+        completedPhases: [],
+        skippedPhases: [],
+        commands: [],
+        blockedBeforeExecution: true,
+        errors: [error instanceof Error ? error.message : 'Lifecycle state could not be opened.'],
+      };
+    }
+    try {
+      return await this.executePlan(plan, lifecycle);
+    } finally {
+      await lifecycle?.close();
+    }
+  }
+
+  private async executePlan(
+    plan: SpecialDeploymentPlan,
+    lifecycle?: LifecycleExecution
+  ): Promise<SpecialDeploymentExecutionResult> {
+    const publishedVersions = new Map<string, string>();
+
     const result: SpecialDeploymentExecutionResult = {
       success: true,
       completedPhases: [],
@@ -88,28 +131,29 @@ export class SpecialDeploymentPlanExecutor {
       commands: [],
     };
 
-    for (const phase of plan.phases) {
+    for (const [phaseIndex, phase] of plan.phases.entries()) {
       if (phase.skipped) {
         result.skippedPhases.push(phase.kind);
         continue;
       }
 
-      for (const command of phase.commands) {
-        const workspace = await this.forceIgnoreStagingService.prepare({ projectRoot: plan.projectRoot });
-        let commandResult: SpecialDeploymentCommandResult;
-        try {
-          const stagedPlan = { ...plan, projectRoot: workspace.projectRoot };
-          const preparedCommand = await prepareCommand(command, phase, stagedPlan, publishedVersions);
-          commandResult = await this.executeCommand(preparedCommand, phase.kind, phase.label, workspace.projectRoot);
-          this.capturePublishedVersion(commandResult, publishedVersions);
-          result.publishedVersions = [...publishedVersions].map(([agent, version]) => ({ agent, version }));
-          result.commands.push(commandResult);
-        } catch (error) {
-          commandResult = buildFailedCommandResult(command, phase.kind, phase.label, error);
-          result.commands.push(commandResult);
-        } finally {
-          await workspace.cleanup();
-        }
+      for (const [commandIndex, command] of phase.commands.entries()) {
+        const key = `${phaseIndex}:${commandIndex}`;
+        const commandResult: SpecialDeploymentCommandResult = lifecycle?.isRecovered(key)
+          ? {
+              phaseKind: phase.kind,
+              phaseLabel: phase.label,
+              command,
+              success: true,
+              stdout: '',
+              stderr: '',
+              resumed: true,
+            }
+          : await this.runPhaseCommand({ command, phase, plan, publishedVersions, lifecycle, key });
+        this.capturePublishedVersion(commandResult, publishedVersions, lifecycle?.recoveredVersion(key));
+        result.publishedVersions = [...publishedVersions].map(([agent, version]) => ({ agent, version }));
+        if (commandResult.resumed) result.resumedCommands = (result.resumedCommands ?? 0) + 1;
+        result.commands.push(commandResult);
 
         if (!commandResult.success) {
           result.success = false;
@@ -129,6 +173,37 @@ export class SpecialDeploymentPlanExecutor {
     }
 
     return result;
+  }
+
+  private async runPhaseCommand(input: {
+    command: SpecialDeploymentCommand;
+    phase: SpecialDeploymentPhase;
+    plan: SpecialDeploymentPlan;
+    publishedVersions: ReadonlyMap<string, string>;
+    lifecycle?: LifecycleExecution;
+    key: string;
+  }): Promise<SpecialDeploymentCommandResult> {
+    const { command, phase, plan, publishedVersions, lifecycle, key } = input;
+    try {
+      const workspace = await this.forceIgnoreStagingService.prepare({ projectRoot: plan.projectRoot });
+      try {
+        let prepared = await prepareCommand(
+          command,
+          phase,
+          { ...plan, projectRoot: workspace.projectRoot },
+          publishedVersions
+        );
+        if (lifecycle) prepared = await lifecycle.prepare(prepared);
+        await lifecycle?.started(key);
+        const result = await this.executeCommand(prepared, phase.kind, phase.label, workspace.projectRoot);
+        await lifecycle?.record(key, result);
+        return result;
+      } finally {
+        await workspace.cleanup();
+      }
+    } catch (error) {
+      return buildFailedCommandResult(command, phase.kind, phase.label, error);
+    }
   }
 
   private async executeCommand(
@@ -163,7 +238,8 @@ export class SpecialDeploymentPlanExecutor {
 
   private capturePublishedVersion(
     commandResult: SpecialDeploymentCommandResult,
-    publishedVersions: Map<string, string>
+    publishedVersions: Map<string, string>,
+    recoveredVersion?: string
   ): void {
     if (!commandResult.success || commandResult.phaseKind !== 'agentforce-publish') {
       return;
@@ -171,7 +247,7 @@ export class SpecialDeploymentPlanExecutor {
 
     const nameArgIndex = commandResult.command.args.findIndex((arg) => arg === '-n');
     const agentName = nameArgIndex >= 0 ? commandResult.command.args[nameArgIndex + 1] : undefined;
-    const version = findPublishedVersion(commandResult.stdout);
+    const version = recoveredVersion ?? findPublishedVersion(commandResult.stdout);
     if (agentName && version) {
       publishedVersions.set(agentName, version);
     }
