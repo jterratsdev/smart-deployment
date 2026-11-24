@@ -10,8 +10,6 @@
 *.sh text eol=lf
 yarn.lock text eol=lf
 
-.setup-agents/state/*.jsonl merge=union
-
 # >>> setup-agents (managed) >>>
 # Append-only setup-agents state logs — union-merge so two branches that both appended
 # lines never leave raw conflict markers behind in tracked JSONL readers parse line-by-line.
