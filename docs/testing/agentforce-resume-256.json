@@ -1,0 +1,64 @@
+{
+  "story": "SD-AGENTFORCE-RESUME-256",
+  "issue": "https://github.com/jterratsdev/smart-deployment/issues/256",
+  "scope": "Local durable Agentforce receipt and resume slice; no live org execution, push, publish or issue closure",
+  "commits": ["cd37450", "7c6f3a5", "f146dc7"],
+  "acceptance": {
+    "AC-001": "Versioned JSONL journal, canonical org identity, source/plan fingerprint, lock, fsync and strict mismatch validation",
+    "AC-002": "Confirmed commands restored without replay; published version used by explicit activation; uncertain outcomes blocked; numeric failed activation only retryable",
+    "AC-003": "60 focused tests; full suite2269passed/8pending; source/test compilation; installed CLI target guard and report exit7 regression; usage docs"
+  },
+  "validation": {
+    "fullSuite": {
+      "passed": 2269,
+      "pending": 8,
+      "failed": 0
+    },
+    "focusedTests": 60,
+    "compile": "source and test TypeScript pass",
+    "lint": "0 errors; existing and sequential-I/O warnings remain",
+    "coverage": {
+      "lines": 93.2,
+      "statements": 93.2,
+      "functions": 94.55,
+      "branches": 84.55,
+      "thresholdEnforcement": false,
+      "note": "Branches below .nycrc90%; measurement does not claim threshold success"
+    },
+    "cliSmoke": "manifest regenerated; help exposes --resume and --state-file",
+    "schemaSnapshotGenerators": "Both unavailable via bin/dev.js, exit2. Typed command/JSON/receipt validation tests and installed CLI used as fallback.",
+    "codeAnalyzer": "not-applicable to target set; not a full security certification",
+    "linkCheck": {
+      "status": "failed",
+      "broken": 160,
+      "scanned": 296,
+      "details": "Global existing links include Salesforce403 and GitHub429 responses. New agentforce-resume local link independently resolves."
+    }
+  },
+  "independentReview": "\n\nFINAL IMPLEMENTATION REVIEW \u2014 2026-11-24\nDisposition: no unresolved blocking finding in reviewed local scope. This is an independent code/content review, not a human workflow approval or live-org certification.\n\nOwned changes: test/unit/deployment/lifecycle-execution.test.ts only \u201420 executor integration regressions. No implementation edits, commits, org calls or workflow progression by reviewer.\n\nFinal evidence:\n- Independent combined run:42 tests PASS,0fail, exit0. Command: node_modules/.bin/mocha test/unit/deployment/lifecycle-execution.test.ts test/unit/deployment/published-agent-version.test.ts test/unit/deployment/lifecycle-plan-fingerprint.test.ts test/unit/deployment/lifecycle-state-store.test.ts test/unit/reports/lifecycle-report-facts.test.ts --reporter dot\n- Log:/tmp/sd256-independent-final-tests.log.\n- Focused ESLint on owned test file PASS(exit0), log /tmp/sd256-review-tests-lint.log.\n- Test TypeScript compilation PASS(exit0), log /tmp/sd256-review-test-types.log.\n\nConcrete findings resolved and independently rechecked:\nV1 HIGH: conflicting provider version fields could persist/activate the wrong version. Red regression captured18pass1fail. findConfirmedPublishedVersion now requires all recognized values valid/agreed and envelope status0 when supplied; conflict regression passes, no activation called.\nV2 HIGH: unsupported vlocity phase discovered only after earlier remote mutations. Red regression captured19pass1fail. LifecycleExecution.open now rejects any active non-sf command before identity/state/remote execution; regression passes. docs/agentforce-resume.md explicitly states this limitation.\nV3 MEDIUM: newly-created directory ancestors were not individually synced. lifecycle-paths now fsyncs each new parent entry and store syncs new journal entry; reviewed directly after state-agent correction. Windows directory-fsync limitation remains explicit.\nV4 MEDIUM: default journal derived from noncanonical root rejected macOS /var alias. Default now uses canonical context.projectRoot; real temporary-project alias regression passes.\nV5 MEDIUM: syntactically valid journal could mark publication retryable, attach version to activation or complete later command without predecessor. Parent semantic validation rejects these; three real-store tampered-journal regressions pass.\nV6 MEDIUM: recovered command results could shift positional report evidence or fabricate new exit0. Result rows stay aligned; recovered evidence has no new exit code; multi-command recovered/failed/unexecuted report regression passes.\n\nReviewed final production boundaries: LifecycleExecution, SpecialDeploymentPlanExecutor, lifecycle-state-types/store/validation/paths, lifecycle-plan-fingerprint, lifecycle-org-id, published-agent-version, report fact factory. Reviewed docs/agentforce-resume.md against these behaviors: opt-in activation, same plan/source/context requirement, recovered result provenance, unknown-outcome block, manual stale-lock handling, canonical paths, package-root and vlocity limitations are stated accurately.\n\nRemaining explicit limitations: no live Salesforce lifecycle execution; no atomic transaction/exact-once guarantee with remote system; no automated reconciliation of unknown outcomes; trusted local state/operator can start another journal; concurrent source/auth mutation remains a documented residual race; Windows cannot fsync directory entries through this implementation. These are not hidden behind green offline tests.\n\nThe integration test file is >400lines to keep20 distinct real-store/executor boundary scenarios and a shared fixture inside the single owning-file assignment. Production files remain separated by policy, I/O, schema, fingerprint, and orchestration responsibilities; no production hotspot growth was required.\n\n\nFINAL INSTALLED-CLI / CONTRACT-DOC REVIEW\nReviewer: /root/resume_review; read-only comparison against baseline7264c86 and full current installed E2E file. No test execution repeated while parent full suite runs.\nDisposition: approve reviewed change; no blocking finding.\n\nThe former observable CI failure-report contract is retained and strengthened: installed plugin still invokes fake sf through real executor, receives provider exit7, writes the persisted release-report.json, exposes provider failure text, marks outcome failed and identifies the actual failed phase. The exit assertion is now exact7 instead of merely nonzero. Moving the fixture from Agentforce-without-target to core metadata is appropriate because missing-target Agentforce execution now correctly fails earlier at the lifecycle guard; retaining the old fixture would no longer reach the fake provider failure being tested.\n\nThe new installed Agentforce case separately asserts exit1, explicit-target remediation text, persisted failed report, and ENOENT for lifecycle.jsonl. Together with code ordering (LifecycleExecution.open rejects missing target before resolving identity/opening journal) this verifies the new guard's documented boundary. The case does not claim to execute a real Agentforce mutation. Agentforce provider-error/resume behavior remains covered by deterministic executor tests, not live evidence.\n\nThe docs/public-contracts.md Agentforce row now accurately states versioned local receipts bound to org/plan/source, confirmed-command resume and explicit activation. Remote reconciliation, rollback procedures and live lifecycle evidence remain listed as future work; no unsupported2.0 or live guarantee added.\n\nEvidence: /tmp/sd256-installed-review.diff, source inspection. Parent-provided prior full-suite result2267pass/8pending/1old-fixture failure is contextual only; this reviewer does not claim the running replacement full suite passed.\n\n\nSCOPED DOCUMENT CONTENT REVIEW \u2014 APPROVE\nIndependent reviewer:/root/resume_review; author:parent integration agent. Audience:repository maintainers and CLI operators. Scope:full new docs/agentforce-resume.md, changed ci-publish section of docs/cli-reference.md, changed Agentforce row of docs/public-contracts.md. Unrelated historical content in the two existing documents was not re-audited.\nOrdered sourceFiles:\n1.docs/agentforce-resume.md\n2.docs/cli-reference.md\n3.docs/public-contracts.md\nsourceDigest:825b3022713307631c32696a717a2f1ec9a0efb481938910f4c5fb4de2fc72ef\nIndependent sf setup-agents docs digest recalculation matches parent digest exactly (/tmp/sd256-independent-doc-digest.json; jq comparison true).\n\nGrounding: new --resume and --state-file flags, executing-only rule, explicit Agentforce target, canonical org/username check, fingerprint binding and recovered-command provenance agree with current code and tests. Dry-run default remains explicit. The CLI reference link agentforce-resume.md resolves to the new local file.\nConsistency/scope: public-contracts row correctly moves local receipts/resume into current capability and leaves remote reconciliation, rollback and live evidence pending. New guide explicitly states same-source/same-plan constraints, activation opt-in, uncertain outcome block, stale-lock handling, canonical absolute paths, package-root restriction, vlocity preflight restriction and local receipt privacy.\nRemaining limits are stated accurately: no live-org lifecycle certification; no cross-system exactly-once guarantee; no prevention of a separate journal; concurrent source/auth changes cannot be made globally immutable; Windows directory-fsync unavailable; manual reconciliation of uncertain outcomes still required.\nBlocking findings:none. This content disposition does not approve the human workflow gate or assert unrelated repository links are healthy. No code/document edits in this follow-up review.\n",
+  "documentSources": {
+    "sourceFiles": ["docs/agentforce-resume.md", "docs/cli-reference.md", "docs/public-contracts.md"],
+    "sourceDigest": "825b3022713307631c32696a717a2f1ec9a0efb481938910f4c5fb4de2fc72ef"
+  },
+  "remaining": [
+    "Live disposable-org publish/activation validation",
+    "Automatic remote reconciliation and rollback",
+    "No remote exactly-once transaction guarantee",
+    "No protection against a second journal or concurrent source/auth mutation",
+    "Windows directory fsync unsupported",
+    "Package directory dot and non-sf persistent commands unsupported"
+  ],
+  "reviewedAt": "2026-11-24T22:58:22.602407+00:00",
+  "documentReview": {
+    "sourceFiles": ["docs/agentforce-resume.md", "docs/cli-reference.md", "docs/public-contracts.md"],
+    "sourceDigest": "825b3022713307631c32696a717a2f1ec9a0efb481938910f4c5fb4de2fc72ef",
+    "audienceProfile": "repository maintainers",
+    "author": "parent",
+    "reviewer": "independent native agent /root/resume_review",
+    "reviewedAt": "2026-11-24T23:00:23.906024+00:00",
+    "disposition": "approve",
+    "approvalScope": "content only, not human workflow gate",
+    "findings": [],
+    "scope": "new resume guide and changed ci-publish/public-contract sections; unrelated historical document content not recertified"
+  }
+}

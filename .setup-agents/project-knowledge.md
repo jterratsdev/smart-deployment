@@ -111,7 +111,7 @@ This block contains observed evidence only. It does not record decisions or conv
 
 - `src`
 
-- Source digest: `a85bc57405121f6888e592ef62e3b0c913f21f6924f02a6de5971a8f87cb117c`
+- Source digest: `e88a7f2d1be8451320d8b82a9d35ae28a3be6f81a3a6bcb94302e89eef18202b`
 
 ### Observed Artifact Counts
 
@@ -120,7 +120,7 @@ This block contains observed evidence only. It does not record decisions or conv
 | Apex classes | 0 |
 | Apex triggers | 0 |
 | LWC components | 0 |
-| Documentation files | 148 |
+| Documentation files | 149 |
 
 ### Naming Candidates (observed, not accepted)
 
