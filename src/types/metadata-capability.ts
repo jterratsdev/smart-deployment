@@ -51,3 +51,9 @@ export type MetadataCapabilityDefinition = {
 export type MetadataCapabilityEntry = MetadataCapabilityDefinition & {
   catalogKey: string;
 };
+
+/** Version changes describe payload compatibility, independently of Salesforce API versions. */
+export type MetadataCapabilityCatalog = {
+  schemaVersion: '1.0';
+  entries: readonly MetadataCapabilityEntry[];
+};

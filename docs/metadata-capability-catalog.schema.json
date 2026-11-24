@@ -1,0 +1,252 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Metadata capability catalog 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "entries"],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "catalogKey",
+          "apiVersion",
+          "minimumApiVersion",
+          "vendorType",
+          "canonicalType",
+          "deploymentChannel",
+          "internalAliases",
+          "canonicalOwner",
+          "capabilities",
+          "evidenceSources"
+        ],
+        "properties": {
+          "catalogKey": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          },
+          "minimumApiVersion": {
+            "type": "string"
+          },
+          "vendorType": {
+            "type": "string"
+          },
+          "canonicalType": {
+            "type": "string"
+          },
+          "deploymentChannel": {
+            "enum": [
+              "metadata-api",
+              "source-format-composite",
+              "managed-package-data",
+              "provider-lifecycle",
+              "external-provider",
+              "unknown"
+            ]
+          },
+          "internalAliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "canonicalOwner": {
+            "enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "legacy-repository"]
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["discovery", "parsing", "dependencies", "ordering", "lifecycle", "fixtures"],
+            "properties": {
+              "discovery": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "evidence"],
+                "properties": {
+                  "status": {
+                    "enum": ["proven", "partial", "absent", "not-applicable"]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["sourceId", "detail"],
+                      "properties": {
+                        "sourceId": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "parsing": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "evidence"],
+                "properties": {
+                  "status": {
+                    "enum": ["proven", "partial", "absent", "not-applicable"]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["sourceId", "detail"],
+                      "properties": {
+                        "sourceId": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "dependencies": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "evidence"],
+                "properties": {
+                  "status": {
+                    "enum": ["proven", "partial", "absent", "not-applicable"]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["sourceId", "detail"],
+                      "properties": {
+                        "sourceId": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "ordering": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "evidence"],
+                "properties": {
+                  "status": {
+                    "enum": ["proven", "partial", "absent", "not-applicable"]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["sourceId", "detail"],
+                      "properties": {
+                        "sourceId": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "lifecycle": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "evidence"],
+                "properties": {
+                  "status": {
+                    "enum": ["proven", "partial", "absent", "not-applicable"]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["sourceId", "detail"],
+                      "properties": {
+                        "sourceId": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "fixtures": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "evidence"],
+                "properties": {
+                  "status": {
+                    "enum": ["proven", "partial", "absent", "not-applicable"]
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["sourceId", "detail"],
+                      "properties": {
+                        "sourceId": {
+                          "type": "string"
+                        },
+                        "detail": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evidenceSources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "kind", "locator"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": ["repository", "vendor-documentation", "org-validation"]
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "retrievedAt": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
