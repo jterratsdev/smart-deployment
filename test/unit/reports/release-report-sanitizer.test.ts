@@ -115,4 +115,49 @@ describe('sanitizeReleaseReport', () => {
 
     expect(sanitized.items[0].evidenceReferences).to.deep.equal(['reports/safe.json']);
   });
+
+  it('redacts org identities and local paths throughout free-text report fields', () => {
+    const source = createReport();
+    source.targetOrg = 'engineer@example.test';
+    source.items[0].targetOrg = '00D000000000001AAA';
+    source.reportWarnings = [
+      'Org 00D000000000001 and principal 005000000000001AAA could not read /workspace/project/private.json',
+      'Read "C:\\Users\\Jane Doe\\project\\failed.log" or "/home/Jane Doe/project/failed.log"',
+      'Retry C:\\Users\\engineer\\failed.log and \\\\server\\share\\failed.log',
+    ];
+    source.phases[0].remediation = ['Inspect /private/tmp/report.json; contact engineer@example.test'];
+    source.items[0].remediation = ['Inspect /custom-root/project/file.cls'];
+    source.enrichment.warnings = ['Read /var/log/failed.log'];
+
+    const sanitized = sanitizeReleaseReport(source, { projectRoot: '/workspace/project' });
+    const serialized = JSON.stringify(sanitized);
+
+    expect(sanitized.targetOrg).to.equal('[REDACTED-USER]');
+    expect(sanitized.items[0].targetOrg).to.equal('[REDACTED-ID]');
+    for (const privateValue of [
+      'engineer@',
+      '00D000',
+      '005000',
+      '/workspace/',
+      'Jane Doe',
+      'C:',
+      'server',
+      '/private/',
+      '/custom-root/',
+      '/var/',
+    ]) {
+      expect(serialized).not.to.include(privateValue);
+    }
+    expect(sanitized.phases[0].evidence?.[0].artifact).to.equal('.smart-deployment/logs/deploy.json');
+    expect(source.targetOrg).to.equal('engineer@example.test');
+  });
+
+  it('retains diagnostic URLs and deployment identifiers', () => {
+    const source = createReport();
+    source.reportWarnings = [
+      'See https://developer.salesforce.com/docs/example and retry operation 0Af000000000001AAA',
+    ];
+    const sanitized = sanitizeReleaseReport(source);
+    expect(sanitized.reportWarnings).to.deep.equal(source.reportWarnings);
+  });
 });

@@ -258,7 +258,7 @@ describe('StartCommand', () => {
     const result = await command.run();
 
     expect(result.success).to.equal(true);
-    expect(result.releaseReport?.targetOrg).to.equal('test-org@example.com');
+    expect(result.releaseReport?.targetOrg).to.equal('[REDACTED-USER]');
     expect(result.releaseReport?.outcome).to.equal('skipped');
     expect(result.releaseReport?.summary.total).to.equal(2);
   });

@@ -22,6 +22,10 @@ const AUTH_URL = /\b(?:force|sfdx):\/\/[^\s]+/giu;
 const BEARER_TOKEN = /\bBearer\s+[A-Za-z0-9._~+/-]+=*/giu;
 const CREDENTIAL_ASSIGNMENT =
   /\b(access[_-]?token|auth(?:orization)?|client[_-]?secret|password|refresh[_-]?token|secret|token)\s*[:=]\s*[^\s,;]+/giu;
+const USERNAME = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
+const ORG_OR_USER_ID = /\b(?:00D|005)[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?\b/gu;
+const QUOTED_LOCAL_PATH = /(["'])(?:[A-Za-z]:[\\/]|\\\\|\/)[^"'\r\n]+\1/gu;
+const LOCAL_PATH = /(?<![\w:/\\])(?:[A-Za-z]:[\\/]|\\\\|\/)[^\s"'<>),;\]]+/gu;
 
 export type ReleaseReportSanitizerOptions = {
   projectRoot?: string;
@@ -105,7 +109,8 @@ function sanitizeReferences(references: string[] | undefined, projectRoot: strin
 
 function sanitizeReference(reference: string | undefined, projectRoot: string | undefined): string | undefined {
   if (!reference) return undefined;
-  const clean = sanitizeText(reference, 1024);
+  // Artifact paths have a separate ownership check and retain safe relative paths.
+  const clean = sanitizeText(reference, 1024, false);
   const pathApi = isWindowsPath(clean) || (projectRoot ? isWindowsPath(projectRoot) : false) ? path.win32 : path;
   const resolvedRoot = projectRoot ? pathApi.resolve(projectRoot) : undefined;
   const candidate = pathApi.isAbsolute(clean) ? pathApi.resolve(clean) : pathApi.resolve(resolvedRoot ?? '.', clean);
@@ -151,14 +156,17 @@ function optionalText(value: string | undefined, maxLength: number): string | un
   return safe.length > 0 ? safe : undefined;
 }
 
-function sanitizeText(value: string, maxLength: number): string {
-  const redacted = value
+function sanitizeText(value: string, maxLength: number, redactPaths = true): string {
+  let redacted = value
     .replace(ANSI_SEQUENCE, '')
     .replace(CONTROL_CHARACTER, '')
     .replace(AUTH_URL, '[REDACTED]')
     .replace(BEARER_TOKEN, 'Bearer [REDACTED]')
     .replace(CREDENTIAL_ASSIGNMENT, '$1=[REDACTED]')
-    .replace(/\s+/gu, ' ')
-    .trim();
+    .replace(USERNAME, '[REDACTED-USER]')
+    .replace(ORG_OR_USER_ID, '[REDACTED-ID]');
+  if (redactPaths)
+    redacted = redacted.replace(QUOTED_LOCAL_PATH, '[REDACTED-PATH]').replace(LOCAL_PATH, '[REDACTED-PATH]');
+  redacted = redacted.replace(/\s+/gu, ' ').trim();
   return redacted.length <= maxLength ? redacted : `${redacted.slice(0, maxLength - 3)}...`;
 }

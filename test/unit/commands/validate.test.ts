@@ -178,7 +178,7 @@ describe('ValidateCommand', () => {
 
     const result = await command.run();
 
-    expect(result.releaseReport?.targetOrg).to.equal('json-org@example.com');
+    expect(result.releaseReport?.targetOrg).to.equal('[REDACTED-USER]');
   });
 
   it('US-048: fails when validation issues are detected', async () => {
