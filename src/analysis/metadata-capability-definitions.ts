@@ -53,6 +53,26 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('Role', 'Role', 'C1', '61.0', {
+    discovery: proven('policy-metadata-scanner.ts discovers Role source files.'),
+    parsing: partial('Role root and explicit parentRole are parsed; remaining settings are passed through.'),
+    dependencies: partial(
+      'Explicit parentRole dependencies are retained; external hierarchy requires target evidence.'
+    ),
+    ordering: proven('Role priority and parentRole graph dependencies determine local order.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Scoped metadata and policy parser regression fixtures exist.'),
+  }),
+  metadataDefinition('ValidationRule', 'ValidationRule', 'C1', '61.0', {
+    discovery: proven('policy-metadata-scanner.ts discovers decomposed ValidationRule source files.'),
+    parsing: partial('Root, source identity and errorConditionFormula references are parsed.'),
+    dependencies: partial(
+      'Owning object, direct custom fields and custom permissions are retained; relationship formulas require schema resolution.'
+    ),
+    ordering: partial('Typed prerequisites order local definitions; formula coverage is bounded.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Scoped metadata and policy parser regression fixtures exist.'),
+  }),
   metadataDefinition('ApexComponent', 'VisualforceComponent', 'C1', '61.0', {
     discovery: proven('code-metadata-scanner.ts CODE_FILE_SCANNERS discovers Visualforce components.'),
     parsing: proven('experience-metadata-scanner.ts parses Visualforce components.'),

@@ -337,3 +337,9 @@ Behavior:
 - temporary sanitized deploy project: operating-system temp directory, removed after the command finishes
 
 The runtime state file is operational state, not source-of-truth configuration.
+
+## Commit scope input
+
+`--scope-commits` compares each merge commit against its first parent, so metadata introduced by a merge is included. Root commits include all their added source files.
+
+`--scope-manifest` accepts a JSON story scope manifest, not a Metadata API `package.xml`. Use `scope.includedComponents` with exact `MetadataType:FullName` IDs for an explicit deployment boundary. For a `package.xml`, use `sf project deploy start --manifest <package.xml>`.

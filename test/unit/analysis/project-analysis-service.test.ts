@@ -131,7 +131,7 @@ describe('ProjectAnalysisService', () => {
     expect(calls).to.equal(1);
     expect(scanResult.dependencyResult.graph.get('ApexClass:Consumer')).to.include('CustomField:Account.Name');
   });
-  it('plans object overrides as co-deployment units in normal and explain modes', async () => {
+  it('orders acyclic override pages before their objects in normal and explain modes', async () => {
     const scanResult = buildScanResult([
       {
         name: 'Tour__c',
@@ -153,7 +153,10 @@ describe('ProjectAnalysisService', () => {
     const service = new ProjectAnalysisService({ scanner: { scan: async () => scanResult } as never });
 
     const analysis = await service.buildAnalysis({ explainStageConflicts: true });
-    expect(analysis.orderedWaves[0].components).to.have.members(['CustomObject:Tour__c', 'FlexiPage:Tour_Record_Page']);
+    expect(analysis.orderedWaves.map((wave) => wave.components)).to.deep.equal([
+      ['FlexiPage:Tour_Record_Page'],
+      ['CustomObject:Tour__c'],
+    ]);
     expect(analysis.waveResult.unplacedComponents).to.be.empty;
     expect(analysis.stageConflicts).to.equal(undefined);
     expect(scanResult.dependencyResult.graph.get('CustomObject:Tour__c')).to.include('FlexiPage:Tour_Record_Page');

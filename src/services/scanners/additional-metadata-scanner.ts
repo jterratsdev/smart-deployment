@@ -6,6 +6,7 @@ import type { MetadataComponent, MetadataDependencyReference, MetadataType } fro
 import { getLogger } from '../../utils/logger.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
 import { scanUiDefinitions } from './ui-definition-scanner.js';
+import { scanPolicyMetadata } from './policy-metadata-scanner.js';
 
 type SimpleFileScanner = {
   type: MetadataType;
@@ -118,7 +119,8 @@ export async function scanAdditionalMetadata(
   );
 
   const uiComponents = await scanUiDefinitions(packagePath, errors, shouldIgnore);
-  return [...fileComponents.flat(), ...bundleComponents.flat(), ...uiComponents];
+  const policyComponents = await scanPolicyMetadata(packagePath, errors, shouldIgnore);
+  return [...fileComponents.flat(), ...bundleComponents.flat(), ...uiComponents, ...policyComponents];
 }
 
 async function scanSimpleFileMetadata(

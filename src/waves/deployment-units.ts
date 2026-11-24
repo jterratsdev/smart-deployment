@@ -22,6 +22,19 @@ function isPageOverride(from: NodeId, to: NodeId): boolean {
   return from.startsWith('CustomObject:') && to.startsWith('FlexiPage:');
 }
 
+function reachesObject(page: NodeId, object: NodeId, graph: DependencyGraph): boolean {
+  const visited = new Set<NodeId>();
+  const pending = [page];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (node === object) return true;
+    if (visited.has(node)) continue;
+    visited.add(node);
+    pending.push(...(graph.get(node) ?? []));
+  }
+  return false;
+}
+
 function dependencyClosure(root: NodeId, graph: DependencyGraph, policy: ViewOverridePolicy): Set<NodeId> {
   const closure = new Set<NodeId>();
   const pending = [root];
@@ -104,7 +117,8 @@ export function buildDeploymentUnits(graph: DependencyGraph, edges: readonly Dep
   const groups: Array<Set<NodeId>> = findApexCompilationUnits(graph, edges);
   const policy = createViewOverridePolicy(graph, edges);
   for (const [node, dependencies] of graph) {
-    if (![...dependencies].some((dep) => isPageOverride(node, dep) && graph.has(dep))) continue;
+    // Only a cycle needs atomic packaging. Acyclic activations follow normal prerequisite order.
+    if (![...dependencies].some((dep) => isPageOverride(node, dep) && reachesObject(dep, node, graph))) continue;
     const closure = dependencyClosure(node, graph, policy);
     if (!canGroupClosure(closure, graph, edges, policy)) continue;
     // Validate the complete proposed union before changing existing groups.

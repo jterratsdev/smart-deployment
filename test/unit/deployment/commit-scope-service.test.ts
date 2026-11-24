@@ -73,6 +73,24 @@ describe('CommitScopeService', () => {
     expect(result.summary.includedComponents).to.deep.equal(['ApexClass:Service']);
   });
 
+  it('explains the JSON contract when given a package.xml', async () => {
+    const projectRoot = await mkdtemp(path.join(tmpdir(), 'xml-scope-'));
+    tempDirs.push(projectRoot);
+    await writeFile(path.join(projectRoot, 'package.xml'), '<Package><version>67.0</version></Package>');
+    let failure: unknown;
+    try {
+      await createService([]).apply(createScanResult({ projectRoot, components: [], edges: [] }), {
+        manifestPath: 'package.xml',
+      });
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).to.be.instanceOf(Error);
+    expect((failure as Error).message).to.include('--scope-manifest requires a JSON');
+    expect((failure as Error).message).to.include('sf project deploy start --manifest');
+    expect((failure as Error).message).not.to.include(projectRoot);
+  });
+
   it('writes a deterministic story scope manifest from commits', async () => {
     const projectRoot = await mkdtemp(path.join(tmpdir(), 'commit-scope-output-'));
     tempDirs.push(projectRoot);

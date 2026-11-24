@@ -135,3 +135,9 @@ differs from the native file name for the same artifact.
 ## Historical Docs
 
 Several documents were archived because they described non-existent flags or superseded workflows. If you find references to `--ai-auto`, `--use-plan`, `--strict`, `--verify-against-plan`, or `--max-diff`, treat those as historical material, not current product behavior.
+
+## Role and Validation Rule Discovery
+
+Role source files retain explicit `parentRole` dependencies. Decomposed validation rules retain their owning object, direct custom-field references and `$Permission` references from their formula. String literals are excluded from reference extraction. Relationship formulas and the complete formula language still require schema-aware or target-org validation; this bounded parser is not a Salesforce formula compiler.
+
+An acyclic object-to-FlexiPage override follows prerequisite ordering, with the page before the object. Only a cycle can enter the existing compatible co-deployment policy; the original graph remains intact.

@@ -1,14 +1,12 @@
-import { execFile } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
-import { promisify } from 'node:util';
 import { DependencyGraphBuilder } from '../dependencies/dependency-graph-builder.js';
 import type { ScanResult } from '../services/metadata-scanner-service.js';
 import type { NodeId } from '../types/dependency.js';
 import type { MetadataComponent } from '../types/metadata.js';
 import { resolveManifestScope, type CommitScopeManifest } from './commit-scope-manifest.js';
 
-const execFileAsync = promisify(execFile);
+import { CliCommitScopeGitChangeProvider } from './commit-scope-git-provider.js';
 
 export type CommitScopeOptions = {
   commits?: string[];
@@ -130,10 +128,22 @@ export class CommitScopeService {
   private async readManifest(projectRoot: string, manifestPath: string): Promise<CommitScopeManifest> {
     const resolvedPath = path.isAbsolute(manifestPath) ? manifestPath : path.join(projectRoot, manifestPath);
     const raw = await readFile(resolvedPath, 'utf8');
-    const parsed = JSON.parse(raw) as CommitScopeManifest;
+    if (raw.trimStart().startsWith('<')) {
+      throw new Error(
+        '--scope-manifest requires a JSON story scope manifest, not package.xml. ' +
+          'Use scope.includedComponents (MetadataType:FullName IDs); see docs/cli-reference.md. ' +
+          'For a Metadata API package.xml, use sf project deploy start --manifest <package.xml>.'
+      );
+    }
+    let parsed: CommitScopeManifest;
+    try {
+      parsed = JSON.parse(raw) as CommitScopeManifest;
+    } catch {
+      throw new Error('Commit scope manifest must contain valid JSON. See docs/cli-reference.md for its format.');
+    }
 
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error(`Commit scope manifest must be a JSON object: ${resolvedPath}`);
+      throw new Error('Commit scope manifest must be a JSON object.');
     }
 
     return parsed;
@@ -232,38 +242,6 @@ export class CommitScopeService {
   }
 }
 
-class CliCommitScopeGitChangeProvider implements CommitScopeGitChangeProvider {
-  public async listCommitChanges(projectRoot: string, commits: string[]): Promise<CommitScopeGitChange[]> {
-    const changesByCommit = await Promise.all(
-      commits.map(async (commit) => {
-        const { stdout } = await execFileAsync(
-          'git',
-          ['diff-tree', '--no-commit-id', '--name-status', '--no-renames', '-r', '--root', commit],
-          { cwd: projectRoot }
-        );
-        return parseNameStatus(stdout, commit);
-      })
-    );
-
-    return deduplicateChanges(changesByCommit.flat());
-  }
-}
-
-function parseNameStatus(output: string, commit: string): CommitScopeGitChange[] {
-  return output
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const [statusCode, filePath] = line.split(/\t+/);
-      return {
-        commit,
-        status: toChangeStatus(statusCode),
-        path: normalizePath(filePath),
-      };
-    });
-}
-
 function parseCommitList(values: string[]): string[] {
   return values
     .flatMap((value) => value.split(','))
@@ -310,29 +288,6 @@ function isComponentPathMatch(projectRoot: string, component: MetadataComponent,
 
   const componentDirectory = normalizePath(path.dirname(componentPath));
   return changedPath.startsWith(`${componentDirectory}/`);
-}
-
-function toChangeStatus(statusCode: string): CommitScopeChangeStatus {
-  if (statusCode.includes('D')) {
-    return 'deleted';
-  }
-
-  if (statusCode.includes('A')) {
-    return 'added';
-  }
-
-  return 'changed';
-}
-
-function deduplicateChanges(changes: CommitScopeGitChange[]): CommitScopeGitChange[] {
-  const byCommitAndPath = new Map<string, CommitScopeGitChange>();
-  for (const change of changes) {
-    byCommitAndPath.set(`${change.commit}:${change.path}`, change);
-  }
-
-  return [...byCommitAndPath.values()].sort(
-    (left, right) => left.commit.localeCompare(right.commit) || left.path.localeCompare(right.path)
-  );
 }
 
 function normalizePath(filePath: string): string {
