@@ -130,7 +130,17 @@
       "scanned": 295,
       "note": "Global repository links include 403 responses from Salesforce and archived documentation; not claimed passing"
     },
-    "codeAnalyzer": "Developer and QA report not-applicable for correction target set; not a full security certification"
+    "codeAnalyzer": "Developer and QA report not-applicable for correction target set; not a full security certification",
+    "coverage": {
+      "command": "c8 --check-coverage=false --reporter=json-summary --reporter=text-summary mocha test/unit/**/*.test.ts",
+      "testsPassed": 2129,
+      "lines": 93.11,
+      "statements": 93.11,
+      "functions": 94.32,
+      "branches": 84.17,
+      "thresholdsEnforced": false,
+      "remaining": "Branch coverage is below the .nycrc target of 90%; no production-release certification claimed."
+    }
   },
   "baselineAudit": {
     "scope": "Read-only developer audit of ten open roadmap issues; no live org verification",
@@ -580,5 +590,14 @@
         "tests": "4 catalog tests passing, including actual JSON Schema validation and malformed payload rejection"
       }
     }
+  },
+  "localDelivery": {
+    "workflow": "wf-1795495215849-98ae49",
+    "status": "complete",
+    "humanReview": "setup-agents-review-1795502268959-4d7502",
+    "releaseChecks": "passed",
+    "scope": "Local commits only; no push, tag, publication, org deployment or GitHub issue closure.",
+    "rootTaskStatus": "open",
+    "rootTaskClosureBlocker": "task done rejects historical blocked QA/release attempts despite successful replacement phases and workflow complete. No --risk-accept override used."
   }
 }
