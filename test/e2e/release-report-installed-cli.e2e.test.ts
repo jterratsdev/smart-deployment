@@ -104,20 +104,13 @@ describe('E2E: installed CLI release reports', function () {
   });
 
   it('writes a failed report before retaining an underlying ci-publish failure', async () => {
-    const projectRoot = await createProject(
-      'publish-failure',
-      {
-        'force-app/main/default/aiAuthoringBundles/SupportAgent/SupportAgent.aiAuthoringBundle':
-          '{"name":"SupportAgent"}\n',
-      },
-      false
-    );
+    const projectRoot = await createProject('publish-failure');
     const fakeBin = path.join(suiteRoot, 'fake-sf-bin');
     const fakeSfPath = path.join(fakeBin, 'sf');
     await mkdir(fakeBin, { recursive: true });
     await writeFile(
       fakeSfPath,
-      ['#!/bin/sh', 'echo "simulated Agentforce publish failure" >&2', 'exit 7', ''].join('\n'),
+      ['#!/bin/sh', 'echo "simulated metadata deploy failure" >&2', 'exit 7', ''].join('\n'),
       'utf8'
     );
     await chmod(fakeSfPath, 0o755);
@@ -132,10 +125,42 @@ describe('E2E: installed CLI release reports', function () {
       await readFile(path.join(projectRoot, '.smart-deployment', 'reports', 'release-report.json'), 'utf8')
     ) as { outcome: string; phases: Array<{ id: string; status: string }> };
 
-    expect(result.exitCode).to.not.equal(0);
-    expect(`${result.stdout}\n${result.stderr}`).to.include('simulated Agentforce publish failure');
+    expect(result.exitCode).to.equal(7);
+    expect(`${result.stdout}\n${result.stderr}`).to.include('simulated metadata deploy failure');
     expect(report.outcome).to.equal('failed');
-    expect(report.phases.find((phase) => phase.id === 'agentforce-publish')?.status).to.equal('failed');
+    expect(report.phases.find((phase) => phase.id === 'core-metadata')?.status).to.equal('failed');
+  });
+
+  it('blocks Agentforce without an explicit target before creating lifecycle state', async () => {
+    const projectRoot = await createProject(
+      'agentforce-no-target',
+      {
+        'force-app/main/default/aiAuthoringBundles/SupportAgent/SupportAgent.aiAuthoringBundle':
+          '{"name":"SupportAgent"}\n',
+      },
+      false
+    );
+    const result = await runInstalled([
+      'smart-deployment',
+      'ci-publish',
+      '--source-path',
+      projectRoot,
+      '--no-dry-run',
+      '--json',
+    ]);
+    expect(result.exitCode).to.equal(1);
+    expect(`${result.stdout}\n${result.stderr}`).to.include('requires an explicit --target-org');
+    const report = JSON.parse(
+      await readFile(path.join(projectRoot, '.smart-deployment', 'reports', 'release-report.json'), 'utf8')
+    ) as { outcome: string };
+    expect(report.outcome).to.equal('failed');
+    let error: unknown;
+    try {
+      await readFile(path.join(projectRoot, '.smart-deployment', 'ci-publish', 'lifecycle.jsonl'));
+    } catch (caught) {
+      error = caught;
+    }
+    expect((error as NodeJS.ErrnoException)?.code).to.equal('ENOENT');
   });
 
   it('warns but preserves success when report persistence is unavailable', async () => {

@@ -3,14 +3,14 @@
 The package is still a 1.x release. These artifacts do not declare a stable 2.0
 provider API or compatibility matrix.
 
-| Surface                     | Current contract                                                                         | Remaining work before 2.0                                                               |
-| --------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Release report              | Version 1.1, `schemas/release-report-1.1.schema.json`; additive fields permitted         | Preserve representative 1.0 fixtures and test upgrade/rollback consumers                |
-| Capability evidence catalog | Version 1.0, generated from the registry                                                 | Universal admission rules and evidence-backed support classifications                   |
-| Doctor                      | Version 1.0 result with stable check IDs and statuses                                    | Provider/plugin versions, canonical remote and dependency readiness                     |
-| Analyze                     | Existing JSON result preserved across human locales                                      | Version the entire CLI result envelope and publish schema                               |
-| Provider planning           | Typed internal contract and central registry in `src/deployment/providers/`              | Detect/validate/execute/resume/rollback/report lifecycle contract and conformance suite |
-| Agentforce execution        | Per-execution published versions; failure phase, downstream skips and provider exit code | Durable publish receipts, context-bound resume and rollback/reconciliation guidance     |
+| Surface                     | Current contract                                                                                    | Remaining work before 2.0                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Release report              | Version 1.1, `schemas/release-report-1.1.schema.json`; additive fields permitted                    | Preserve representative 1.0 fixtures and test upgrade/rollback consumers                |
+| Capability evidence catalog | Version 1.0, generated from the registry                                                            | Universal admission rules and evidence-backed support classifications                   |
+| Doctor                      | Version 1.0 result with stable check IDs and statuses                                               | Provider/plugin versions, canonical remote and dependency readiness                     |
+| Analyze                     | Existing JSON result preserved across human locales                                                 | Version the entire CLI result envelope and publish schema                               |
+| Provider planning           | Typed internal contract and central registry in `src/deployment/providers/`                         | Detect/validate/execute/resume/rollback/report lifecycle contract and conformance suite |
+| Agentforce execution        | Versioned local receipts bound to org/plan/source; confirmed-command resume and explicit activation | Remote reconciliation, rollback procedures and live lifecycle evidence                  |
 
 The release-report schema describes the nested report artifact, not the Salesforce
 CLI wrapper or raw deployment result. Tests validate real builder output and reject
