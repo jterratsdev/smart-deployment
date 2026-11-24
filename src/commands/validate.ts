@@ -95,6 +95,7 @@ export default class Validate extends SfCommand<ValidateResult> {
     });
 
     const summary = await validationService.validateProject(sourcePath, {
+      targetOrg,
       useAI,
       commitScope,
     });

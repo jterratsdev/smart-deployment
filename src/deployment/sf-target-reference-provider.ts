@@ -1,0 +1,241 @@
+import { Org } from '@salesforce/core';
+import { resolvePlatformReferences } from '../dependencies/reference-resolution.js';
+import type { NodeId } from '../types/dependency.js';
+import type {
+  ReferenceEvidence,
+  ReferenceResolution,
+  ReferenceResolutionProvider,
+  ReferenceResolutionReport,
+  ReferenceTargetContext,
+} from '../types/reference-resolution.js';
+
+type ObjectDescription = { name: string; fields: Array<{ name: string }> };
+type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
+export type TargetReferenceConnection = {
+  identity(): Promise<{ orgId: string; principal: string }>;
+  describe(objectName: string): Promise<ObjectDescription>;
+  tabs(): Promise<Array<{ name: string }>>;
+  matchingRules(): Promise<{ records: MatchingRuleRecord[]; done: boolean }>;
+};
+type ProviderOptions = {
+  connect?: (targetOrg: string, apiVersion: string) => Promise<TargetReferenceConnection>;
+  now?: () => string;
+};
+type ReferenceQuery = { reference: NodeId; kind: string; name: string; owner?: string; field?: string };
+
+async function connect(targetOrg: string, apiVersion: string): Promise<TargetReferenceConnection> {
+  const connection = (await Org.create({ aliasOrUsername: targetOrg })).getConnection(apiVersion);
+  return {
+    identity: async (): Promise<{ orgId: string; principal: string }> => {
+      const identity = await connection.identity();
+      return { orgId: identity.organization_id, principal: identity.user_id };
+    },
+    describe: async (objectName) => connection.describe(objectName),
+    tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
+    matchingRules: async (): Promise<{ records: MatchingRuleRecord[]; done: boolean }> => {
+      const result = await connection.query<MatchingRuleRecord>(
+        'SELECT DeveloperName, SobjectType, RuleStatus FROM MatchingRule'
+      );
+      return { records: result.records, done: result.done };
+    },
+  };
+}
+
+function queryFor(reference: NodeId): ReferenceQuery {
+  const separator = reference.indexOf(':');
+  const kind = reference.slice(0, separator);
+  const name = reference.slice(separator + 1);
+  const [owner, field, extra] = name.split('.');
+  if (
+    kind === 'CustomField' &&
+    !extra &&
+    owner &&
+    field &&
+    /^[A-Za-z][\w]*$/.test(owner) &&
+    /^[A-Za-z][\w]*$/.test(field)
+  )
+    return { reference, kind, name, owner, field };
+  if (kind === 'CustomObject' && /^[A-Za-z][\w]*$/.test(name)) return { reference, kind, name, owner: name };
+  return { reference, kind, name };
+}
+
+function unknown(reference: NodeId, reason: string, evidence?: ReferenceEvidence): ReferenceResolution {
+  return { reference, status: 'target-unknown', reason, evidence };
+}
+
+async function observeBatches(
+  queries: readonly ReferenceQuery[],
+  observe: (query: ReferenceQuery) => Promise<ReferenceResolution>
+): Promise<ReferenceResolution[]> {
+  const observations = await Promise.all(
+    queries
+      .slice(0, 8)
+      .map(async (query) =>
+        observe(query).catch(() => unknown(query.reference, 'Target response could not be interpreted safely.'))
+      )
+  );
+  return queries.length > 8 ? observations.concat(await observeBatches(queries.slice(8), observe)) : observations;
+}
+
+/** Per-call observations only: no cross-org or persistent readiness cache. */
+export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
+  private readonly connect: NonNullable<ProviderOptions['connect']>;
+  private readonly now: NonNullable<ProviderOptions['now']>;
+
+  public constructor(options: ProviderOptions = {}) {
+    this.connect = options.connect ?? connect;
+    this.now = options.now ?? ((): string => new Date().toISOString());
+  }
+
+  public async resolve(
+    references: readonly NodeId[],
+    targetOrg: string,
+    apiVersion: string
+  ): Promise<ReferenceResolutionReport> {
+    const queries = [...new Set(references)].sort().map(queryFor);
+    if (!targetOrg.trim())
+      return {
+        observations: queries.map((query) =>
+          unknown(query.reference, 'An explicit target org is required for reference verification.')
+        ),
+      };
+    if (!/^\d+\.0$/.test(apiVersion) || Number(apiVersion) < 61)
+      return {
+        observations: queries.map((query) =>
+          unknown(query.reference, 'Unsupported API version for reference verification.')
+        ),
+      };
+    let connection: TargetReferenceConnection;
+    let target: ReferenceTargetContext;
+    try {
+      connection = await this.connect(targetOrg, apiVersion);
+      const identity = await connection.identity();
+      if (!identity.orgId || !identity.principal) throw new Error('Incomplete identity');
+      target = { ...identity, apiVersion };
+    } catch {
+      return {
+        observations: queries.map(
+          (query) =>
+            this.platformObservation(query.reference, apiVersion) ??
+            unknown(query.reference, 'Target identity could not be verified.')
+        ),
+      };
+    }
+    return { target, observations: await this.observeReferences(connection, queries, target) };
+  }
+
+  private async observeReferences(
+    connection: TargetReferenceConnection,
+    queries: readonly ReferenceQuery[],
+    target: ReferenceTargetContext
+  ): Promise<ReferenceResolution[]> {
+    const descriptions = new Map<string, Promise<ObjectDescription | undefined>>();
+    const tabs = queries.some((query) => query.kind === 'CustomTab')
+      ? connection.tabs().catch(() => undefined)
+      : Promise.resolve(undefined);
+    const rules = queries.some((query) => query.kind === 'MatchingRule')
+      ? connection.matchingRules().catch(() => undefined)
+      : Promise.resolve(undefined);
+    // Bound concurrency; each owner describe is shared within this resolve call.
+    return observeBatches(queries, async (query) => {
+      const platform = this.platformObservation(query.reference, target.apiVersion);
+      if (platform) return platform;
+      if (query.owner) {
+        if (!descriptions.has(query.owner))
+          descriptions.set(
+            query.owner,
+            connection.describe(query.owner).catch(() => undefined)
+          );
+        return this.schemaObservation(query, await descriptions.get(query.owner), target);
+      }
+      if (query.kind === 'CustomTab') return this.tabObservation(query, await tabs, target);
+      if (query.kind === 'MatchingRule') return this.ruleObservation(query, await rules, target);
+      return unknown(query.reference, 'No target resolver is registered for this reference kind.');
+    });
+  }
+
+  private evidence(target: ReferenceTargetContext, source: string): ReferenceEvidence {
+    return {
+      ...target,
+      resolver: 'salesforce-target-api',
+      source,
+      observedAt: this.now(),
+      completeness: 'positive-only',
+    };
+  }
+
+  private platformObservation(reference: string, apiVersion: string): ReferenceResolution | undefined {
+    return resolvePlatformReferences([reference], apiVersion, this.now()).observations[0];
+  }
+
+  private schemaObservation(
+    query: ReferenceQuery,
+    description: ObjectDescription | undefined,
+    target: ReferenceTargetContext
+  ): ReferenceResolution {
+    const evidence = this.evidence(
+      target,
+      `/services/data/v${target.apiVersion}/sobjects/${query.owner ?? ''}/describe`
+    );
+    if (!description || description.name !== query.owner || !Array.isArray(description.fields))
+      return unknown(query.reference, 'Object schema was not available to the authenticated principal.', evidence);
+    if (query.kind === 'CustomObject' || description.fields.some((field) => field.name === query.field))
+      return {
+        reference: query.reference,
+        status: 'target-present',
+        reason: 'Exact identity observed in the target object schema.',
+        evidence,
+      };
+    return unknown(query.reference, 'Field was not observed; schema visibility does not prove absence.', evidence);
+  }
+
+  private tabObservation(
+    query: ReferenceQuery,
+    tabs: Array<{ name: string }> | undefined,
+    target: ReferenceTargetContext
+  ): ReferenceResolution {
+    const evidence = this.evidence(target, `/services/data/v${target.apiVersion}/tabs`);
+    if (Array.isArray(tabs) && tabs.some((tab) => tab.name === query.name))
+      return {
+        reference: query.reference,
+        status: 'target-present',
+        reason: 'Exact tab identity is available to the authenticated principal.',
+        evidence,
+      };
+    return unknown(query.reference, 'Tab was not observed; user visibility does not prove absence.', evidence);
+  }
+
+  private ruleObservation(
+    query: ReferenceQuery,
+    result: { records: MatchingRuleRecord[]; done: boolean } | undefined,
+    target: ReferenceTargetContext
+  ): ReferenceResolution {
+    const evidence = this.evidence(target, 'SOQL:SELECT DeveloperName, SobjectType, RuleStatus FROM MatchingRule');
+    const matches = Array.isArray(result?.records)
+      ? result.records.filter((rule) => `${rule.SobjectType}.${rule.DeveloperName}` === query.name)
+      : [];
+    if (matches.length > 1)
+      return {
+        reference: query.reference,
+        status: 'ambiguous',
+        reason: 'Multiple matching rules returned for the same identity.',
+        evidence,
+      };
+    if (matches.length === 1)
+      return {
+        reference: query.reference,
+        status: 'target-present',
+        reason: 'Exact matching rule identity observed; activation is recorded separately.',
+        readiness:
+          matches[0].RuleStatus === 'Active' ? 'active' : matches[0].RuleStatus === 'Inactive' ? 'inactive' : 'unknown',
+        evidence,
+      };
+    return unknown(
+      query.reference,
+      result?.done
+        ? 'Matching rule was not observed; query visibility does not prove absence.'
+        : 'Matching rule lookup was unavailable or incomplete.',
+      evidence
+    );
+  }
+}

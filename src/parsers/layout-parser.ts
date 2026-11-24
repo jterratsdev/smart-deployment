@@ -17,6 +17,7 @@ import { XMLParser } from 'fast-xml-parser';
 import type { LayoutMetadata } from '../types/salesforce/layout.js';
 import { analyzeLayoutActions } from './layout-action-analysis.js';
 import { analyzeLayoutReferences } from './layout-reference-analysis.js';
+import type { LayoutFieldReference } from './layout-reference-analysis.js';
 import { assembleLayoutResult } from './layout-result-assembly.js';
 import { analyzeLayoutSections } from './layout-section-analysis.js';
 
@@ -34,6 +35,7 @@ export type LayoutParseResult = {
   visualforcePages: string[];
   /** Fields displayed in the layout */
   fields: string[];
+  fieldReferences: LayoutFieldReference[];
   /** Related lists included in the layout */
   relatedLists: string[];
   /** Quick actions included in the layout */

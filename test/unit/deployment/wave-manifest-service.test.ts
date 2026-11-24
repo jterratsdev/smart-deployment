@@ -7,6 +7,41 @@ import { WaveManifestService } from '../../../src/deployment/wave-manifest-servi
 import type { MetadataComponent } from '../../../src/types/metadata.js';
 
 describe('WaveManifestService', () => {
+  it('rejects unknown wave members instead of silently omitting them', async () => {
+    const baseDir = await mkdtemp(path.join(os.tmpdir(), 'wave-unknown-'));
+    let message = '';
+    try {
+      await new WaveManifestService().generateManifest({
+        baseDir,
+        waveNumber: 1,
+        components: ['ApexClass:Missing'],
+        componentMap: new Map(),
+      });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).to.equal('Wave references unknown component: ApexClass:Missing');
+  });
+  it('emits the vendor application type for canonical LightningApp nodes', async () => {
+    const baseDir = await mkdtemp(path.join(os.tmpdir(), 'wave-app-alias-'));
+    const component: MetadataComponent = {
+      name: 'Bears',
+      type: 'LightningApp',
+      filePath: 'applications/Bears.app-meta.xml',
+      dependencies: new Set(),
+      dependents: new Set(),
+      priorityBoost: 0,
+    };
+    const manifest = await new WaveManifestService().generateManifest({
+      baseDir,
+      waveNumber: 1,
+      components: ['LightningApp:Bears'],
+      componentMap: new Map([['LightningApp:Bears', component]]),
+    });
+    const xml = await readFile(manifest, 'utf8');
+    expect(xml).to.include('<name>CustomApplication</name>');
+    expect(xml).not.to.include('<name>LightningApp</name>');
+  });
   it('deploys the CustomLabels container without enumerating child labels', async () => {
     const baseDir = await mkdtemp(path.join(os.tmpdir(), 'wave-manifest-labels-'));
     const component: MetadataComponent = {

@@ -256,6 +256,39 @@ describe('CommitScopeService', () => {
     });
   }
 
+  it('preserves excluded dependency evidence without carrying a stale execution projection', async () => {
+    const projectRoot = await mkdtemp(path.join(tmpdir(), 'boundary-refs-'));
+    tempDirs.push(projectRoot);
+    await writeFile(
+      path.join(projectRoot, 'scope.json'),
+      JSON.stringify({ scope: { includedComponents: ['ApexClass:A'] } })
+    );
+    const source = component('ApexClass', 'A', 'classes/A.cls', ['ApexClass:B']);
+    source.optionalDependencies = new Set(['ApexClass:Optional']);
+    source.dependencyDetails![0].executionConstraint = 'same-transaction-allowed';
+    source.dependents.add('ApexClass:B');
+    const scan = createScanResult({
+      projectRoot,
+      components: [source, component('ApexClass', 'B', 'classes/B.cls')],
+      edges: [['ApexClass:A', 'ApexClass:B']],
+    });
+    scan.dependencyResult.executionGraph = new Map([['ApexClass:A', new Set()]]);
+    const result = await createService([]).apply(scan, { manifestPath: 'scope.json' });
+    expect(result.summary.includedComponents).to.deep.equal(['ApexClass:A']);
+    expect(result.scanResult.components.map((item) => item.name)).to.deep.equal(['A']);
+    expect([...result.scanResult.components[0].dependencies]).to.deep.equal(['ApexClass:B']);
+    expect([...result.scanResult.components[0].optionalDependencies!]).to.deep.equal(['ApexClass:Optional']);
+    expect(result.scanResult.components[0].dependencyDetails).to.deep.equal(source.dependencyDetails);
+    expect(result.scanResult.components[0].dependents.size).to.equal(0);
+    expect(result.scanResult.dependencyResult.graph.get('ApexClass:A')!.has('ApexClass:B')).to.equal(true);
+    expect(
+      result.scanResult.dependencyResult.edges.find((edge) => edge.to === 'ApexClass:B')?.executionConstraint
+    ).to.equal('same-transaction-allowed');
+    expect(result.scanResult.dependencyResult.executionGraph).to.equal(undefined);
+    expect(result.scanResult.dependencyResult.referenceResolutions).to.equal(undefined);
+    expect(source.dependents.has('ApexClass:B')).to.equal(true);
+  });
+
   it('matches bundle changes from files inside the bundle directory', async () => {
     const scanResult = createScanResult({
       components: [

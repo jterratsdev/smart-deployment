@@ -82,6 +82,7 @@ export type MetadataType =
   | 'ListView'
   | 'WebLink'
   | 'LightningApp'
+  | 'CustomTab'
   | 'SearchCustomization'
   | 'CustomNotificationType'
   // Tier 7: Experience Cloud
@@ -111,6 +112,8 @@ export type MetadataType =
 export type MetadataDependencyKind = 'hard' | 'soft' | 'inferred';
 
 export type MetadataDependencyReference = {
+  relation?: import('./reference-resolution.js').MetadataDependencyRelation;
+  executionConstraint?: import('./reference-resolution.js').ExecutionConstraint;
   /** Target node ID in the graph, e.g. Type:Name */
   nodeId: string;
   /** Relationship strength */

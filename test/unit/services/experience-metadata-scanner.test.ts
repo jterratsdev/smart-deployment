@@ -13,6 +13,16 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('resolves a layout mini-view relationship as an owning-object field', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-related-field-'));
+    tempDirectories.push(root);
+    const file = path.join(root, 'Contact-Contact Layout.layout-meta.xml');
+    await writeFile(file, '<Layout><relatedObjects>AccountId</relatedObjects></Layout>');
+    const component = await parseLayoutComponent(file);
+    expect([...component!.dependencies]).to.have.members(['CustomObject:Contact', 'CustomField:Contact.AccountId']);
+    expect([...component!.dependencies]).not.to.include('CustomObject:AccountId');
+  });
+
   async function createFixture(): Promise<string> {
     const projectRoot = await mkdtemp(path.join(os.tmpdir(), 'experience-metadata-scanner-'));
     tempDirectories.push(projectRoot);
@@ -155,9 +165,9 @@ describe('experience-metadata-scanner helpers', () => {
     expect(visualforcePage).to.exist;
 
     expect([...layout!.dependencies]).to.include.members([
-      'Account',
-      'Name',
-      'Contact.Email',
+      'CustomObject:Account',
+      'CustomField:Account.Name',
+      'CustomField:Contact.Email',
       'VisualforcePage:AccountDashboard',
       'QuickAction:SendEmail',
       'WebLink:HelpLink',
@@ -169,9 +179,9 @@ describe('experience-metadata-scanner helpers', () => {
     ]);
 
     expect([...flexipage!.dependencies]).to.include.members([
-      'Account',
-      'c:accountSummary',
-      'c:AccountChart',
+      'CustomObject:Account',
+      'LightningComponent:c:accountSummary',
+      'LightningComponent:c:AccountChart',
       'RecordType:Enterprise',
       'QuickAction:SendEmail',
     ]);

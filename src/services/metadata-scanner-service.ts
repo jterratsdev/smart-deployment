@@ -55,6 +55,7 @@ import {
   addLocalSharingPrincipalDependencies,
 } from './scanners/security-metadata-scanner.js';
 import { scanAdditionalMetadata } from './scanners/additional-metadata-scanner.js';
+import { resolveFlexiPageComponentReferences } from './scanners/flexipage-reference-resolver.js';
 
 const logger = getLogger('MetadataScannerService');
 
@@ -124,12 +125,13 @@ export class MetadataScannerService {
     }
 
     // Scan and parse metadata
-    const components = await this.scanMetadata(
+    const scannedComponents = await this.scanMetadata(
       projectInfo.projectRoot,
       projectInfo.packageDirectories,
       errors,
       warnings
     );
+    const components = resolveFlexiPageComponentReferences(scannedComponents);
 
     // Build dependency graph
     const graphBuilder = new DependencyGraphBuilder();
@@ -247,7 +249,14 @@ export class MetadataScannerService {
     for (const field of fieldComponents) {
       const objectName = field.name.slice(0, field.name.lastIndexOf('.'));
       if (scannedObjects.has(objectName)) {
-        field.dependencies.add(`CustomObject:${objectName}`);
+        const nodeId = `CustomObject:${objectName}`;
+        field.dependencyDetails ??= [...field.dependencies].map((dependency) => ({
+          nodeId: dependency,
+          kind: 'hard',
+          source: 'parser',
+        }));
+        field.dependencies.add(nodeId);
+        field.dependencyDetails.push({ nodeId, kind: 'hard', source: 'parser', relation: 'schema-reference' });
       }
     }
 

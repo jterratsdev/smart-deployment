@@ -28,6 +28,8 @@ export type DependencyGraph = Map<NodeId, Set<NodeId>>;
 export type ReverseGraph = Map<NodeId, Set<NodeId>>;
 
 export type DependencyEdge = {
+  relation?: import('./reference-resolution.js').MetadataDependencyRelation;
+  executionConstraint?: import('./reference-resolution.js').ExecutionConstraint;
   from: NodeId;
   to: NodeId;
   type: MetadataDependencyKind;
@@ -40,6 +42,11 @@ export type DependencyEdge = {
  * Resultado del análisis de dependencias
  */
 export type DependencyAnalysisResult = {
+  /** Local prerequisites omitted by an explicit deployment boundary cannot use target evidence. */
+  scopeExcludedLocalReferences?: NodeId[];
+  /** Derived scheduling graph; the reference graph below is never rewritten. */
+  executionGraph?: DependencyGraph;
+  referenceResolutions?: import('./reference-resolution.js').ReferenceResolutionReport;
   /** Mapa de todos los componentes por ID */
   components: Map<NodeId, MetadataComponent>;
   /** Grafo de dependencias (A → B significa "A depende de B") */

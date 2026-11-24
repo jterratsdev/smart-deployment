@@ -29,17 +29,28 @@ const STANDARD_APEX_CLASSES = new Set([
   'PageReference',
   'Trigger',
   'UserInfo',
+  'EncodingUtil',
+  'Metadata',
+  'Site',
+  'HttpCalloutMock',
+  'WebServiceMock',
+  'User',
+  'PermissionSet',
+  'PermissionSetAssignment',
   'Math',
   'Messaging',
   'Http',
   'HttpRequest',
   'HttpResponse',
+  'RestRequest',
+  'Queueable',
   'JsonParser',
   'JsonGenerator',
   'JSON',
   'Pattern',
   'Matcher',
   'Exception',
+  'AuraHandledException',
   'DmlException',
   'QueryException',
   'NullPointerException',
@@ -50,6 +61,15 @@ const STANDARD_APEX_CLASSES = new Set([
   'Crypto',
   'Type',
 ]);
+const STANDARD_APEX_CLASSES_LOWERCASE = new Set([...STANDARD_APEX_CLASSES].map((name) => name.toLowerCase()));
+// Exact documented Cache types; unknown members in this namespace remain dependencies.
+const QUALIFIED_PLATFORM_TYPES = new Set([
+  'cache.org',
+  'cache.session',
+  'cache.partition',
+  'cache.orgpartition',
+  'cache.sessionpartition',
+]);
 
 /**
  * Check if a class is a standard Apex class
@@ -57,10 +77,14 @@ const STANDARD_APEX_CLASSES = new Set([
  * @ac US-013-AC-7: Ignore standard classes (System.*, etc.)
  */
 export function isStandardClass(className: string): boolean {
+  if (QUALIFIED_PLATFORM_TYPES.has(className.toLowerCase())) return true;
   const [rootName] = className.split('.');
   const cleanName = className.includes('.') ? className.split('.').pop()! : className;
 
-  if (STANDARD_APEX_CLASSES.has(rootName) || STANDARD_APEX_CLASSES.has(cleanName)) {
+  if (
+    STANDARD_APEX_CLASSES_LOWERCASE.has(rootName.toLowerCase()) ||
+    (!className.includes('.') && STANDARD_APEX_CLASSES_LOWERCASE.has(cleanName.toLowerCase()))
+  ) {
     return true;
   }
 

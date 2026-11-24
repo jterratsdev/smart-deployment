@@ -9,6 +9,7 @@ import { DeploymentContextService } from './deployment-context-service.js';
 import { StartExecutionService, type StartExecutionResult } from './start-execution-service.js';
 import { OwdBarrierPlanner } from './owd-barrier-planner.js';
 import type { PausedPostcondition, SatisfiedPostcondition } from './deployment-postcondition.js';
+import { assertReferenceTargetMatches } from './reference-evidence-preflight.js';
 
 export type ResumeRetryStrategy = 'standard' | 'quick' | 'validate-only';
 
@@ -157,7 +158,12 @@ export class ResumeDeploymentService {
     const deploymentContext = await this.deploymentContextService.buildContext({
       sourcePath,
       ...state.execution.contextOptions,
+      targetOrg,
     });
+    assertReferenceTargetMatches(
+      state.execution.referenceResolutions?.target,
+      deploymentContext.scanResult.dependencyResult.referenceResolutions?.target
+    );
     if (state.pausedPostcondition?.status === 'blocked-before-deploy') {
       return this.startExecutionService.execute({
         dryRun: false,
@@ -188,7 +194,8 @@ export class ResumeDeploymentService {
         deploymentContext.scanResult.dependencyResult.components,
         state.execution.postconditions ?? [],
         checkpoints,
-        deploymentContext.scanResult.dependencyResult.graph
+        deploymentContext.scanResult.dependencyResult.executionGraph ??
+          deploymentContext.scanResult.dependencyResult.graph
       );
       executionWaves = restored.waves;
       checkpoints = restored.checkpoints;

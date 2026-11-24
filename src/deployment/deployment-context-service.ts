@@ -21,6 +21,7 @@ export type DeploymentContext = {
 };
 
 export type DeploymentContextBuildOptions = {
+  targetOrg?: string;
   sourcePath?: string;
   useAI?: boolean;
   orgType?: string;

@@ -13,10 +13,12 @@
  */
 
 import { getLogger } from '../utils/logger.js';
+import { CycleRemediationPlanner } from '../dependencies/cycle-remediation-planner.js';
 import type { NodeId, DependencyEdge, DependencyGraph, CircularDependency } from '../types/dependency.js';
 import type { MetadataType } from '../types/metadata.js';
 import type { ResolvedWaveAction } from '../types/wave-action.js';
 import { assembleWaveMetadata, calculateWaveStats } from './wave-metadata.js';
+import { buildDeploymentUnits, type DeploymentUnits } from './deployment-units.js';
 import { buildEdgeTypesByFrom, compareWavePriority, getNodeDeploymentStage } from './wave-priority-policy.js';
 import {
   calculateInDegree,
@@ -28,6 +30,20 @@ import {
 
 const logger = getLogger('WaveBuilder');
 
+function collectExecutionCycleDiagnostics(units: DeploymentUnits): CircularDependency[] {
+  return new CycleRemediationPlanner(units.graph)
+    .createPlan()
+    .cycles.filter(({ nodes }) => nodes.every((node) => units.graph.has(node)))
+    .map(({ nodes }) => {
+      const cycle = nodes.flatMap((node) => units.members.get(node)!).sort();
+      return {
+        cycle,
+        severity: 'error',
+        message: `Unresolved execution dependency cycle: ${cycle.join(', ')}.`,
+      };
+    });
+}
+
 type WavePlacementState = {
   inDegree: Map<NodeId, number>;
   waves: Wave[];
@@ -37,7 +53,7 @@ type WavePlacementState = {
 };
 
 /**
- * Wave of independent components
+ * Metadata API package; components may share a supported co-deployment unit.
  */
 export type Wave = {
   /** Wave number (1-based) */
@@ -58,7 +74,7 @@ export type WaveMetadata = {
   types: MetadataType[];
   /** Maximum dependency depth in this wave */
   maxDepth: number;
-  /** Whether this wave has circular dependencies */
+  /** Whether this wave has unresolved execution cycles (not reference cycles). */
   hasCircularDeps: boolean;
   /** Estimated deployment time (seconds) */
   estimatedTime: number;
@@ -107,6 +123,7 @@ export type DeploymentOrderConflict = {
   dependencyStage: number;
 };
 
+/** Informational type-priority inversions, not proof of an invalid deployment. */
 export function collectDeploymentOrderConflicts(graph: DependencyGraph): DeploymentOrderConflict[] {
   const conflicts: DeploymentOrderConflict[] = [];
   for (const [component, dependencies] of graph) {
@@ -130,7 +147,7 @@ export function collectDeploymentOrderConflicts(graph: DependencyGraph): Deploym
 export type WaveBuilderOptions = {
   /** Maximum components per wave (0 = unlimited) */
   maxComponentsPerWave?: number;
-  /** Respect metadata type deployment order */
+  /** Prefer metadata type order among dependency-ready units. */
   respectTypeOrder?: boolean;
   /** @deprecated Circular dependencies are never executable. */
   handleCircularDeps?: boolean;
@@ -189,8 +206,39 @@ export class WaveBuilder {
    * @ac US-038-AC-3: Components in wave N don't depend on wave N+1
    */
   public generateWaves(graph: DependencyGraph): WaveResult {
+    for (const node of graph.keys()) getNodeDeploymentStage(node);
+    const units = buildDeploymentUnits(graph, this.options.dependencyEdges);
+    const limit = this.options.maxComponentsPerWave || Number.POSITIVE_INFINITY;
+    for (const members of units.members.values()) {
+      if (members.length > limit)
+        throw new Error(`Co-deployment unit exceeds wave limit ${limit}: ${members.join(', ')}`);
+    }
+    const result = this.generateTopologyWaves(units.graph);
+    const waves: Wave[] = [];
+    for (const wave of result.waves) {
+      let components: NodeId[] = [];
+      for (const unit of wave.components) {
+        const members = units.members.get(unit)!;
+        if (components.length + members.length > limit) {
+          waves.push(this.createWave(components, waves.length + 1, false));
+          components = [];
+        }
+        components.push(...members);
+      }
+      if (components.length) waves.push(this.createWave(components, waves.length + 1, false));
+    }
+    return {
+      ...result,
+      waves,
+      totalComponents: graph.size,
+      unplacedComponents: result.unplacedComponents.flatMap((unit) => units.members.get(unit)!).sort(),
+      circularDependencies: collectExecutionCycleDiagnostics(units),
+      stats: calculateWaveStats(waves),
+    };
+  }
+
+  private generateTopologyWaves(graph: DependencyGraph): WaveResult {
     const startTime = Date.now();
-    this.validateDeploymentOrderContracts(graph);
     const policy = this.getPlacementPolicy();
     const state = this.createPlacementState(graph);
 
@@ -275,15 +323,6 @@ export class WaveBuilder {
 
   private compareWavePriority(a: NodeId, b: NodeId): number {
     return compareWavePriority(this.edgeTypesByFrom, a, b);
-  }
-
-  private validateDeploymentOrderContracts(graph: DependencyGraph): void {
-    const conflict = collectDeploymentOrderConflicts(graph)[0];
-    if (conflict) {
-      throw new Error(
-        `Deployment-order conflict: ${conflict.component} (stage ${conflict.componentStage}) depends on ${conflict.dependency} (stage ${conflict.dependencyStage})`
-      );
-    }
   }
 
   /**

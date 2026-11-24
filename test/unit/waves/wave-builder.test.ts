@@ -303,9 +303,12 @@ describe('WaveBuilder', () => {
       expect(() => new WaveBuilder().generateWaves(graph)).to.throw('has no deployment-order contract');
     });
 
-    it('rejects a local dependency that requires moving backward across stages', () => {
+    it('uses dependencies before type priorities when stages disagree', () => {
       const graph = createGraph([['CustomObject:Account', 'ApexClass:Helper']]);
-      expect(() => new WaveBuilder().generateWaves(graph)).to.throw('Deployment-order conflict');
+      expect(new WaveBuilder().generateWaves(graph).waves.map((wave) => wave.components)).to.deep.equal([
+        ['ApexClass:Helper'],
+        ['CustomObject:Account'],
+      ]);
     });
 
     it('should respect metadata type order when configured', () => {

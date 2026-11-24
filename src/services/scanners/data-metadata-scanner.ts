@@ -51,9 +51,13 @@ export async function parseCustomObjectComponent(objectDir: string): Promise<Met
       deps.add(dependency.referencedObject);
     }
   });
+  const overrideActions = new Map<string, Set<string>>();
   for (const override of parsed.actionOverrides ?? []) {
     if (override.type === 'Flexipage' && typeof override.content === 'string' && override.content.trim()) {
-      deps.add(`FlexiPage:${override.content.trim()}`);
+      const nodeId = `FlexiPage:${override.content.trim()}`;
+      deps.add(nodeId);
+      if (!overrideActions.has(nodeId)) overrideActions.set(nodeId, new Set());
+      overrideActions.get(nodeId)!.add(override.actionName);
     }
   }
 
@@ -62,6 +66,14 @@ export async function parseCustomObjectComponent(objectDir: string): Promise<Met
     type: 'CustomObject' as const,
     filePath: objectFile,
     dependencies: deps,
+    dependencyDetails: [...deps].map((nodeId) => ({
+      nodeId,
+      kind: 'hard',
+      source: 'parser',
+      ...(overrideActions.get(nodeId)?.size === 1 && overrideActions.get(nodeId)?.has('View')
+        ? { relation: 'view-override' as const }
+        : {}),
+    })),
     dependents: new Set<string>(),
     priorityBoost: 0,
     facts: {

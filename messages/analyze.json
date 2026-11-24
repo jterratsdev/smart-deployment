@@ -8,6 +8,7 @@
     "<%= config.bin %> <%= command.id %> --use-ai --org-type Production --industry Fintech"
   ],
   "flags.source-path.summary": "Source path to analyze",
+  "flags.target-org.summary": "Verify external references against this authenticated org; omit for offline analysis",
   "flags.save-plan.summary": "Generate and save a deployment plan for CI/CD review",
   "flags.plan-path.summary": "Path to save the deployment plan",
   "flags.use-ai.summary": "Enable AI prioritization and dependency inference during analysis",

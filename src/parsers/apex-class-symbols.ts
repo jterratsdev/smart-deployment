@@ -1,5 +1,6 @@
 import type { ApexLexicalContext, ApexSymbolExtraction } from './apex-class-parser-model.js';
 import { extractNamespace } from './apex-class-names.js';
+import { maskApexStrings, maskInlineQueries } from './apex-variable-bindings.js';
 
 /**
  * Extract extends relationship
@@ -46,7 +47,7 @@ function extractImplements(code: string): string[] {
  * @ac US-013-AC-6: Handle inner classes
  */
 function extractInnerClasses(code: string, outerClassName: string): string[] {
-  const innerClassPattern = /\bclass\s+([a-zA-Z][a-zA-Z0-9_]*)\s*(?:extends|implements|\{)/g;
+  const innerClassPattern = /\b(?:class|interface|enum)\s+([a-zA-Z][a-zA-Z0-9_]*)\s*(?:extends|implements|\{)/gi;
   const matches = code.matchAll(innerClassPattern);
   const innerClasses: string[] = [];
 
@@ -63,11 +64,12 @@ function extractInnerClasses(code: string, outerClassName: string): string[] {
 
 export function extractSymbols(context: ApexLexicalContext): ApexSymbolExtraction {
   const { namespace } = extractNamespace(context.className);
+  const declarations = maskInlineQueries(maskApexStrings(context.cleanCode));
 
   return {
     namespace,
-    extendsClass: extractExtends(context.cleanCode),
-    implementsList: extractImplements(context.cleanCode),
-    innerClasses: extractInnerClasses(context.cleanCode, context.className),
+    extendsClass: extractExtends(declarations),
+    implementsList: extractImplements(declarations),
+    innerClasses: extractInnerClasses(declarations, context.className),
   };
 }

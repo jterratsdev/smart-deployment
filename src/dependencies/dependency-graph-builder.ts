@@ -9,6 +9,7 @@ import type {
   DependencyEdge,
 } from '../types/dependency.js';
 import { getDependencySourceForKind } from './dependency-semantics.js';
+import { mergeGraphEdge } from './graph-edge-provenance.js';
 import {
   createComponentIntake,
   type ComponentIntake,
@@ -22,11 +23,6 @@ import {
 } from './dependency-graph-validation.js';
 
 const logger = getLogger('DependencyGraphBuilder');
-
-type EdgeEndpoints = {
-  from: NodeId;
-  to: NodeId;
-};
 
 /**
  * Dependency types for tracking relationship strength
@@ -124,6 +120,11 @@ export class DependencyGraphBuilder {
    * @ac US-028-AC-4: Track dependency types
    */
   public addEdge(from: NodeId, to: NodeId, type: DependencyType = 'hard', reason?: string, confidence?: number): void {
+    this.addDependencyEdge({ from, to, type, reason, confidence, source: getDependencySourceForKind(type) });
+  }
+
+  private addDependencyEdge(edge: DependencyEdge): void {
+    const { from, to, type } = edge;
     if (from === to) {
       logger.warn('Ignoring self dependency edge', { from, to, type });
       return;
@@ -136,14 +137,7 @@ export class DependencyGraphBuilder {
 
     if (this.options.trackDependencyTypes) {
       const edgeKey = `${from}->${to}`;
-      this.edges.set(edgeKey, {
-        from,
-        to,
-        type,
-        reason,
-        confidence,
-        source: getDependencySourceForKind(type),
-      });
+      this.edges.set(edgeKey, mergeGraphEdge(this.edges.get(edgeKey), edge));
     }
 
     logger.debug('Added dependency edge', { from, to, type });
@@ -339,16 +333,17 @@ export class DependencyGraphBuilder {
    */
   private assembleComponentEdges(nodeId: NodeId, dependencyDetails: ExpandedDependencyDetail[]): void {
     for (const dependency of dependencyDetails) {
-      const edge = this.createDependencyEdgeInput(nodeId, dependency);
-      this.addEdge(edge.from, edge.to, dependency.kind, dependency.reason, dependency.confidence);
+      this.addDependencyEdge({
+        ...(dependency.relation ? { relation: dependency.relation } : {}),
+        from: nodeId,
+        to: dependency.nodeId,
+        type: dependency.kind,
+        source: dependency.source,
+        reason: dependency.reason,
+        confidence: dependency.confidence,
+        ...(dependency.executionConstraint ? { executionConstraint: dependency.executionConstraint } : {}),
+      });
     }
-  }
-
-  private createDependencyEdgeInput(nodeId: NodeId, dependency: ExpandedDependencyDetail): EdgeEndpoints {
-    return {
-      from: nodeId,
-      to: dependency.nodeId,
-    };
   }
 
   /**

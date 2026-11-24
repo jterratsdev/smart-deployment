@@ -22,6 +22,50 @@ describe('DeploymentRunner', () => {
     }
   });
 
+  it('physically isolates a scoped wave even without forceignore rules', async () => {
+    tempDir = await mkdtemp(path.join(tmpdir(), 'smart-deployment-scoped-runner-'));
+    await writeProjectFile(tempDir);
+    await writeNestedFile(
+      tempDir,
+      'force-app/main/default/classes/AccountService.cls',
+      'public class AccountService {}'
+    );
+    await writeNestedFile(tempDir, 'force-app/main/default/classes/Outside.cls', 'public class Outside {}');
+    let deployed = false;
+    await new DeploymentRunner().execute({
+      enforceComponentScope: true,
+      deploymentId: 'scoped-test',
+      targetOrg: 'test-org',
+      sourcePath: tempDir,
+      orderedWaves: [wave()],
+      componentMap: componentMap(),
+      skipTests: true,
+      destructive: false,
+      testExecutor: new TestExecutor(),
+      tracker: new DeploymentTracker(),
+      stateManager: new StateManager({ baseDir: tempDir }),
+      sfCli: {
+        deploy: async (options: { workingDirectory: string }): Promise<DeploymentResult> => {
+          expect(options.workingDirectory).not.to.equal(tempDir);
+          expect(
+            await readFile(
+              path.join(options.workingDirectory, 'force-app/main/default/classes/AccountService.cls'),
+              'utf8'
+            )
+          ).to.include('class AccountService');
+          await expectMissing(path.join(options.workingDirectory, 'force-app/main/default/classes/Outside.cls'));
+          deployed = true;
+          return { success: true, status: 'Succeeded', componentSuccesses: 1, componentFailures: 0, output: 'ok' };
+        },
+      } as unknown as SfCliIntegration,
+      log: () => undefined,
+    });
+    expect(deployed).to.equal(true);
+    expect(await readFile(path.join(tempDir, 'force-app/main/default/classes/Outside.cls'), 'utf8')).to.include(
+      'class Outside'
+    );
+  });
+
   it('deploys waves from a forceignore-sanitized staging project', async () => {
     tempDir = await mkdtemp(path.join(tmpdir(), 'smart-deployment-runner-'));
     await writeProjectFile(tempDir);
@@ -473,7 +517,20 @@ describe('DeploymentRunner', () => {
       targetOrg: 'test-org',
       sourcePath: tempDir,
       orderedWaves: [wave(1, 'CustomObject:Account'), wave(2, 'CustomObject:Case'), wave(3)],
-      componentMap: componentMap(),
+      componentMap: new Map([
+        ...componentMap(),
+        ...['Account', 'Case'].map((name): [string, MetadataComponent] => [
+          `CustomObject:${name}`,
+          {
+            name,
+            type: 'CustomObject',
+            filePath: `force-app/main/default/objects/${name}/${name}.object-meta.xml`,
+            dependencies: new Set(),
+            dependents: new Set(),
+            priorityBoost: 0,
+          },
+        ]),
+      ]),
       apiVersion: '66.0',
       skipTests: true,
       destructive: false,

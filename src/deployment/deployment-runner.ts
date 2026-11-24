@@ -28,6 +28,9 @@ import { PostconditionPoller } from './postcondition-poller.js';
 import { SfCliOrgQuery } from './sf-cli-org-query.js';
 
 export type DeploymentRunnerParams = {
+  enforceComponentScope?: boolean;
+  verifyReferences?: () => Promise<import('../types/reference-resolution.js').ReferenceResolutionReport | undefined>;
+  referenceResolutions?: import('../types/reference-resolution.js').ReferenceResolutionReport;
   deploymentId: string;
   targetOrg: string;
   sourcePath?: string;
@@ -168,6 +171,13 @@ export class DeploymentRunner {
       );
       const workspace = await this.forceIgnoreStagingService.prepare({
         projectRoot: sourcePath ?? process.cwd(),
+        selectedComponents: params.enforceComponentScope
+          ? wave.components.map((id) => {
+              const component = componentMap.get(id);
+              if (!component) throw new Error(`Wave references unknown scoped component: ${id}`);
+              return component;
+            })
+          : undefined,
       });
 
       try {
@@ -192,6 +202,7 @@ export class DeploymentRunner {
         const destructiveChangesPath = destructiveManifest?.destructiveChangesPath;
         const testPlan = this.testPlanService.resolveTestPlan(wave, destructive || skipTests, testExecutor);
 
+        await this.verifyReferenceEvidence(params);
         tracker.startTracking(deploymentId, wave.number, orderedWaves.length);
         const result = await sfCli.deploy({
           manifestPath,
@@ -416,6 +427,7 @@ export class DeploymentRunner {
         postconditions: options.params.postconditions ?? [],
         postconditionOptions: options.params.postconditionOptions,
         contextOptions: options.params.contextOptions,
+        referenceResolutions: options.params.referenceResolutions,
       },
       metadata: {
         lastKnownStatus: 'Paused',
@@ -426,6 +438,10 @@ export class DeploymentRunner {
     });
     options.params.log(`⏸ Deployment paused at checkpoint ${options.checkpoint.id}.`);
     return { kind: 'paused', checkpoint: reachedCheckpoint };
+  }
+
+  private async verifyReferenceEvidence(params: DeploymentRunnerParams): Promise<void> {
+    await params.verifyReferences?.();
   }
 
   private buildExecutionState(
@@ -445,6 +461,7 @@ export class DeploymentRunner {
       postconditions: params.postconditions ?? [],
       postconditionOptions: params.postconditionOptions,
       contextOptions: params.contextOptions,
+      referenceResolutions: params.referenceResolutions,
     };
   }
 

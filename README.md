@@ -137,7 +137,14 @@ sf smart-deployment ci preset \
 Story scope manifests are JSON objects with `schemaVersion: 1`, top-level `commits`, optional `changes`, and a
 `scope` object containing `changedComponents`, `dependencyComponents`, `explicitComponents`, `includedComponents`, and
 `ignoredComponents`. CI treats `scope.includedComponents` as the deployment boundary; metadata outside that list is
-ignored unless it is added through `includeComponents` or `stories[].includeComponents`.
+excluded. When this property is present, it is exact, including an empty array; other component lists must agree with
+it and cannot expand it. Unknown IDs and contradictory lists fail validation. Without an explicit boundary,
+`includeComponents` and `stories[].includeComponents` augment commit selection and dependency closure.
+
+Scoped deployments stage only each wave's selected source files and required bundle/companion files, preventing
+Salesforce source conversion from pulling excluded children of a selected object. Local prerequisites excluded by
+the scope remain blocking even if a version exists in the target org. Legacy source-edit cycle remediation is
+unavailable for scoped deployments; resolve those cycles before deploying.
 
 When to use each:
 

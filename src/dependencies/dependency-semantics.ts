@@ -4,6 +4,8 @@ import type { MetadataComponent, MetadataDependencyKind, MetadataDependencyRefer
 export const DEFAULT_GRAPH_DEPENDENCY_KIND: MetadataDependencyKind = 'hard';
 
 export type NormalizedDependencyReference = {
+  relation?: MetadataDependencyReference['relation'];
+  executionConstraint?: MetadataDependencyReference['executionConstraint'];
   nodeId: NodeId;
   kind: MetadataDependencyKind;
   source?: MetadataDependencyReference['source'];
@@ -68,6 +70,8 @@ export function expandComponentDependencyReferences(
 ): NormalizedDependencyReference[] {
   if (component.dependencyDetails && component.dependencyDetails.length > 0) {
     return component.dependencyDetails.map((dependency) => ({
+      relation: dependency.relation,
+      executionConstraint: dependency.executionConstraint,
       nodeId: dependency.nodeId,
       kind: dependency.kind,
       source: dependency.source,

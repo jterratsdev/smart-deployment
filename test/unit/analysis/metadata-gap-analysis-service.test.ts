@@ -29,12 +29,8 @@ describe('MetadataGapAnalysisService', () => {
 
     expect(result.analysisMode).to.equal('deterministic');
     expect(result.summary.detectedTypeCount).to.equal(4);
-    expect(result.summary.supportedTypeCount).to.equal(1);
-    expect(result.gaps.map((gap) => gap.metadataType)).to.deep.equal([
-      'CustomApplication',
-      'GenAiPlugin',
-      'MatchingRules',
-    ]);
+    expect(result.summary.supportedTypeCount).to.equal(2);
+    expect(result.gaps.map((gap) => gap.metadataType)).to.deep.equal(['GenAiPlugin', 'MatchingRules']);
     expect(result.gaps.find((gap) => gap.metadataType === 'MatchingRules')).to.deep.include({
       classification: 'dependency-rule',
       supportStatus: 'unsupported',
@@ -114,15 +110,15 @@ describe('MetadataGapAnalysisService', () => {
     ).to.deep.equal([
       { metadataType: 'ApexClass', supportStatus: 'supported' },
       { metadataType: 'ApexPage', supportStatus: 'supported' },
-      { metadataType: 'CustomApplication', supportStatus: 'unsupported' },
+      { metadataType: 'CustomApplication', supportStatus: 'supported' },
       { metadataType: 'UnknownType', supportStatus: 'unsupported' },
     ]);
-    expect(result.gaps.map((gap) => gap.metadataType)).to.deep.equal(['CustomApplication', 'UnknownType']);
+    expect(result.gaps.map((gap) => gap.metadataType)).to.deep.equal(['UnknownType']);
   });
 
   it('adds workflow-ready AI context without direct provider access', async () => {
     const projectRoot = await createProject();
-    await writePackageXml(projectRoot, ['CustomApplication']);
+    await writePackageXml(projectRoot, ['UnknownType']);
 
     const result = await new MetadataGapAnalysisService().analyze({ sourcePath: projectRoot, aiExplain: true });
 
@@ -132,7 +128,7 @@ describe('MetadataGapAnalysisService', () => {
       directProviderApiAllowed: false,
       recommendedCommand: 'sf setup-agents workflow run --story PLUGIN-AI-METADATA-GAP-DETECTION',
     });
-    expect(result.aiContext?.prompt).to.include('CustomApplication');
+    expect(result.aiContext?.prompt).to.include('UnknownType');
     expect(result.aiContext?.prompt).to.include('Do not call provider APIs from the plugin runtime.');
   });
 

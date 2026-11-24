@@ -125,7 +125,7 @@ describe('MetadataScannerService', () => {
     expect(result.dependencyResult.components.has('CustomField:Account.Broken__c')).to.equal(false);
   });
 
-  it('blocks object activation that depends on a later-stage FlexiPage', async () => {
+  it('co-deploys object activation and its FlexiPage without removing the reference', async () => {
     const projectRoot = await createProjectFixture();
     const baseDir = path.join(projectRoot, 'force-app', 'main', 'default');
     const objectDir = path.join(baseDir, 'objects', 'Invoice__c');
@@ -149,9 +149,11 @@ describe('MetadataScannerService', () => {
     const result = await new MetadataScannerService().scan({ sourcePath: projectRoot });
     expect(result.dependencyResult.components.has('FlexiPage:Invoice_Page')).to.equal(true);
     expect(result.dependencyResult.graph.get('CustomObject:Invoice__c')).to.include('FlexiPage:Invoice_Page');
-    expect(() =>
-      new WaveBuilder({ dependencyEdges: result.dependencyResult.edges }).generateWaves(result.dependencyResult.graph)
-    ).to.throw('Deployment-order conflict: CustomObject:Invoice__c');
+    const plan = new WaveBuilder({ dependencyEdges: result.dependencyResult.edges }).generateWaves(
+      result.dependencyResult.graph
+    );
+    expect(plan.unplacedComponents).to.be.empty;
+    expect(plan.waves[0].components).to.have.members(['CustomObject:Invoice__c', 'FlexiPage:Invoice_Page']);
   });
 
   async function createProjectFixture(): Promise<string> {
@@ -651,7 +653,7 @@ export default class AccountCard extends LightningElement {
     );
 
     expect(lwcComponent).to.exist;
-    expect([...lwcComponent!.dependencies]).to.include('AccountService.loadName');
+    expect([...lwcComponent!.dependencies]).to.include('ApexClass:AccountService');
   });
 
   it('marks presentation and access dependencies as optional for security metadata', async () => {
@@ -671,12 +673,12 @@ export default class AccountCard extends LightningElement {
       'Layout:Account-Account Layout',
       'VisualforcePage:AccountConsole',
       'LightningApp:Sales',
-      'standard-Account',
+      'CustomTab:standard-Account',
     ]);
     expect([...(permissionSet!.optionalDependencies ?? [])]).to.include.members([
       'VisualforcePage:AccountConsole',
       'LightningApp:Sales',
-      'standard-Account',
+      'CustomTab:standard-Account',
     ]);
     expect([...profile!.dependencies]).to.include('ApexClass:AccountService');
     expect([...permissionSet!.dependencies]).to.include('ApexClass:AccountService');
@@ -725,9 +727,9 @@ export default class AccountCard extends LightningElement {
     expect([...emailTemplate!.dependencies]).to.include.members(['Case', 'Contact', 'VisualforcePage:CaseEmailPage']);
 
     expect([...layout!.dependencies]).to.include.members([
-      'Account',
-      'Name',
-      'Contact.Email',
+      'CustomObject:Account',
+      'CustomField:Account.Name',
+      'CustomField:Contact.Email',
       'VisualforcePage:AccountDashboard',
       'QuickAction:SendEmail',
       'WebLink:HelpLink',
@@ -738,10 +740,11 @@ export default class AccountCard extends LightningElement {
       'WebLink:HelpLink',
     ]);
 
+    // This fixture has no bundle definitions: casing cannot establish ownership.
     expect([...flexipage!.dependencies]).to.include.members([
-      'Account',
-      'c:accountSummary',
-      'c:AccountChart',
+      'CustomObject:Account',
+      'LightningComponent:c:accountSummary',
+      'LightningComponent:c:AccountChart',
       'RecordType:Enterprise',
       'QuickAction:SendEmail',
     ]);

@@ -8,6 +8,38 @@ import { scanAdditionalMetadata } from '../../../src/services/scanners/additiona
 describe('additional metadata scanner', () => {
   const tempDirectories: string[] = [];
 
+  it('discovers UI definitions with canonical identities and object-scoped names', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'ui-definitions-'));
+    tempDirectories.push(root);
+    const files = [
+      ['tabs/Bear__c.tab-meta.xml', '<CustomTab><customObject>true</customObject></CustomTab>'],
+      ['applications/Bears.app-meta.xml', '<CustomApplication><tabs>Bear__c</tabs></CustomApplication>'],
+      [
+        'quickActions/Bear__c.Edit.quickAction-meta.xml',
+        '<QuickAction><lightningComponent>c:Editor</lightningComponent></QuickAction>',
+      ],
+      ['objects/Bear__c/recordTypes/Wild.recordType-meta.xml', '<RecordType><active>true</active></RecordType>'],
+      ['objects/Bear__c/webLinks/Help.webLink-meta.xml', '<WebLink><url>https://example.com</url></WebLink>'],
+      ['tabs/Broken.tab-meta.xml', '<CustomTab>'],
+    ];
+    for (const [file, xml] of files) {
+      await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+      await writeFile(path.join(root, file), xml);
+    }
+    const errors: string[] = [];
+    const components = await scanAdditionalMetadata(root, errors, () => false);
+    expect(components.map((c) => `${c.type}:${c.name}`)).to.have.members([
+      'CustomTab:Bear__c',
+      'LightningApp:Bears',
+      'QuickAction:Bear__c.Edit',
+      'RecordType:Bear__c.Wild',
+      'WebLink:Bear__c.Help',
+    ]);
+    expect([...components.find((c) => c.type === 'LightningApp')!.dependencies]).to.deep.equal(['CustomTab:Bear__c']);
+    expect(errors).to.have.length(1);
+    expect(await scanAdditionalMetadata(root, [], () => true)).to.deep.equal([]);
+  });
+
   afterEach(async () => {
     await Promise.all(
       tempDirectories.splice(0).map(async (directory) => rm(directory, { recursive: true, force: true }))

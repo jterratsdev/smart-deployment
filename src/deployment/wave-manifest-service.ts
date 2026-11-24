@@ -1,8 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { RECOMMENDED_API_VERSION } from '../constants/api-version.js';
+import { metadataCapabilityRegistry } from '../analysis/metadata-capability-registry.js';
 import type { NodeId } from '../types/dependency.js';
-import type { MetadataComponent, MetadataType } from '../types/metadata.js';
+import type { MetadataComponent } from '../types/metadata.js';
 import { buildDataQualityRuleGuardError, isDataQualityRuleType } from './data-quality-rule-guard.js';
 
 export type WaveManifestParams = {
@@ -68,7 +69,11 @@ export class WaveManifestService {
   }
 
   private buildPackageXml(params: WaveManifestParams): string {
-    const typeBlocks = this.buildTypeBlocks(params.components, params.componentMap);
+    const typeBlocks = this.buildTypeBlocks(
+      params.components,
+      params.componentMap,
+      params.apiVersion ?? RECOMMENDED_API_VERSION.toFixed(1)
+    );
     const lines = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<Package xmlns="http://soap.sforce.com/2006/04/metadata">',
@@ -81,18 +86,24 @@ export class WaveManifestService {
     return lines.join('\n');
   }
 
-  private buildTypeBlocks(components: NodeId[], componentMap: ReadonlyMap<NodeId, MetadataComponent>): string[] {
-    const grouped = new Map<MetadataType, Set<string>>();
+  private buildTypeBlocks(
+    components: NodeId[],
+    componentMap: ReadonlyMap<NodeId, MetadataComponent>,
+    apiVersion: string
+  ): string[] {
+    const grouped = new Map<string, Set<string>>();
     for (const nodeId of components) {
       const component = componentMap.get(nodeId);
       if (!component) {
-        continue;
+        throw new Error(`Wave references unknown component: ${nodeId}`);
       }
 
-      if (!grouped.has(component.type)) {
-        grouped.set(component.type, new Set());
+      const vendorType =
+        metadataCapabilityRegistry.resolve(component.type, apiVersion, 'metadata-api')?.vendorType ?? component.type;
+      if (!grouped.has(vendorType)) {
+        grouped.set(vendorType, new Set());
       }
-      grouped.get(component.type)!.add(component.type === 'CustomLabels' ? '*' : component.name);
+      grouped.get(vendorType)!.add(component.type === 'CustomLabels' ? '*' : component.name);
     }
 
     return [...grouped.entries()]

@@ -46,6 +46,10 @@ const LEGACY_SCANNER_TYPES = [
   'Profile',
   'Queue',
   'StandardValueSet',
+  'QuickAction',
+  'CustomTab',
+  'RecordType',
+  'WebLink',
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
@@ -66,12 +70,12 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
     fixtures: proven('Focused Visualforce scanner fixtures exist.'),
   }),
   metadataDefinition('CustomApplication', 'LightningApp', 'C1', '61.0', {
-    discovery: partial('Source-path and manifest discovery exist without a component scanner.'),
-    parsing: absent('No CustomApplication parser is registered.'),
-    dependencies: partial('Security parsers can emit LightningApp references.'),
-    ordering: absent('Vendor CustomApplication has no proven ordering contract.'),
+    discovery: proven('ui-definition-scanner.ts discovers application source files.'),
+    parsing: partial('ui-definition-parser.ts extracts explicit tab, utility bar and override references.'),
+    dependencies: partial('Typed UI references are extracted; other application semantics remain unsupported.'),
+    ordering: partial('Type priority and typed graph edges exist; target readiness still requires verification.'),
     lifecycle: notApplicable(),
-    fixtures: absent('No focused end-to-end CustomApplication fixture exists.'),
+    fixtures: proven('UI scanner and manifest alias regression fixtures exist.'),
   }),
   metadataDefinition('CustomMetadata', 'CustomMetadataRecord', 'C1', '61.0', {
     discovery: proven('data-metadata-scanner.ts discovers custom metadata records.'),

@@ -6,6 +6,7 @@ import type {
   ApexSymbolExtraction,
 } from './apex-class-parser-model.js';
 import { buildDependency, isStandardClass } from './apex-class-names.js';
+import { collectVariableBindings, hasVisibleBinding, maskApexStrings } from './apex-variable-bindings.js';
 
 /**
  * Extract static method calls
@@ -14,20 +15,22 @@ import { buildDependency, isStandardClass } from './apex-class-names.js';
  */
 function extractStaticMethodCalls(code: string): ApexDependency[] {
   const staticCallPattern = /([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)\s*\.\s*[a-zA-Z][a-zA-Z0-9_]*\s*\(/g;
-  const withoutStrings = code.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, (literal) => ' '.repeat(literal.length));
-  const declaredVariables = new Set(
-    [...withoutStrings.matchAll(/\b[A-Za-z][\w.]*(?:<[^;{}()]+>)?\s+([a-z]\w*)\s*(?=[=;,:)])/g)].map(
-      (match) => match[1]
-    )
-  );
+  const withoutStrings = maskApexStrings(code);
+  const bindings = collectVariableBindings(code);
   const matches = withoutStrings.matchAll(staticCallPattern);
   const dependencies: ApexDependency[] = [];
   const seen = new Set<string>();
 
   for (const match of matches) {
-    const className = match[1];
+    const className = match[1].replace(/\.class$/i, '');
 
-    if (seen.has(className) || isStandardClass(className) || declaredVariables.has(className.split('.')[0])) {
+    const receiver = className.split('.')[0];
+    if (
+      ['this', 'super'].includes(receiver.toLowerCase()) ||
+      seen.has(className) ||
+      isStandardClass(className) ||
+      hasVisibleBinding(bindings, receiver, match.index)
+    ) {
       continue;
     }
 
@@ -45,7 +48,7 @@ function extractStaticMethodCalls(code: string): ApexDependency[] {
  */
 function extractInstantiations(code: string): ApexDependency[] {
   const newPattern = /new\s+([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)\s*(?:<[^>]+>)?\s*\(/g;
-  const matches = code.matchAll(newPattern);
+  const matches = maskApexStrings(code).matchAll(newPattern);
   const dependencies: ApexDependency[] = [];
   const seen = new Set<string>();
 
@@ -69,15 +72,13 @@ function extractInstantiations(code: string): ApexDependency[] {
  * @ac US-013-AC-5: Extract variable declarations
  */
 function extractVariableDeclarations(code: string): ApexDependency[] {
-  const varPattern = /(?:^|[;\s{])\s*([A-Z][a-zA-Z0-9_]*(?:\.[A-Z][a-zA-Z0-9_]*)*)\s+[a-z][a-zA-Z0-9_]*\s*[=;]/gm;
-  const matches = code.matchAll(varPattern);
   const dependencies: ApexDependency[] = [];
   const seen = new Set<string>();
 
-  for (const match of matches) {
-    const className = match[1];
+  for (const binding of collectVariableBindings(code)) {
+    const className = binding.typeName;
 
-    if (seen.has(className) || isStandardClass(className)) {
+    if (!className || seen.has(className) || isStandardClass(className)) {
       continue;
     }
 

@@ -1,0 +1,113 @@
+import { expect } from 'chai';
+import { describe, it } from 'mocha';
+import type { DependencyEdge, DependencyGraph } from '../../../src/types/dependency.js';
+import { WaveBuilder } from '../../../src/waves/wave-builder.js';
+import { WaveValidator } from '../../../src/waves/wave-validator.js';
+
+function fixture(): { graph: DependencyGraph; edges: DependencyEdge[] } {
+  return {
+    graph: new Map([
+      ['ApexClass:First', new Set(['ApexClass:Second'])],
+      ['ApexClass:Second', new Set(['ApexClass:First'])],
+      ['ApexClass:Consumer', new Set(['ApexClass:First'])],
+    ]),
+    edges: [
+      {
+        from: 'ApexClass:First',
+        to: 'ApexClass:Second',
+        type: 'hard',
+        source: 'parser',
+        executionConstraint: 'same-transaction-allowed',
+      },
+      {
+        from: 'ApexClass:Second',
+        to: 'ApexClass:First',
+        type: 'hard',
+        source: 'parser',
+        executionConstraint: 'same-transaction-allowed',
+      },
+    ],
+  };
+}
+
+describe('Apex compilation units', () => {
+  it('places compatible mutual references unchanged in one wave and consumers afterwards', () => {
+    const { graph, edges } = fixture();
+    const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+    expect(result.unplacedComponents).to.be.empty;
+    expect(result.waves.map((wave) => wave.components)).to.deep.equal([
+      ['ApexClass:First', 'ApexClass:Second'],
+      ['ApexClass:Consumer'],
+    ]);
+    expect(new WaveValidator().validateWaves(result.waves, graph, edges).errors).to.be.empty;
+    expect([...graph.get('ApexClass:First')!]).to.deep.equal(['ApexClass:Second']);
+  });
+
+  for (const constraint of [undefined, 'unknown', 'must-exist-before', 'activation-after'] as const) {
+    it(`keeps a cycle blocked when an internal constraint is ${String(constraint)}`, () => {
+      const { graph, edges } = fixture();
+      edges[0].executionConstraint = constraint;
+      const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+      expect(result.waves).to.be.empty;
+      expect(result.unplacedComponents).to.have.length(3);
+    });
+  }
+
+  it('does not authorize compilation using inferred evidence or conflicting duplicate evidence', () => {
+    const { graph, edges } = fixture();
+    edges[0].source = 'ai';
+    expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
+    edges[0].source = 'parser';
+    edges.push({ ...edges[0], executionConstraint: 'must-exist-before' });
+    expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
+  });
+
+  it('keeps external prerequisites blocking a contracted cycle', () => {
+    const { graph, edges } = fixture();
+    graph.get('ApexClass:First')!.add('ApexClass:Unavailable');
+    const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+    expect(result.waves).to.be.empty;
+    expect(result.unplacedComponents).to.have.length(3);
+  });
+
+  it('does not split a compile unit to satisfy a component limit', () => {
+    const { graph, edges } = fixture();
+    expect(() => new WaveBuilder({ dependencyEdges: edges, maxComponentsPerWave: 1 }).generateWaves(graph)).to.throw(
+      'Co-deployment unit exceeds'
+    );
+  });
+
+  it('rejects a manually split compilation unit', () => {
+    const { graph, edges } = fixture();
+    const { waves } = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+    waves[1].components.push(waves[0].components.pop()!);
+    expect(new WaveValidator().validateWaves(waves, graph, edges).errors.join(' ')).to.include('unit is split');
+  });
+
+  it('does not generalize the rule to mixed metadata cycles', () => {
+    const graph: DependencyGraph = new Map([
+      ['ApexClass:First', new Set(['Flow:Second'])],
+      ['Flow:Second', new Set(['ApexClass:First'])],
+    ]);
+    const edges: DependencyEdge[] = [...graph].flatMap(([from, deps]) =>
+      [...deps].map((to) => ({
+        from,
+        to,
+        type: 'hard',
+        source: 'parser',
+        executionConstraint: 'same-transaction-allowed',
+      }))
+    );
+    expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
+  });
+
+  it('rejects unresolved externals and unsupported self-cycles in manually supplied waves', () => {
+    const { graph, edges } = fixture();
+    const { waves } = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+    graph.get('ApexClass:Consumer')!.add('ApexClass:Missing');
+    graph.get('ApexClass:Consumer')!.add('ApexClass:Consumer');
+    const errors = new WaveValidator().validateWaves(waves, graph, edges).errors.join(' ');
+    expect(errors).to.include('Unresolved dependency ApexClass:Missing');
+    expect(errors).to.include('Unsupported self dependency ApexClass:Consumer');
+  });
+});

@@ -157,6 +157,16 @@ export function addDataQualityReferenceOutcomes(
       }
 
       const rule = container.facts.rules.find((candidate) => candidate.name === ruleName);
+      // Retrieve can return an empty standard-rule container even when the
+      // standard rule is active. That inventory is not authoritative absence.
+      if (!rule && container.facts.rules.length === 0 && ruleName.startsWith('Standard_')) {
+        resolvedReferences.push({
+          ...reference,
+          outcome: 'target-unknown',
+          reason: 'Empty standard matching-rule inventory requires target verification',
+        });
+        continue;
+      }
       if (!rule) {
         errors.push(
           `DuplicateRule ${component.name} references missing local matching rule ${matchObjectName}.${ruleName}`

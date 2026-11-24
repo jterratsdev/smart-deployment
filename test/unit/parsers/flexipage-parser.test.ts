@@ -20,6 +20,21 @@ describe('FlexiPage Parser', () => {
   });
 
   describe('parseFlexiPage', () => {
+    it('accepts numeric and boolean visibility operands retrieved from Salesforce', async () => {
+      const filePath = join(testDir, 'TypedFilters.flexipage-meta.xml');
+      await writeFile(
+        filePath,
+        `<FlexiPage><masterLabel>Typed filters</masterLabel><type>HomePage</type>
+        <flexiPageRegions><name>main</name><type>Region</type><itemInstances><componentInstance>
+        <componentName>c:panel</componentName><visibilityRule>
+        <criteria><leftValue>{!Record.Count__c}</leftValue><operator>GT</operator><rightValue>0</rightValue></criteria>
+        <criteria><leftValue>{!Record.Enabled__c}</leftValue><operator>EQUAL</operator><rightValue>true</rightValue></criteria>
+        </visibilityRule></componentInstance></itemInstances></flexiPageRegions></FlexiPage>`
+      );
+      const result = await parseFlexiPage(filePath, 'TypedFilters');
+      expect(result.recordTypeFilters).to.be.empty;
+      expect(result.componentReferences).to.include('c:panel');
+    });
     it('should parse basic FlexiPage metadata', async () => {
       const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
@@ -46,7 +61,7 @@ describe('FlexiPage Parser', () => {
     /**
      * @ac US-022-AC-1: Extract LWC component references
      */
-    it('US-022-AC-1: should extract LWC component references', async () => {
+    it('US-022-AC-1: extracts component names without guessing LWC ownership', async () => {
       const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <masterLabel>LWC Components Page</masterLabel>
@@ -72,15 +87,16 @@ describe('FlexiPage Parser', () => {
 
       const result = await parseFlexiPage(filePath, 'LWC_Components');
 
-      expect(result.lwcComponents).to.be.an('array').with.lengthOf(2);
-      expect(result.lwcComponents).to.include.members(['c:accountSummary', 'c:relatedContacts']);
-      expect(result.dependencies.lwcComponents).to.deep.equal(result.lwcComponents);
+      expect(result.componentReferences).to.be.an('array').with.lengthOf(2);
+      expect(result.componentReferences).to.include.members(['c:accountSummary', 'c:relatedContacts']);
+      expect(result.lwcComponents).to.deep.equal([]);
+      expect(result.dependencies.componentReferences).to.deep.equal(result.componentReferences);
     });
 
     /**
      * @ac US-022-AC-2: Extract Aura component references
      */
-    it('US-022-AC-2: should extract Aura component references', async () => {
+    it('US-022-AC-2: extracts component names without guessing Aura ownership', async () => {
       const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <masterLabel>Aura Components Page</masterLabel>
@@ -106,9 +122,10 @@ describe('FlexiPage Parser', () => {
 
       const result = await parseFlexiPage(filePath, 'Aura_Components');
 
-      expect(result.auraComponents).to.be.an('array').with.lengthOf(2);
-      expect(result.auraComponents).to.include.members(['c:AccountChart', 'c:OpportunityList']);
-      expect(result.dependencies.auraComponents).to.deep.equal(result.auraComponents);
+      expect(result.componentReferences).to.be.an('array').with.lengthOf(2);
+      expect(result.componentReferences).to.include.members(['c:AccountChart', 'c:OpportunityList']);
+      expect(result.auraComponents).to.deep.equal([]);
+      expect(result.dependencies.componentReferences).to.deep.equal(result.componentReferences);
     });
 
     /**
@@ -322,9 +339,9 @@ describe('FlexiPage Parser', () => {
       const result = await parseFlexiPage(filePath, 'All_Dependencies');
 
       // Verify all dependencies are captured
-      expect(result.dependencies.lwcComponents).to.include('c:lwcComponent');
-      expect(result.dependencies.lwcComponents).to.include('c:conditionalComponent');
-      expect(result.dependencies.auraComponents).to.include('c:AuraComponent');
+      expect(result.dependencies.componentReferences).to.include('c:lwcComponent');
+      expect(result.dependencies.componentReferences).to.include('c:conditionalComponent');
+      expect(result.dependencies.componentReferences).to.include('c:AuraComponent');
       expect(result.dependencies.objects).to.include('Account');
       expect(result.dependencies.recordTypes).to.include('Enterprise');
       expect(result.dependencies.regions).to.include('main');

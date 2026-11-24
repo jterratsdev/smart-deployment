@@ -37,6 +37,7 @@ export type DeploymentPlanMetadata = {
  * Deployment plan - serializable, version-controlled
  */
 export type DeploymentPlan = {
+  referenceResolutions?: import('./reference-resolution.js').ReferenceResolutionReport;
   metadata: DeploymentPlanMetadata;
   priorityOverrides: Record<string, PriorityOverride>;
   waves: Wave[];

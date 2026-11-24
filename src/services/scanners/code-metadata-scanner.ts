@@ -5,8 +5,9 @@ import { parseApexClass } from '../../parsers/apex-class-parser.js';
 import { parseApexTrigger } from '../../parsers/apex-trigger-parser.js';
 import { buildDynamicQueryDependencyReferences } from '../../dependencies/dynamic-query-dependency-references.js';
 import { parseLWC } from '../../parsers/lwc-parser.js';
-import type { MetadataComponent, MetadataDependencyReference } from '../../types/metadata.js';
+import type { MetadataComponent } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
+import { buildApexDependencyDetails } from './apex-reference-resolver.js';
 
 const logger = getLogger('CodeMetadataScanner');
 
@@ -38,18 +39,6 @@ function toNodeIds(dependencies: Iterable<string>, defaultType: string): Set<str
   );
 }
 
-function buildDeclaredDependencyDetails(
-  dependencies: Iterable<string>,
-  defaultType: string
-): MetadataDependencyReference[] {
-  return [...toNodeIds(dependencies, defaultType)].map((nodeId) => ({
-    nodeId,
-    kind: 'hard',
-    source: 'parser',
-    reason: 'Declared dependency',
-  }));
-}
-
 function isApexTestClassContent(content: string, className: string): boolean {
   if (/@isTest\b/i.test(content) || /\btestMethod\b/i.test(content)) {
     return true;
@@ -66,9 +55,10 @@ export async function parseApexClassComponent(
   try {
     const content = await context.readFile(filePath, 'utf-8');
     const parsed = parseApexClass(filePath, content);
-    const declaredDependencyDetails = buildDeclaredDependencyDetails(
-      parsed.dependencies.map((dependency) => dependency.className),
-      'ApexClass'
+    const declaredDependencyDetails = await buildApexDependencyDetails(
+      filePath,
+      parsed.dependencies,
+      context.fileExists
     );
     const dynamicQueryDependencyDetails = buildDynamicQueryDependencyReferences(parsed.dynamicQueryReferences);
     const dependencyDetails = [...declaredDependencyDetails, ...dynamicQueryDependencyDetails];
@@ -127,20 +117,18 @@ export async function parseLwcComponent(
   context: ScannerContext
 ): Promise<MetadataComponent | undefined> {
   const componentName = path.basename(directoryPath);
-  const jsFile = path.join(directoryPath, `${componentName}.js`);
-  const tsFile = path.join(directoryPath, `${componentName}.ts`);
   const metaFile = path.join(directoryPath, `${componentName}.js-meta.xml`);
-
-  const jsExists = await context.fileExists(jsFile);
-  const tsExists = jsExists ? false : await context.fileExists(tsFile);
-  const codeFile = jsExists ? jsFile : tsExists ? tsFile : null;
-  if (codeFile === null) {
+  const codeFile = await selectBundleSource(directoryPath, ['js', 'ts'], context);
+  if (!codeFile) {
     return undefined;
   }
 
   try {
     const jsContent = await context.readFile(codeFile, 'utf-8');
-    const metaContent = (await context.fileExists(metaFile)) ? await context.readFile(metaFile, 'utf-8') : undefined;
+    const metaContent =
+      !context.shouldIgnore(metaFile) && (await context.fileExists(metaFile))
+        ? await context.readFile(metaFile, 'utf-8')
+        : undefined;
     const parsed = parseLWC(componentName, jsContent, metaContent);
 
     return {
@@ -148,8 +136,8 @@ export async function parseLwcComponent(
       type: 'LightningComponentBundle' as const,
       filePath: codeFile,
       dependencies: new Set<string>([
-        ...parsed.apexImports,
-        ...parsed.lwcImports.map((dependency) => `c:${dependency}`),
+        ...parsed.apexImports.map((dependency) => `ApexClass:${dependency.slice(0, dependency.lastIndexOf('.'))}`),
+        ...parsed.lwcImports.map((dependency) => `LightningComponentBundle:${dependency}`),
       ]),
       dependents: new Set<string>(),
       priorityBoost: 0,
@@ -167,8 +155,8 @@ export async function parseAuraComponent(
   context: ScannerContext
 ): Promise<MetadataComponent | undefined> {
   const componentName = path.basename(directoryPath);
-  const cmpFile = path.join(directoryPath, `${componentName}.cmp`);
-  if (!(await context.fileExists(cmpFile))) {
+  const cmpFile = await selectBundleSource(directoryPath, ['cmp', 'app'], context);
+  if (!cmpFile) {
     return undefined;
   }
 
@@ -178,19 +166,29 @@ export async function parseAuraComponent(
 
     const dependencies = new Set<string>();
     if (parsed.apexController) {
-      dependencies.add(parsed.apexController);
+      dependencies.add(`ApexClass:${parsed.apexController}`);
     }
     if (parsed.extendsComponent) {
-      dependencies.add(parsed.extendsComponent);
+      dependencies.add(auraReference(parsed.extendsComponent));
     }
-    parsed.implementsInterfaces.forEach((implementedInterface) => dependencies.add(implementedInterface));
-    parsed.childComponents.forEach((childComponent) => dependencies.add(`c:${childComponent}`));
+    parsed.implementsInterfaces.forEach((implementedInterface) =>
+      dependencies.add(auraReference(implementedInterface))
+    );
+    parsed.childComponents.forEach((childComponent) => dependencies.add(auraReference(childComponent)));
 
     return {
       name: componentName,
       type: 'AuraDefinitionBundle' as const,
       filePath: cmpFile,
       dependencies,
+      dependencyDetails: [...dependencies].map((nodeId) => ({
+        nodeId,
+        kind: 'hard',
+        source: 'parser',
+        ...(parsed.apexController && nodeId === `ApexClass:${parsed.apexController}`
+          ? { relation: 'aura-controller' as const }
+          : {}),
+      })),
       dependents: new Set<string>(),
       priorityBoost: 0,
     };
@@ -202,6 +200,27 @@ export async function parseAuraComponent(
     context.errors.push(errorMsg);
     return undefined;
   }
+}
+
+async function selectBundleSource(
+  directoryPath: string,
+  extensions: readonly string[],
+  context: ScannerContext
+): Promise<string | undefined> {
+  if (context.shouldIgnore(directoryPath)) return undefined;
+  for (const extension of extensions) {
+    const file = path.join(directoryPath, `${path.basename(directoryPath)}.${extension}`);
+    if (await context.fileExists(file)) {
+      // An ignored primary source must not promote an alternate file to inventory.
+      return context.shouldIgnore(file) ? undefined : file;
+    }
+  }
+  return undefined;
+}
+
+function auraReference(reference: string): string {
+  // Preserve non-local namespaces as external references; c denotes a local bundle.
+  return reference.startsWith('c:') ? `AuraDefinitionBundle:${reference.slice(2)}` : reference;
 }
 
 export const CODE_FILE_SCANNERS: FileScanner[] = [

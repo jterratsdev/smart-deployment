@@ -4,6 +4,14 @@ import { parseApexClass } from '../../../src/parsers/apex-class-parser.js';
 import { ParsingError } from '../../../src/errors/parsing-error.js';
 
 describe('Apex Class Parser', () => {
+  it('ignores this and super receivers while preserving unknown class references', () => {
+    const result = parseApexClass(
+      'Caller.cls',
+      'public class Caller extends Parent { public void run() { this.work(); super.work(); UnknownWorker.run(); } }'
+    );
+    expect(result.dependencies.map((dependency) => dependency.className)).to.include('UnknownWorker');
+    expect(result.dependencies.map((dependency) => dependency.className)).not.to.include.members(['this', 'super']);
+  });
   describe('Basic Parsing', () => {
     it('should parse a simple Apex class', () => {
       const code = `

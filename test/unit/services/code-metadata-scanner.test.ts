@@ -3,8 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect } from 'chai';
 import { afterEach, describe, it } from 'mocha';
+import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
+import { WaveBuilder } from '../../../src/waves/wave-builder.js';
+import { WaveValidator } from '../../../src/waves/wave-validator.js';
 import {
   parseApexClassComponent,
+  parseAuraComponent,
   parseLwcComponent,
   type ScannerContext,
 } from '../../../src/services/scanners/code-metadata-scanner.js';
@@ -34,6 +38,106 @@ describe('code-metadata-scanner', () => {
     );
   });
 
+  for (const [extension, parse] of [
+    ['cmp', parseAuraComponent],
+    ['app', parseAuraComponent],
+    ['js', parseLwcComponent],
+    ['ts', parseLwcComponent],
+  ] as const) {
+    it(`does not read or inventory an ignored ${extension} primary bundle source`, async () => {
+      const directory = path.join('/project', 'Example');
+      const source = path.join(directory, `Example.${extension}`);
+      let reads = 0;
+      const errors: string[] = [];
+      const context: ScannerContext = {
+        fileExists: async (file) => file === source,
+        shouldIgnore: (file) => file === source,
+        readFile: async () => {
+          reads++;
+          throw new Error('Ignored primary source must not be read');
+        },
+        errors,
+      };
+      expect(await parse(directory, context)).to.equal(undefined);
+      expect(reads).to.equal(0);
+      expect(errors).to.deep.equal([]);
+    });
+  }
+
+  it('does not use TypeScript as fallback when an existing JavaScript primary source is ignored', async () => {
+    const directory = path.join('/project', 'Example');
+    let reads = 0;
+    const errors: string[] = [];
+    expect(
+      await parseLwcComponent(directory, {
+        fileExists: async () => true,
+        shouldIgnore: (file) => file.endsWith('.js'),
+        readFile: async () => {
+          reads++;
+          throw new Error('No alternate source should be read');
+        },
+        errors,
+      })
+    ).to.equal(undefined);
+    expect(reads).to.equal(0);
+    expect(errors).to.deep.equal([]);
+  });
+
+  it('skips an ignored bundle directory before probing its primary files', async () => {
+    const context: ScannerContext = {
+      fileExists: async () => {
+        throw new Error('Ignored directory must not be probed');
+      },
+      shouldIgnore: () => true,
+      readFile,
+      errors: [],
+    };
+    expect(await parseAuraComponent('/project/Example', context)).to.equal(undefined);
+    expect(await parseLwcComponent('/project/Example', context)).to.equal(undefined);
+  });
+
+  it('keeps nonignored TypeScript and Aura application primary source support', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'code-bundle-fallback-'));
+    tempDirectories.push(root);
+    const lwc = path.join(root, 'typed');
+    const aura = path.join(root, 'app');
+    await Promise.all([mkdir(lwc), mkdir(aura)]);
+    await Promise.all([
+      writeFile(
+        path.join(lwc, 'typed.ts'),
+        "import { LightningElement } from 'lwc'; export default class Typed extends LightningElement {}"
+      ),
+      writeFile(path.join(aura, 'app.app'), '<aura:application controller="AppController"/>'),
+    ]);
+    expect((await parseLwcComponent(lwc, createContext([])))?.filePath).to.equal(path.join(lwc, 'typed.ts'));
+    const app = await parseAuraComponent(aura, createContext([]));
+    expect(app?.filePath).to.equal(path.join(aura, 'app.app'));
+    expect([...app!.dependencies]).to.include('ApexClass:AppController');
+  });
+
+  it('carries mutual class reference semantics from source through graph planning and validation', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'apex-compilation-source-'));
+    tempDirectories.push(root);
+    const first = path.join(root, 'First.cls');
+    const second = path.join(root, 'Second.cls');
+    await Promise.all([
+      writeFile(first, 'public class First { public Second peer; }'),
+      writeFile(second, 'public class Second { public First peer; }'),
+    ]);
+    const components = await Promise.all(
+      [first, second].map(async (file) => parseApexClassComponent(file, createContext([])))
+    );
+    const builder = new DependencyGraphBuilder();
+    builder.addComponents(components.map((component) => component!));
+    const { graph, edges } = builder.build();
+    expect(edges).to.have.length(2);
+    expect(edges.every((edge) => edge.executionConstraint === 'same-transaction-allowed')).to.equal(true);
+    const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+    expect(result.unplacedComponents).to.be.empty;
+    expect(result.waves).to.have.length(1);
+    expect(new WaveValidator().validateWaves(result.waves, graph, edges).isValid).to.equal(true);
+  });
+
   it('marks apex test classes from content instead of only naming', async () => {
     const projectRoot = await mkdtemp(path.join(os.tmpdir(), 'code-scanner-apex-'));
     tempDirectories.push(projectRoot);
@@ -53,6 +157,38 @@ private class ServiceValidationSpec {
     expect(component).to.exist;
     expect(component).to.include({ name: 'ServiceValidationSpec', type: 'ApexClass' });
     expect((component as { isTest?: boolean }).isTest).to.equal(true);
+  });
+
+  it('resolves a qualified nested exception to the local enclosing class', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'apex-nested-owner-'));
+    tempDirectories.push(root);
+    await writeFile(
+      path.join(root, 'Mocks.cls'),
+      'public class Mocks { public class MockException extends Exception {} }'
+    );
+    const caller = path.join(root, 'Caller.cls');
+    await writeFile(caller, 'public class Caller { public void fail() { throw new Mocks.MockException(); } }');
+    const result = await parseApexClassComponent(caller, createContext([]));
+    expect([...result!.dependencies]).to.include('ApexClass:Mocks');
+    expect([...result!.dependencies]).not.to.include('ApexClass:MockException');
+  });
+
+  it('preserves platform Aura references and normalizes local bundle names once', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'aura-identities-'));
+    tempDirectories.push(root);
+    const bundle = path.join(root, 'Parent');
+    await mkdir(bundle);
+    await writeFile(
+      path.join(bundle, 'Parent.cmp'),
+      '<aura:component controller="Service" implements="force:hasRecordId"><c:Child/><lightning:button/></aura:component>'
+    );
+    const result = await parseAuraComponent(bundle, createContext([]));
+    expect([...result!.dependencies]).to.include.members([
+      'ApexClass:Service',
+      'AuraDefinitionBundle:Child',
+      'force:hasRecordId',
+    ]);
+    expect([...result!.dependencies]).not.to.include('c:c:Child');
   });
 
   it('adds dynamic SOQL field references as Apex class dependencies', async () => {
@@ -139,6 +275,9 @@ export default class AccountCard extends LightningElement {
 
     expect(component).to.exist;
     expect(component).to.include({ name: 'accountCard', type: 'LightningComponentBundle' });
-    expect([...component!.dependencies]).to.include.members(['AccountService.loadName', 'c:sharedPanel']);
+    expect([...component!.dependencies]).to.include.members([
+      'ApexClass:AccountService',
+      'LightningComponentBundle:sharedPanel',
+    ]);
   });
 });

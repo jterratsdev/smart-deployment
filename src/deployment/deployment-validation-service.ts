@@ -7,6 +7,7 @@ import { WaveValidationService } from '../ai/wave-validation-service.js';
 import { validateWaveOrder } from '../waves/wave-executor.js';
 import { WaveValidator } from '../waves/wave-validator.js';
 import type { MetadataComponent, MetadataDependencyKind } from '../types/metadata.js';
+import { getExecutionGraph } from '../dependencies/reference-resolution.js';
 import type { CommitScopeOptions, CommitScopeSummary } from './commit-scope-service.js';
 
 const logger = getLogger('DeploymentValidationService');
@@ -43,9 +44,10 @@ export class DeploymentValidationService {
 
   public async validateProject(
     sourcePath?: string,
-    options: { useAI?: boolean; commitScope?: CommitScopeOptions } = {}
+    options: { useAI?: boolean; commitScope?: CommitScopeOptions; targetOrg?: string } = {}
   ): Promise<DeploymentValidationSummary> {
     const analysis = await this.projectAnalysisService.buildAnalysis({
+      targetOrg: options.targetOrg,
       sourcePath,
       useAI: options.useAI,
       commitScope: options.commitScope,
@@ -76,7 +78,11 @@ export class DeploymentValidationService {
       });
     }
 
-    const waveValidation = new WaveValidator().validateWaves(waveResult.waves, scanResult.dependencyResult.graph);
+    const waveValidation = new WaveValidator().validateWaves(
+      waveResult.waves,
+      getExecutionGraph(scanResult.dependencyResult),
+      scanResult.dependencyResult.edges
+    );
     issues.push(...waveValidation.errors.map((message) => ({ severity: 'error' as const, message })));
 
     if (waveResult.circularDependencies.length > 0) {

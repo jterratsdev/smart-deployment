@@ -116,6 +116,7 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   ListView: 57, // List views
   WebLink: 58, // Web links
   LightningApp: 59, // Lightning apps
+  CustomTab: 58, // Tabs can reference objects, Visualforce or Lightning components
   SearchCustomization: 60, // Search customizations
   CustomNotificationType: 61, // Custom notifications
 

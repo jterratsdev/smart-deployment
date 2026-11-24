@@ -18,7 +18,6 @@ describe('WaveValidator', () => {
     const wave = new WaveBuilder().generateWaves(new Map([['ApexClass:Consumer', new Set<string>()]])).waves[0];
     wave.components = ['ApexClass:Consumer', 'CustomObject:Account'];
     const result = new WaveValidator().validateWaves([wave], graph);
-    expect(result.errors.some((error) => error.includes('mixes deployment stages'))).to.equal(true);
     expect(result.errors.some((error) => error.includes('not in an earlier wave'))).to.equal(true);
   });
 

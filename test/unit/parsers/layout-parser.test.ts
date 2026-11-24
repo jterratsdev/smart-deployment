@@ -20,6 +20,18 @@ describe('Layout Parser', () => {
   });
 
   describe('parseLayout', () => {
+    it('preserves related-list field ownership separately from owner fields', async () => {
+      const filePath = join(testDir, 'Account-Field Scope.layout-meta.xml');
+      await writeFile(
+        filePath,
+        '<Layout><layoutSections><layoutColumns><layoutItems><field>Name</field></layoutItems></layoutColumns></layoutSections><relatedLists><relatedList>Contacts</relatedList><fields>Name</fields></relatedLists></Layout>'
+      );
+      const result = await parseLayout(filePath, 'Account-Field Scope');
+      expect(result.fieldReferences).to.deep.include.members([
+        { field: 'Name', scope: 'owner' },
+        { field: 'Name', scope: 'related-list', relatedList: 'Contacts' },
+      ]);
+    });
     /**
      * @ac US-021-AC-1: Extract related object
      */

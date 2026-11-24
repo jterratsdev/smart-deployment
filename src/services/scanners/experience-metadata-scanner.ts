@@ -5,6 +5,7 @@ import { parseFlexiPage } from '../../parsers/flexipage-parser.js';
 import { parseLayout } from '../../parsers/layout-parser.js';
 import { parseVisualforce } from '../../parsers/visualforce-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
+import { flexiPageComponentReference } from './flexipage-reference-resolver.js';
 
 function addAll(target: Set<string>, values: Iterable<string>, defaultType?: string): void {
   for (const value of values) {
@@ -18,9 +19,15 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
 
   const deps = new Set<string>();
   const optionalDependencies = new Set<string>();
-  deps.add(parsed.object);
-  addAll(deps, parsed.relatedObjects);
-  addAll(deps, parsed.fields);
+  deps.add(`CustomObject:${parsed.object}`);
+  for (const reference of parsed.fieldReferences) {
+    // A related-list column does not belong to the layout's owning object.
+    deps.add(
+      reference.scope === 'owner'
+        ? `CustomField:${reference.field.includes('.') ? reference.field : `${parsed.object}.${reference.field}`}`
+        : reference.field
+    );
+  }
   addAll(deps, parsed.relatedLists);
   addAll(deps, parsed.customButtons);
   addAll(deps, parsed.visualforcePages, 'VisualforcePage');
@@ -49,9 +56,17 @@ export async function parseFlexiPageComponent(filePath: string): Promise<Metadat
   const parsed = await parseFlexiPage(filePath, flexipageName);
 
   const deps = new Set<string>();
-  addAll(deps, parsed.lwcComponents);
-  addAll(deps, parsed.auraComponents);
-  addAll(deps, parsed.objects);
+  addAll(deps, parsed.componentReferences.map(flexiPageComponentReference));
+  const reasons = new Map<string, string>();
+  for (const reference of parsed.fieldReferences) {
+    const nodeId =
+      reference.fieldName && reference.objectName
+        ? `CustomField:${reference.objectName}.${reference.fieldName}`
+        : `FlexiPageField:${parsed.sobjectType ? `${parsed.sobjectType}:` : ''}${reference.raw}`;
+    deps.add(nodeId);
+    reasons.set(nodeId, reference.unresolvedReason ?? `FlexiPage field ${reference.raw} resolved to ${nodeId}.`);
+  }
+  addAll(deps, parsed.objects, 'CustomObject');
   addAll(deps, parsed.recordTypeFilters, 'RecordType');
   addAll(deps, parsed.quickActions, 'QuickAction');
 
@@ -60,6 +75,15 @@ export async function parseFlexiPageComponent(filePath: string): Promise<Metadat
     type: 'FlexiPage' as const,
     filePath,
     dependencies: deps,
+    dependencyDetails: [...deps].map((nodeId) => ({
+      nodeId,
+      kind: 'hard',
+      source: 'parser',
+      ...(parsed.componentReferences.some((reference) => flexiPageComponentReference(reference) === nodeId)
+        ? { relation: 'page-component' as const }
+        : {}),
+      reason: reasons.get(nodeId) ?? 'Declared FlexiPage dependency',
+    })),
     dependents: new Set<string>(),
     priorityBoost: 0,
   };

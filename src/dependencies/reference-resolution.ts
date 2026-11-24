@@ -1,0 +1,155 @@
+import type { DependencyAnalysisResult, DependencyGraph } from '../types/dependency.js';
+import type {
+  ExecutionProjection,
+  ReferenceResolution,
+  ReferenceResolutionReport,
+  ReferenceTargetContext,
+} from '../types/reference-resolution.js';
+import { getPlatformReferenceContract } from './platform-reference-contracts.js';
+export { RECORD_ID_PLATFORM_CONTRACT } from './platform-reference-contracts.js';
+
+export const REFERENCE_EVIDENCE_TTL_MS = 5 * 60 * 1000;
+
+export type ExecutionProjectionOptions = {
+  target?: ReferenceTargetContext;
+  /** Explicit clock input keeps projection deterministic and replayable. */
+  now?: string;
+  maxAgeMs?: number;
+};
+
+export function resolvePlatformReferences(
+  references: readonly string[],
+  apiVersion: string,
+  now: string
+): ReferenceResolutionReport {
+  if (!/^\d+\.0$/.test(apiVersion) || Number(apiVersion) < 61) return { observations: [] };
+  return {
+    observations: [...new Set(references)].flatMap((reference) => {
+      const contract = getPlatformReferenceContract(reference);
+      return contract
+        ? [
+            {
+              reference,
+              status: 'platform-contract' as const,
+              reason: contract.reason,
+              evidence: {
+                resolver: contract.resolver,
+                source: contract.source,
+                apiVersion,
+                observedAt: now,
+                completeness: 'authoritative' as const,
+              },
+            },
+          ]
+        : [];
+    }),
+  };
+}
+
+export function getExecutionGraph(result: DependencyAnalysisResult): DependencyGraph {
+  return result.executionGraph ?? result.graph;
+}
+
+function sameTarget(left: ReferenceTargetContext | undefined, right: ReferenceTargetContext | undefined): boolean {
+  return Boolean(
+    left &&
+      right &&
+      left.orgId === right.orgId &&
+      left.principal === right.principal &&
+      left.apiVersion === right.apiVersion
+  );
+}
+
+function isPlatformContract(observation: ReferenceResolution): boolean {
+  const evidence = observation.evidence;
+  const contract = getPlatformReferenceContract(observation.reference);
+  return (
+    contract !== undefined &&
+    evidence?.resolver === contract.resolver &&
+    evidence.source === contract.source &&
+    evidence.completeness === 'authoritative' &&
+    /^\d+\.0$/.test(evidence.apiVersion) &&
+    Number(evidence.apiVersion) >= 61
+  );
+}
+
+function hasCurrentTargetEvidence(
+  observation: ReferenceResolution,
+  report: ReferenceResolutionReport,
+  options: ExecutionProjectionOptions
+): boolean {
+  const evidence = observation.evidence;
+  if (!evidence || !sameTarget(report.target, options.target) || !options.target || !options.now) return false;
+  if (
+    evidence.orgId !== options.target.orgId ||
+    evidence.principal !== options.target.principal ||
+    evidence.apiVersion !== options.target.apiVersion
+  )
+    return false;
+  if (!evidence.resolver || !evidence.source) return false;
+  const age = Date.parse(options.now) - Date.parse(evidence.observedAt);
+  const maxAge = options.maxAgeMs ?? REFERENCE_EVIDENCE_TTL_MS;
+  return Number.isFinite(age) && Number.isFinite(maxAge) && maxAge >= 0 && age >= 0 && age <= maxAge;
+}
+
+function validateObservation(
+  observation: ReferenceResolution,
+  report: ReferenceResolutionReport,
+  options: ExecutionProjectionOptions
+): ReferenceResolution {
+  if (observation.status === 'platform-contract') {
+    return isPlatformContract(observation)
+      ? observation
+      : {
+          ...observation,
+          status: 'target-unknown',
+          reason: 'Platform contract is not registered for this reference and API version.',
+        };
+  }
+  if (['target-present', 'target-missing'].includes(observation.status)) {
+    if (!hasCurrentTargetEvidence(observation, report, options))
+      return {
+        ...observation,
+        status: 'target-unknown',
+        reason: 'Target evidence is missing, stale or belongs to another execution context.',
+      };
+    if (observation.status === 'target-missing' && observation.evidence?.completeness !== 'authoritative')
+      return {
+        ...observation,
+        status: 'target-unknown',
+        reason: 'Non-observation is not authoritative evidence of absence.',
+      };
+  }
+  return observation;
+}
+
+function satisfiesReference(observation: ReferenceResolution): boolean {
+  if (observation.status === 'platform-contract') return true;
+  if (observation.status !== 'target-present') return false;
+  return !observation.reference.startsWith('MatchingRule:') || observation.readiness === 'active';
+}
+
+/** Preserve the reference graph and remove only externally satisfied prerequisites.
+ * A prior target version never substitutes for a definition included in this plan.
+ */
+export function buildExecutionProjection(
+  graph: DependencyGraph,
+  report: ReferenceResolutionReport,
+  options: ExecutionProjectionOptions = {}
+): ExecutionProjection {
+  const observations = report.observations.map((observation) => validateObservation(observation, report, options));
+  const byReference = new Map<string, ReferenceResolution[]>();
+  for (const observation of observations) {
+    byReference.set(observation.reference, [...(byReference.get(observation.reference) ?? []), observation]);
+  }
+  const satisfied = new Set(
+    [...byReference].filter(([, candidates]) => candidates.every(satisfiesReference)).map(([reference]) => reference)
+  );
+  const projected = new Map(
+    [...graph].map(([node, dependencies]) => [
+      node,
+      new Set([...dependencies].filter((reference) => graph.has(reference) || !satisfied.has(reference))),
+    ])
+  );
+  return { graph: projected, resolutions: { ...report, observations } };
+}

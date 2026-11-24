@@ -1,0 +1,176 @@
+import { expect } from 'chai';
+import { describe, it } from 'mocha';
+import { parseApexClass } from '../../../src/parsers/apex-class-parser.js';
+
+function references(code: string): string[] {
+  return parseApexClass('Example.cls', code).dependencies.map((dependency) =>
+    dependency.namespace ? `${dependency.namespace}.${dependency.className}` : dependency.className
+  );
+}
+
+describe('Apex lexical dependency bindings', () => {
+  it('keeps DML and switch syntax out of declaration types', () => {
+    const result = references(`public class Example {
+      void run() {
+        customService service;
+        insert rows; update rows; upsert rows; delete rows; undelete rows;
+        merge mainAccount duplicateAccount; upsert rows ExternalKey__c;
+        switch on gradeText { when 'A' { service.run(); } }
+      }
+    }`);
+    expect(result).not.to.include.members([
+      'insert',
+      'update',
+      'upsert',
+      'delete',
+      'undelete',
+      'merge',
+      'on',
+      'mainAccount',
+      'rows',
+    ]);
+    expect(result).to.include('customService');
+  });
+
+  it('binds generic protected fields inherited from another local type', () => {
+    const result = references(`public class Example {
+      private abstract class NamespacedAttributeMap { protected Map<String,Object> values; }
+      public class FieldsMap extends NamespacedAttributeMap {
+        public List<Schema.SObjectField> values() {
+          return (List<Schema.SObjectField>) values.values();
+        }
+      }
+    }`);
+    expect(result).not.to.include('values');
+  });
+
+  it('does not share inherited fields with unrelated classes or use inaccessible private fields', () => {
+    const result = references(`public class Example {
+      class Base { protected Map<String,Object> shared; private String secret; }
+      class Child extends Base { void run() { shared.clear(); secret.run(); } }
+      class Unrelated { void run() { shared.run(); } }
+    }`);
+    expect(result).to.include.members(['shared', 'secret']);
+  });
+
+  it('bounds nested foreach variables to unbraced body statements', () => {
+    const body = `
+      void run(List<Schema.FieldSet> fieldSets) {
+        for(Schema.FieldSet fieldSet : fieldSets)
+          for(Schema.FieldSetMember fieldSetMember : fieldSet.getFields())
+            add(fieldSetMember.getFieldPath());
+      }`;
+    expect(references(`public class Example { ${body} }`)).not.to.include.members(['fieldSet', 'fieldSetMember']);
+    const result = parseApexClass(
+      'Example.cls',
+      `public class Example { ${body}
+      void other() { fieldSet.run(); fieldSetMember.run(); }
+    }`
+    );
+    const calls = result.dependencies.filter((dependency) => dependency.type === 'static_method');
+    expect(calls.map((dependency) => dependency.className)).to.deep.equal(['fieldSet', 'fieldSetMember']);
+  });
+  it('does not parse inline SOQL WHERE as a variable type, while retaining Apex bind calls', () => {
+    const result = references(`public class Example {
+      public void run() {
+        Opportunity opp = [SELECT Id FROM Opportunity WHERE isClosed=false AND Name=:CustomFilter.name()];
+        RealService service;
+      }
+    }`);
+    expect(result).not.to.include('WHERE');
+    expect(result).to.include.members(['CustomFilter', 'RealService', 'Opportunity']);
+  });
+
+  it('binds array parameters and uppercase fields used by real retrieve sources', () => {
+    const result = references(`public class Example {
+      private static final fflib_ApexMocks MY_MOCKS = new fflib_ApexMocks();
+      public static void sendMail(String [] addresses, String[] subjects) {
+        Integer count = addresses.size();
+        subjects.clear();
+        MY_MOCKS.startStubbing();
+        UnknownService.run();
+      }
+    }`);
+    expect(result).not.to.include.members(['addresses', 'subjects', 'MY_MOCKS']);
+    expect(result).to.include.members(['fflib_ApexMocks', 'UnknownService']);
+  });
+
+  it('limits variable visibility to its declaring method or block', () => {
+    const result = parseApexClass(
+      'Example.cls',
+      `public class Example {
+      void first(String[] SharedName) { SharedName.clear(); }
+      void second() { SharedName.run(); }
+      void third() { { String NestedName; NestedName.trim(); } NestedName.run(); }
+    }`
+    );
+    const calls = result.dependencies.filter((dependency) => dependency.type === 'static_method');
+    expect(calls.map((dependency) => dependency.className)).to.deep.equal(['SharedName', 'NestedName']);
+  });
+
+  it('retains custom type prerequisites when uppercase and parameter receivers bind as instances', () => {
+    const result = references(`public class Example {
+      private lowerCaseService SERVICE;
+      void run(CustomWorker[] workers) { SERVICE.run(); workers.clear(); }
+    }`);
+    expect(result).to.include.members(['lowerCaseService', 'CustomWorker']);
+    expect(result).not.to.include.members(['SERVICE', 'workers']);
+  });
+
+  it('recognizes implicit value only within a property setter', () => {
+    const result = parseApexClass(
+      'Example.cls',
+      `public class Example {
+      public String name { get; set { String trimmed = value.trim(); } }
+      void run() { value.customOperation(); }
+    }`
+    );
+    expect(result.dependencies.filter((dependency) => dependency.type === 'static_method')).to.have.lengthOf(1);
+    expect(result.dependencies[0].className).to.equal('value');
+  });
+
+  it('keeps nested interface references local, including type-literal receivers', () => {
+    const result = references(`public class Example {
+      private interface JSONParserEvents {}
+      public interface IContactService {}
+      public class Parser implements JSONParserEvents {}
+      void run() {
+        IContactService.class.getName();
+        ExternalContract.class.getName();
+        External.IContactService.class.getName();
+      }
+    }`);
+    expect(result).not.to.include.members(['JSONParserEvents', 'IContactService', 'IContactService.class']);
+    expect(result).to.include.members(['ExternalContract', 'External.IContactService']);
+  });
+
+  it('does not extract types from literal strings and preserves Type.forName dependencies', () => {
+    const result = references(`public class Example {
+      void run() {
+        String text = 'new FakeClass(); FakeType x; class FakeInner {}';
+        Type.forName('DynamicWorker');
+        new ActualWorker();
+      }
+    }`);
+    expect(result).not.to.include.members(['FakeClass', 'FakeType']);
+    expect(result).to.include.members(['DynamicWorker', 'ActualWorker']);
+  });
+
+  it('recognizes documented platform symbols without trusting arbitrary namespace members', () => {
+    const result = references(`public class Example implements Queueable {
+      void execute(System.QueueableContext context) {
+        RestRequest request = new RestRequest();
+        Cache.Org.getPartition('local');
+        Cache.UnknownThing.run();
+        CustomNamespace.RestRequest.run();
+        CustomNamespace.Queueable.run();
+      }
+    }`);
+    expect(result).not.to.include.members(['RestRequest', 'Queueable', 'Cache.Org']);
+    expect(result).to.include.members([
+      'Cache.UnknownThing',
+      'CustomNamespace.RestRequest',
+      'CustomNamespace.Queueable',
+    ]);
+  });
+});

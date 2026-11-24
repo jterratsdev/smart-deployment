@@ -1,0 +1,205 @@
+import { expect } from 'chai';
+import { describe, it } from 'mocha';
+import {
+  SfTargetReferenceProvider,
+  type TargetReferenceConnection,
+} from '../../../src/deployment/sf-target-reference-provider.js';
+
+const now = '2026-11-04T12:00:00.000Z';
+function connection(overrides: Partial<TargetReferenceConnection> = {}): TargetReferenceConnection {
+  return {
+    identity: async () => ({ orgId: '00D123', principal: '005123' }),
+    describe: async (name) => ({ name, fields: [{ name: 'Name' }, { name: 'CreatedById' }] }),
+    tabs: async () => [{ name: 'standard-Account' }],
+    matchingRules: async () => ({
+      records: [{ DeveloperName: 'Standard', SobjectType: 'Account', RuleStatus: 'Active' }],
+      done: true,
+    }),
+    ...overrides,
+  };
+}
+function provider(overrides: Partial<TargetReferenceConnection> = {}): SfTargetReferenceProvider {
+  return new SfTargetReferenceProvider({ connect: async () => connection(overrides), now: () => now });
+}
+
+describe('Salesforce target reference provider', () => {
+  it('keeps reference API coverage separate from advisory component versions', async () => {
+    let connections = 0;
+    const resolver = new SfTargetReferenceProvider({
+      connect: async () => {
+        connections++;
+        return connection();
+      },
+      now: () => now,
+    });
+    const unsupported = await resolver.resolve(['CustomObject:Account'], 'alias', '60.0');
+    expect(unsupported.observations[0].status).to.equal('target-unknown');
+    expect(connections).to.equal(0);
+    const supported = await resolver.resolve(['CustomObject:Account'], 'alias', '61.0');
+    expect(supported.observations[0].status).to.equal('target-present');
+    expect(connections).to.equal(1);
+  });
+  it('does not connect to a default org when the explicit target is empty', async () => {
+    let connected = false;
+    const resolver = new SfTargetReferenceProvider({
+      connect: async () => {
+        connected = true;
+        return connection();
+      },
+    });
+    expect((await resolver.resolve(['CustomObject:Account'], '', '68.0')).observations[0].status).to.equal(
+      'target-unknown'
+    );
+    expect(connected).to.equal(false);
+  });
+
+  it('does not accept a schema response for a different object', async () => {
+    const result = await provider({ describe: async () => ({ name: 'Contact', fields: [{ name: 'Name' }] }) }).resolve(
+      ['CustomObject:Account', 'CustomField:Account.Name'],
+      'alias',
+      '68.0'
+    );
+    expect(result.observations.every((item) => item.status === 'target-unknown')).to.equal(true);
+  });
+  it('records exact identity and target evidence with one describe per object', async () => {
+    let describes = 0;
+    const result = await provider({
+      describe: async (name) => {
+        describes++;
+        return { name, fields: [{ name: 'Name' }] };
+      },
+    }).resolve(['CustomObject:Account', 'CustomField:Account.Name', 'CustomField:Account.Name'], 'alias', '68.0');
+    expect(describes).to.equal(1);
+    expect(result.target).to.deep.equal({ orgId: '00D123', principal: '005123', apiVersion: '68.0' });
+    expect(result.observations).to.have.length(2);
+    for (const observation of result.observations) {
+      expect(observation.status).to.equal('target-present');
+      expect(observation.evidence).to.include({
+        orgId: '00D123',
+        principal: '005123',
+        apiVersion: '68.0',
+        observedAt: now,
+        completeness: 'positive-only',
+      });
+    }
+  });
+
+  it('does not persist describe caches between resolves', async () => {
+    let count = 0;
+    const resolver = provider({
+      describe: async (name) => {
+        count++;
+        return { name, fields: count === 1 ? [{ name: 'Name' }] : [] };
+      },
+    });
+    expect((await resolver.resolve(['CustomField:Account.Name'], 'first', '68.0')).observations[0].status).to.equal(
+      'target-present'
+    );
+    expect((await resolver.resolve(['CustomField:Account.Name'], 'second', '68.0')).observations[0].status).to.equal(
+      'target-unknown'
+    );
+    expect(count).to.equal(2);
+  });
+
+  it('keeps unavailable, absent and unsupported symbols unknown without leaking failures', async () => {
+    const result = await provider({
+      describe: async () => {
+        throw new Error('secret token and local path');
+      },
+    }).resolve(['CustomField:Account.Name', 'ApexClass:Unknown', 'CustomTab:standard-Unknown'], 'alias', '68.0');
+    expect(result.observations.every((item) => item.status === 'target-unknown')).to.equal(true);
+    expect(JSON.stringify(result)).not.to.include('secret');
+  });
+
+  it('keeps known platform symbols independent of unavailable authentication', async () => {
+    const result = await provider({
+      identity: async () => {
+        throw new Error('secret');
+      },
+    }).resolve(['CustomObject:Account', 'force:hasRecordId'], 'alias', '68.0');
+    expect(result.target).to.equal(undefined);
+    expect(result.observations.find((item) => item.reference === 'CustomObject:Account')!.status).to.equal(
+      'target-unknown'
+    );
+    expect(result.observations.find((item) => item.reference === 'force:hasRecordId')!.status).to.equal(
+      'platform-contract'
+    );
+  });
+
+  it('matches standard tab names exactly and never assumes all standard tabs exist', async () => {
+    let requests = 0;
+    const result = await provider({
+      tabs: async () => {
+        requests++;
+        return [{ name: 'standard-Account' }];
+      },
+    }).resolve(['CustomTab:standard-Account', 'CustomTab:Account', 'CustomTab:standard-Missing'], 'alias', '68.0');
+    expect(requests).to.equal(1);
+    expect(
+      result.observations.filter((item) => item.status === 'target-present').map((item) => item.reference)
+    ).to.deep.equal(['CustomTab:standard-Account']);
+    expect(result.observations.filter((item) => item.status === 'target-missing')).to.be.empty;
+  });
+
+  it('records matching-rule existence and activation separately, without repeated queries', async () => {
+    let requests = 0;
+    const result = await provider({
+      matchingRules: async () => {
+        requests++;
+        return {
+          done: true,
+          records: [
+            { DeveloperName: 'Standard', SobjectType: 'Account', RuleStatus: 'Active' },
+            { DeveloperName: 'Draft', SobjectType: 'Account', RuleStatus: 'Inactive' },
+          ],
+        };
+      },
+    }).resolve(
+      ['MatchingRule:Account.Standard', 'MatchingRule:Account.Draft', 'MatchingRule:Account.Missing'],
+      'alias',
+      '68.0'
+    );
+    expect(requests).to.equal(1);
+    expect(result.observations.find((item) => item.reference.endsWith('.Standard'))).to.include({
+      status: 'target-present',
+      readiness: 'active',
+    });
+    expect(result.observations.find((item) => item.reference.endsWith('.Draft'))).to.include({
+      status: 'target-present',
+      readiness: 'inactive',
+    });
+    expect(result.observations.find((item) => item.reference.endsWith('.Missing'))!.status).to.equal('target-unknown');
+  });
+
+  it('does not interpret incomplete rule queries as absence or choose duplicate identities', async () => {
+    const rule = { DeveloperName: 'Standard', SobjectType: 'Account', RuleStatus: 'Active' };
+    const result = await provider({ matchingRules: async () => ({ done: false, records: [rule, rule] }) }).resolve(
+      ['MatchingRule:Account.Standard', 'MatchingRule:Account.Missing'],
+      'alias',
+      '68.0'
+    );
+    expect(result.observations.find((item) => item.reference.endsWith('.Standard'))!.status).to.equal('ambiguous');
+    expect(result.observations.find((item) => item.reference.endsWith('.Missing'))!.status).to.equal('target-unknown');
+  });
+
+  it('validates API versions and object names before requesting unsafe paths', async () => {
+    let connects = 0;
+    const resolver = new SfTargetReferenceProvider({
+      connect: async () => {
+        connects++;
+        return connection();
+      },
+    });
+    const result = await resolver.resolve(['CustomObject:Account'], 'alias', '../bad');
+    expect(connects).to.equal(0);
+    expect(result.observations[0].status).to.equal('target-unknown');
+    let describes = 0;
+    await provider({
+      describe: async (name) => {
+        describes++;
+        return { name, fields: [] };
+      },
+    }).resolve(['CustomObject:Account/describe', 'CustomField:Account/describe.Name'], 'alias', '68.0');
+    expect(describes).to.equal(0);
+  });
+});

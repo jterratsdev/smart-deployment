@@ -333,9 +333,20 @@ describe('StartCommand', () => {
     expect(logs.join('\n')).to.include(`HTML report: ${htmlPath}`);
   });
 
-  it('fails fast on circular dependencies unless remediation is explicitly enabled', async () => {
-    const { projectRoot } = await createCircularProject(tempDir);
+  it('rejects a strict inheritance cycle without deploying or editing source', async () => {
+    const { projectRoot, alphaPath, betaPath } = await createCircularProject(tempDir);
+    const originalAlpha = 'public virtual class Alpha extends Beta {}';
+    const originalBeta = 'public virtual class Beta extends Alpha {}';
+    await Promise.all([writeFile(alphaPath, originalAlpha), writeFile(betaPath, originalBeta)]);
     const command = new Start([], {} as never);
+    const originalDeploy = Object.getOwnPropertyDescriptor(SfCliIntegration.prototype, 'deploy')?.value as
+      | typeof SfCliIntegration.prototype.deploy
+      | undefined;
+    let deployCalls = 0;
+    SfCliIntegration.prototype.deploy = async () => {
+      deployCalls++;
+      throw new Error('An unsupported inheritance cycle must not reach deployment.');
+    };
 
     (command as unknown as StartCommandTestDouble).parse = async () => ({
       flags: {
@@ -366,8 +377,13 @@ describe('StartCommand', () => {
       await command.run();
     } catch (error) {
       thrownError = error as Error;
+    } finally {
+      Object.defineProperty(SfCliIntegration.prototype, 'deploy', { value: originalDeploy, writable: true });
     }
 
+    expect(deployCalls).to.equal(0);
+    expect(await readFile(alphaPath, 'utf8')).to.equal(originalAlpha);
+    expect(await readFile(betaPath, 'utf8')).to.equal(originalBeta);
     expect(thrownError).to.be.instanceOf(Error);
     expect(thrownError?.message).to.include('Circular dependencies detected');
     expect(thrownError?.message).to.include('--allow-cycle-remediation');
@@ -378,78 +394,87 @@ describe('StartCommand', () => {
     expect(failedReport.phases[0]?.status).to.equal('failed');
   });
 
-  it('applies and restores conservative remediation edits for a simple ApexClass cycle', async () => {
-    const { projectRoot, alphaPath, betaPath } = await createCircularProject(tempDir);
-    const originalAlpha = await readFile(alphaPath, 'utf8');
-    const originalBeta = await readFile(betaPath, 'utf8');
-    const command = new Start([], {} as never);
-    const logs: string[] = [];
-    const originalDeploy = Object.getOwnPropertyDescriptor(SfCliIntegration.prototype, 'deploy')?.value as
-      | typeof SfCliIntegration.prototype.deploy
-      | undefined;
-    const deployCalls: string[] = [];
+  for (const allowCycleRemediation of [false, true]) {
+    it(`deploys a compile-compatible Apex cycle unchanged in one package with remediation=${String(
+      allowCycleRemediation
+    )}`, async () => {
+      const { projectRoot, alphaPath, betaPath } = await createCircularProject(tempDir);
+      const originalAlpha = await readFile(alphaPath, 'utf8');
+      const originalBeta = await readFile(betaPath, 'utf8');
+      const command = new Start([], {} as never);
+      const logs: string[] = [];
+      const originalDeploy = Object.getOwnPropertyDescriptor(SfCliIntegration.prototype, 'deploy')?.value as
+        | typeof SfCliIntegration.prototype.deploy
+        | undefined;
+      const deployCalls: string[] = [];
 
-    SfCliIntegration.prototype.deploy = async function stubDeploy(options) {
-      deployCalls.push(options.manifestPath);
-      return {
-        success: true,
-        deploymentId: `deploy-${deployCalls.length}`,
-        status: 'Succeeded',
-        componentSuccesses: 2,
-        componentFailures: 0,
-        output: '{"result":{"status":"Succeeded"}}',
-      };
-    };
-
-    try {
-      (command as unknown as StartCommandTestDouble).parse = async () => ({
-        flags: {
-          'target-org': 'test-org',
-          'dry-run': false,
-          'validate-only': false,
-          'skip-tests': true,
-          'use-ai': false,
-          'allow-cycle-remediation': true,
-          'source-path': projectRoot,
-        },
-        args: {},
-        argv: [],
-        raw: [],
-        metadata: { flags: {}, args: {} },
-        nonExistentFlags: [],
-        _runtime: {},
-      });
-      (command as unknown as StartCommandTestDouble).log = (message?: string) => {
-        if (message) logs.push(message);
-      };
-      (command as unknown as StartCommandTestDouble).warn = () => undefined;
-      (command as unknown as StartCommandTestDouble).error = (message: string) => {
-        throw new Error(message);
+      SfCliIntegration.prototype.deploy = async function stubDeploy(options) {
+        deployCalls.push(options.manifestPath);
+        expect(await readFile(alphaPath, 'utf8')).to.equal(originalAlpha);
+        expect(await readFile(betaPath, 'utf8')).to.equal(originalBeta);
+        const manifest = await readFile(options.manifestPath, 'utf8');
+        expect(manifest).to.include('<members>Alpha</members>');
+        expect(manifest).to.include('<members>Beta</members>');
+        return {
+          success: true,
+          deploymentId: `deploy-${deployCalls.length}`,
+          status: 'Succeeded',
+          componentSuccesses: 2,
+          componentFailures: 0,
+          output: '{"result":{"status":"Succeeded"}}',
+        };
       };
 
-      const result = await command.run();
-      const restoredAlpha = await readFile(alphaPath, 'utf8');
-      const restoredBeta = await readFile(betaPath, 'utf8');
-
-      expect(result.success).to.equal(true);
-      expect(restoredAlpha).to.equal(originalAlpha);
-      expect(restoredBeta).to.equal(originalBeta);
-      expect(logs.some((message) => message.includes('Phase 1/2'))).to.equal(true);
-      expect(logs.some((message) => message.includes('Phase 2/2'))).to.equal(true);
-      expect(deployCalls).to.have.lengthOf(2);
-
-      let stateFileExists = true;
       try {
-        await access(path.join(projectRoot, '.smart-deployment/deployment-state.json'), fsConstants.F_OK);
-      } catch {
-        stateFileExists = false;
-      }
+        (command as unknown as StartCommandTestDouble).parse = async () => ({
+          flags: {
+            'target-org': 'test-org',
+            'dry-run': false,
+            'validate-only': false,
+            'skip-tests': true,
+            'use-ai': false,
+            'allow-cycle-remediation': allowCycleRemediation,
+            'source-path': projectRoot,
+          },
+          args: {},
+          argv: [],
+          raw: [],
+          metadata: { flags: {}, args: {} },
+          nonExistentFlags: [],
+          _runtime: {},
+        });
+        (command as unknown as StartCommandTestDouble).log = (message?: string) => {
+          if (message) logs.push(message);
+        };
+        (command as unknown as StartCommandTestDouble).warn = () => undefined;
+        (command as unknown as StartCommandTestDouble).error = (message: string) => {
+          throw new Error(message);
+        };
 
-      expect(stateFileExists).to.equal(false);
-    } finally {
-      Object.defineProperty(SfCliIntegration.prototype, 'deploy', { value: originalDeploy, writable: true });
-    }
-  });
+        const result = await command.run();
+        const restoredAlpha = await readFile(alphaPath, 'utf8');
+        const restoredBeta = await readFile(betaPath, 'utf8');
+
+        expect(result.success).to.equal(true);
+        expect(restoredAlpha).to.equal(originalAlpha);
+        expect(restoredBeta).to.equal(originalBeta);
+        expect(logs.some((message) => message.includes('Phase 1/2'))).to.equal(false);
+        expect(logs.some((message) => message.includes('Phase 2/2'))).to.equal(false);
+        expect(deployCalls).to.have.lengthOf(1);
+
+        let stateFileExists = true;
+        try {
+          await access(path.join(projectRoot, '.smart-deployment/deployment-state.json'), fsConstants.F_OK);
+        } catch {
+          stateFileExists = false;
+        }
+
+        expect(stateFileExists).to.equal(false);
+      } finally {
+        Object.defineProperty(SfCliIntegration.prototype, 'deploy', { value: originalDeploy, writable: true });
+      }
+    });
+  }
 
   it('uses RunSpecifiedTests when related Apex tests are present in the scanned project', async () => {
     const { projectRoot } = await createProjectWithRelatedTest(tempDir);

@@ -1,4 +1,3 @@
-import { CycleRemediationPlanner } from '../dependencies/cycle-remediation-planner.js';
 import {
   createDeploymentPlanFingerprint,
   createSourceFingerprint,
@@ -6,7 +5,13 @@ import {
   type ReachedManualCheckpoint,
 } from '../types/manual-checkpoint.js';
 import { addWaveActionCheckpoints } from '../waves/wave-action-planner.js';
-import { WaveValidator } from '../waves/wave-validator.js';
+import { getExecutionGraph } from '../dependencies/reference-resolution.js';
+import type { ReferenceResolutionProvider } from '../types/reference-resolution.js';
+import {
+  assertExecutableWaves,
+  assertRemediationEvidenceScope,
+  prepareExecutionRemediation,
+} from './deployment-plan-guard.js';
 import { CycleRemediationRunner } from './cycle-remediation-runner.js';
 import { DeploymentContext } from './deployment-context-service.js';
 import { DeploymentRunner } from './deployment-runner.js';
@@ -22,6 +27,8 @@ import { TestPlanService } from './test-plan-service.js';
 import { OwdBarrierPlanner } from './owd-barrier-planner.js';
 import { SfCliOrgQuery } from './sf-cli-org-query.js';
 import type { OwdPostcondition } from './deployment-postcondition.js';
+import { refreshReferenceEvidence } from './reference-evidence-preflight.js';
+import { createReferenceEvidenceWaveCheck } from './reference-evidence-wave-check.js';
 
 export type StartExecutionOptions = {
   dryRun: boolean;
@@ -53,6 +60,7 @@ export type StartExecutionResult =
   | { kind: 'precondition-blocked'; postcondition: import('./deployment-postcondition.js').PausedPostcondition };
 
 type StartExecutionServiceDependencies = {
+  referenceProvider?: ReferenceResolutionProvider;
   testPlanService?: TestPlanService;
   cycleRemediationRunner?: CycleRemediationRunner;
   deploymentRunner?: DeploymentRunner;
@@ -65,6 +73,7 @@ type StartExecutionServiceDependencies = {
 };
 
 export class StartExecutionService {
+  private readonly referenceProvider?: ReferenceResolutionProvider;
   private readonly testPlanService: TestPlanService;
   private readonly cycleRemediationRunner: CycleRemediationRunner;
   private readonly deploymentRunner: DeploymentRunner;
@@ -76,6 +85,7 @@ export class StartExecutionService {
   private readonly owdBarrierPlanner: OwdBarrierPlanner;
 
   public constructor(dependencies: StartExecutionServiceDependencies = {}) {
+    this.referenceProvider = dependencies.referenceProvider;
     this.testPlanService = dependencies.testPlanService ?? new TestPlanService();
     this.cycleRemediationRunner = dependencies.cycleRemediationRunner ?? new CycleRemediationRunner();
     this.deploymentRunner = dependencies.deploymentRunner ?? new DeploymentRunner();
@@ -106,45 +116,24 @@ export class StartExecutionService {
     }
 
     const { scanResult, orderedWaves, aiContext } = options.deploymentContext;
+    const executionGraph = await this.prepareDependencyExecution(options);
     const destructive = options.destructive === true;
     let executionWaves = destructive ? [...orderedWaves].reverse() : orderedWaves;
     const testExecutor = this.testPlanService.createExecutor(scanResult.components);
-    const remediationPlan = destructive
-      ? undefined
-      : new CycleRemediationPlanner(scanResult.dependencyResult.graph, {
-          components: scanResult.dependencyResult.components,
-        }).createPlan();
-
-    if (remediationPlan && remediationPlan.cycles.length > 0) {
-      options.log(`♻️ Detected ${remediationPlan.cycles.length} circular dependency cycle(s).`);
-
-      if (!options.allowCycleRemediation) {
-        throw new Error(
-          'Circular dependencies detected. Re-run with --allow-cycle-remediation for supported ApexClass cycles or resolve them manually.'
-        );
-      }
-
-      if (!remediationPlan.supported) {
-        throw new Error(
-          [
-            'Cycle remediation was requested, but one or more cycles are not safely supported.',
-            ...remediationPlan.warnings,
-          ].join('\n')
-        );
-      }
-
-      const cycleNodes = new Set(remediationPlan.cycles.flatMap((cycle) => cycle.nodes));
-      const nonCycleNodes = [...scanResult.dependencyResult.graph.keys()].filter((nodeId) => !cycleNodes.has(nodeId));
-      if (nonCycleNodes.length > 0) {
-        throw new Error(
-          `Cycle remediation cannot safely compose with non-cycle components: ${nonCycleNodes.sort().join(', ')}`
-        );
-      }
-    } else {
-      const validation = new WaveValidator().validateWaves(orderedWaves, scanResult.dependencyResult.graph);
-      if (!validation.isValid) {
-        throw new Error(['Deployment plan is invalid:', ...validation.errors.map((error) => `- ${error}`)].join('\n'));
-      }
+    const remediationPlan = prepareExecutionRemediation({
+      graph: executionGraph,
+      edges: scanResult.dependencyResult.edges,
+      components: scanResult.dependencyResult.components,
+      waves: orderedWaves,
+      destructive,
+      allowCycleRemediation: options.allowCycleRemediation,
+      log: options.log,
+    });
+    assertRemediationEvidenceScope(remediationPlan, scanResult.dependencyResult.referenceResolutions);
+    if (options.deploymentContext.commitScope?.enabled && remediationPlan && remediationPlan.cycles.length > 0) {
+      throw new Error(
+        'Cycle source remediation is not supported with a deployment scope. Resolve the cycle before deploying.'
+      );
     }
 
     const sfCli = this.createSfCli();
@@ -165,16 +154,17 @@ export class StartExecutionService {
             scanResult.dependencyResult.components,
             postconditions,
             checkpoints,
-            scanResult.dependencyResult.graph
+            executionGraph
           )
         : await this.owdBarrierPlanner.createPlan(
             executionWaves,
             scanResult.dependencyResult.components,
             options.targetOrg,
             checkpoints,
-            scanResult.dependencyResult.graph
+            executionGraph
           );
       executionWaves = barrierPlan.waves;
+      assertExecutableWaves(executionWaves, executionGraph, remediationPlan, scanResult.dependencyResult.edges);
       postconditions = barrierPlan.postconditions;
       checkpoints = barrierPlan.checkpoints;
       checkpoints = addWaveActionCheckpoints(executionWaves, checkpoints);
@@ -227,6 +217,7 @@ export class StartExecutionService {
             postconditions: [postcondition],
             postconditionOptions: options.postconditionOptions,
             contextOptions: options.contextOptions,
+            referenceResolutions: scanResult.dependencyResult.referenceResolutions,
           },
           metadata: { lastKnownStatus: 'PreconditionBlocked', destructive },
         });
@@ -237,10 +228,6 @@ export class StartExecutionService {
         );
         return { kind: 'precondition-blocked', postcondition };
       }
-    }
-
-    if (!destructive) {
-      await this.assertDynamicQueryFieldsAreSafe(scanResult.dependencyResult, options.targetOrg);
     }
 
     if (remediationPlan && remediationPlan.cycles.length > 0) {
@@ -265,11 +252,20 @@ export class StartExecutionService {
     }
 
     const result = await this.deploymentRunner.execute({
+      enforceComponentScope: options.deploymentContext.commitScope?.enabled === true,
       deploymentId,
       targetOrg: options.targetOrg,
       sourcePath: options.sourcePath,
       orderedWaves: executionWaves,
-      dependencyGraph: scanResult.dependencyResult.graph,
+      dependencyGraph: executionGraph,
+      referenceResolutions: scanResult.dependencyResult.referenceResolutions,
+      verifyReferences: createReferenceEvidenceWaveCheck({
+        analysis: scanResult.dependencyResult,
+        waves: executionWaves,
+        targetOrg: options.targetOrg,
+        apiVersion: scanResult.apiVersion ?? '67.0',
+        provider: this.referenceProvider,
+      }),
       componentMap: scanResult.dependencyResult.components,
       apiVersion: scanResult.apiVersion,
       skipTests: options.skipTests,
@@ -292,6 +288,21 @@ export class StartExecutionService {
     });
 
     return result;
+  }
+
+  private async prepareDependencyExecution(
+    options: StartExecutionOptions
+  ): Promise<import('../types/dependency.js').DependencyGraph> {
+    const scan = options.deploymentContext.scanResult;
+    scan.dependencyResult = await refreshReferenceEvidence(
+      scan.dependencyResult,
+      options.targetOrg,
+      scan.apiVersion ?? '67.0',
+      this.referenceProvider
+    );
+    if (!options.destructive && options.targetOrg)
+      await this.assertDynamicQueryFieldsAreSafe(scan.dependencyResult, options.targetOrg);
+    return getExecutionGraph(scan.dependencyResult);
   }
 
   private async assertDynamicQueryFieldsAreSafe(

@@ -28,6 +28,22 @@ Behavior:
 
 ## `sf smart-deployment analyze`
 
+Analysis is offline by default. Add `--target-org <alias-or-username>` to verify external objects,
+fields, tabs and matching rules against an authenticated org. JSON reports and saved plans retain
+the reference graph and a `referenceResolutions` section with org, principal, API version and
+observation evidence. A positive target observation never replaces a component included in the
+local plan. Incomplete visibility or failed requests remain unknown, rather than proving absence.
+
+`start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
+target evidence before starting and checks its five-minute lifetime before each wave, including
+after waits; resume verifies the persisted org/principal/API context. An unresolved prerequisite
+blocks execution. Existing data-quality lifecycle restrictions still apply even when a matching
+rule is present and active.
+
+Apex reference cycles with explicit parser evidence of compatible compilation are kept in one
+indivisible deployment unit. This does not authorize inheritance cycles, arbitrary mixed metadata
+cycles or destructive operations. Type priority orders ready units; it does not override dependencies.
+
 Analyze metadata without deploying.
 
 Supported flags:

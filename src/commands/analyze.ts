@@ -51,6 +51,9 @@ export default class Analyze extends SfCommand<AnalyzeResult> {
   public static readonly description = messages.getMessage('description');
   public static readonly examples = messages.getMessages('examples');
   public static readonly flags = {
+    'target-org': Flags.string({
+      summary: messages.getMessage('flags.target-org.summary'),
+    }),
     'source-path': Flags.string({ summary: messages.getMessage('flags.source-path.summary') }),
     'save-plan': Flags.boolean({
       summary: messages.getMessage('flags.save-plan.summary'),
@@ -84,6 +87,7 @@ export default class Analyze extends SfCommand<AnalyzeResult> {
       this.log('📊 Analyzing metadata...');
 
       const analysisContext = await analyzeContextService.buildContext({
+        targetOrg: flags['target-org'],
         sourcePath,
         useAI: Boolean(flags['use-ai']),
         orgType: typeof flags['org-type'] === 'string' ? flags['org-type'] : undefined,

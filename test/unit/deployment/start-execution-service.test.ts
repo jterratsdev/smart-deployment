@@ -5,6 +5,11 @@ import { expect } from 'chai';
 import { afterEach, describe, it } from 'mocha';
 import { StartExecutionService } from '../../../src/deployment/start-execution-service.js';
 import {
+  DeploymentRunner,
+  type DeploymentRunnerParams,
+  type DeploymentRunnerResult,
+} from '../../../src/deployment/deployment-runner.js';
+import {
   SfCliIntegration,
   type DeploymentOptions,
   type DeploymentResult,
@@ -68,8 +73,129 @@ class SequencedSfCli extends SfCliIntegration {
   }
 }
 
+class CapturingDeploymentRunner extends DeploymentRunner {
+  public readonly calls: DeploymentRunnerParams[] = [];
+
+  public override async execute(params: DeploymentRunnerParams): Promise<DeploymentRunnerResult> {
+    this.calls.push(params);
+    return { kind: 'completed', postconditions: [] };
+  }
+}
+
 describe('StartExecutionService', () => {
   let tempDir: string | undefined;
+
+  for (const enabled of [true, false]) {
+    it(`propagates deployment scope enforcement=${enabled} to the runner`, async () => {
+      tempDir = await mkdtemp(path.join(os.tmpdir(), 'start-scope-wiring-'));
+      const context = createDeploymentContext(createComponent(tempDir));
+      context.commitScope = {
+        enabled,
+        commits: [],
+        changedFiles: [],
+        changedComponents: [],
+        dependencyComponents: [],
+        explicitComponents: [],
+        includedComponents: ['ApexClass:TestClass'],
+        ignoredComponents: [],
+      };
+      const runner = new CapturingDeploymentRunner();
+      const service = new StartExecutionService({ deploymentRunner: runner });
+      const result = await service.execute({
+        dryRun: false,
+        validateOnly: false,
+        allowCycleRemediation: false,
+        skipTests: true,
+        targetOrg: 'fixture@example.com',
+        sourcePath: tempDir,
+        deploymentContext: context,
+        log: () => {},
+      });
+      expect(result.kind).to.equal('completed');
+      expect(runner.calls).to.have.length(1);
+      expect(runner.calls[0].enforceComponentScope).to.equal(enabled);
+    });
+  }
+
+  it('blocks scoped legacy source-edit cycle remediation before constructing a Salesforce client', async () => {
+    tempDir = await mkdtemp(path.join(os.tmpdir(), 'start-scoped-cycle-'));
+    const context = createDeploymentContext([createComponent(tempDir, 'A'), createComponent(tempDir, 'B')]);
+    context.scanResult.dependencyResult.graph.set('ApexClass:A', new Set(['ApexClass:B']));
+    context.scanResult.dependencyResult.graph.set('ApexClass:B', new Set(['ApexClass:A']));
+    context.commitScope = {
+      enabled: true,
+      commits: [],
+      changedFiles: [],
+      changedComponents: [],
+      dependencyComponents: [],
+      explicitComponents: [],
+      includedComponents: ['ApexClass:A', 'ApexClass:B'],
+      ignoredComponents: [],
+    };
+    const runner = new CapturingDeploymentRunner();
+    let clientsCreated = 0;
+    const sfCli = new FailingSfCli();
+    const service = new StartExecutionService({
+      deploymentRunner: runner,
+      createSfCli: () => {
+        clientsCreated++;
+        return sfCli;
+      },
+    });
+    let failure: unknown;
+    try {
+      await service.execute({
+        dryRun: false,
+        validateOnly: false,
+        allowCycleRemediation: true,
+        skipTests: true,
+        targetOrg: 'fixture@example.com',
+        sourcePath: tempDir,
+        deploymentContext: context,
+        log: () => {},
+      });
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).to.be.instanceOf(Error);
+    expect((failure as Error).message).to.include('Cycle source remediation is not supported with a deployment scope');
+    expect(clientsCreated).to.equal(0);
+    expect(runner.calls).to.be.empty;
+    expect(sfCli.deployCalls).to.be.empty;
+  });
+
+  it('executes an object/page reference cycle as one package without cycle remediation', async () => {
+    tempDir = await mkdtemp(path.join(os.tmpdir(), 'start-override-unit-'));
+    const context = createDeploymentContext([
+      createComponent(tempDir, 'Invoice__c', 'CustomObject'),
+      createComponent(tempDir, 'Invoice', 'FlexiPage'),
+    ]);
+    context.scanResult.dependencyResult.graph.set('CustomObject:Invoice__c', new Set(['FlexiPage:Invoice']));
+    context.scanResult.dependencyResult.graph.set('FlexiPage:Invoice', new Set(['CustomObject:Invoice__c']));
+    const sfCli = new SequencedSfCli([
+      createDeploymentResult({ deploymentId: '0AfOverrideUnit', status: 'Succeeded', success: true }),
+    ]);
+    const service = new StartExecutionService({ createSfCli: () => sfCli });
+    const options = {
+      dryRun: false,
+      validateOnly: false,
+      allowCycleRemediation: false,
+      skipTests: true,
+      targetOrg: 'fixture@example.com',
+      sourcePath: tempDir,
+      deploymentContext: context,
+      log: (): void => {},
+    };
+    expect((await service.execute(options)).kind).to.equal('completed');
+    expect(sfCli.deployCalls).to.have.length(1);
+    try {
+      await service.execute({ ...options, destructive: true });
+      expect.fail('Deletion requires deactivation planning');
+    } catch (error) {
+      expect((error as Error).message).to.include('separate deactivation plan');
+    }
+    expect(sfCli.deployCalls).to.have.length(1);
+  });
 
   afterEach(async () => {
     if (tempDir) {

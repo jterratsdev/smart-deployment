@@ -11,6 +11,29 @@ import {
 import type { MetadataComponent } from '../../../src/types/metadata.js';
 
 describe('data-quality-rule-scanner', () => {
+  it('does not infer target absence from an empty retrieved standard-rule container', () => {
+    const container = component('MatchingRules', 'Account');
+    container.facts = { kind: 'matching-rules', objectName: 'Account', rules: [] };
+    const duplicate = component('DuplicateRule', 'Account.Standard_Duplicate');
+    duplicate.facts = {
+      kind: 'duplicate-rule',
+      objectName: 'Account',
+      isActive: true,
+      references: [
+        {
+          kind: 'matching-rule',
+          identity: 'MatchingRules:Account#Standard_Account_Match_Rule_v1_0',
+          outcome: 'target-unknown',
+          reason: 'matchingRule',
+        },
+      ],
+    };
+    const errors: string[] = [];
+    const result = addDataQualityReferenceOutcomes([container, duplicate], errors);
+    expect(errors).to.be.empty;
+    const facts = result.find((c) => c.type === 'DuplicateRule')!.facts;
+    expect(facts?.kind === 'duplicate-rule' && facts.references[0].outcome).to.equal('target-unknown');
+  });
   let tempDir: string | undefined;
   afterEach(async () => {
     if (tempDir) await rm(tempDir, { recursive: true, force: true });

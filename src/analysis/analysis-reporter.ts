@@ -50,6 +50,7 @@ export type DependencyPrecisionReport = {
 };
 
 export type AnalysisReport = {
+  referenceResolutions?: import('../types/reference-resolution.js').ReferenceResolutionReport;
   generatedAt: string;
   projectRoot: string;
   summary: {
@@ -119,6 +120,7 @@ export class AnalysisReporter {
 
     return {
       generatedAt: new Date().toISOString(),
+      referenceResolutions: scanResult.dependencyResult.referenceResolutions,
       projectRoot: scanResult.projectRoot,
       summary: {
         components: scanResult.components.length,

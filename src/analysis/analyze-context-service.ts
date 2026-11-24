@@ -29,6 +29,7 @@ export type AnalyzeContext = {
 };
 
 export type AnalyzeContextBuildOptions = {
+  targetOrg?: string;
   sourcePath?: string;
   useAI?: boolean;
   orgType?: string;

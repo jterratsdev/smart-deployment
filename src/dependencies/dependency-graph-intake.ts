@@ -4,6 +4,8 @@ import { DEFAULT_GRAPH_DEPENDENCY_KIND, expandComponentDependencyReferences } fr
 import type { DependencyType } from './dependency-graph-builder.js';
 
 export type ExpandedDependencyDetail = {
+  relation?: MetadataDependencyReference['relation'];
+  executionConstraint?: MetadataDependencyReference['executionConstraint'];
   nodeId: NodeId;
   kind: DependencyType;
   source?: MetadataDependencyReference['source'];
@@ -29,6 +31,8 @@ export function createComponentIntake(component: MetadataComponent): ComponentIn
 
 export function expandGraphDependencyDetails(component: MetadataComponent): ExpandedDependencyDetail[] {
   return expandComponentDependencyReferences(component, DEFAULT_GRAPH_DEPENDENCY_KIND).map((dependency) => ({
+    relation: dependency.relation,
+    executionConstraint: dependency.executionConstraint,
     nodeId: dependency.nodeId,
     kind: dependency.kind,
     source: dependency.source,

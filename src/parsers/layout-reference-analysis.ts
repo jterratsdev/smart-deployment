@@ -4,10 +4,15 @@ import { normalizeArray, uniqueDefinedStrings } from './parser-utils.js';
 
 export type LayoutReferenceAnalysis = {
   fields: string[];
+  fieldReferences: LayoutFieldReference[];
   visualforcePages: string[];
   canvasApps: string[];
   customLinks: string[];
 };
+
+export type LayoutFieldReference =
+  | { field: string; scope: 'owner' }
+  | { field: string; scope: 'related-list'; relatedList: string };
 
 export function analyzeLayoutReferences(
   metadata: LayoutMetadata,
@@ -17,9 +22,26 @@ export function analyzeLayoutReferences(
   const relatedContentItems = normalizeArray(metadata.relatedContent?.relatedContentItems).map(
     (item) => item.layoutItem
   );
+  const ownerFields = extractFields(metadata, sectionItems, relatedContentItems);
 
   return {
-    fields: extractFields(metadata, sectionItems, relatedContentItems),
+    fields: uniqueDefinedStrings([
+      ...ownerFields,
+      ...normalizeArray(metadata.relatedLists).flatMap((list) => normalizeArray(list.fields)),
+    ]),
+    fieldReferences: [
+      ...ownerFields.map((field) => ({
+        field,
+        scope: 'owner' as const,
+      })),
+      ...normalizeArray(metadata.relatedLists).flatMap((list) =>
+        uniqueDefinedStrings(normalizeArray(list.fields)).map((field) => ({
+          field,
+          scope: 'related-list' as const,
+          relatedList: list.relatedList,
+        }))
+      ),
+    ],
     visualforcePages: extractVisualforcePages(metadata, sectionItems, relatedContentItems),
     canvasApps: extractCanvasApps(metadata, sectionItems, relatedContentItems),
     customLinks: extractCustomLinks(metadata, sectionItems, relatedContentItems),
@@ -46,12 +68,9 @@ function extractFields(
 ): string[] {
   const fields = sectionItems.map((item) => item.field);
 
-  const relatedLists = normalizeArray(metadata.relatedLists);
-  for (const relatedList of relatedLists) {
-    fields.push(...normalizeArray(relatedList.fields));
-  }
-
   fields.push(...normalizeArray(metadata.miniLayout?.fields));
+  // Layout.relatedObjects names foreign-key fields on the owning object.
+  fields.push(...normalizeArray(metadata.relatedObjects));
 
   const summaryItems = normalizeArray(metadata.summaryLayout?.summaryLayoutItems);
   for (const item of summaryItems) {

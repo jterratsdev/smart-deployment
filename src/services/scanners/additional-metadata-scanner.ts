@@ -5,6 +5,7 @@ import { parseXml } from '../../utils/xml.js';
 import type { MetadataComponent, MetadataDependencyReference, MetadataType } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
+import { scanUiDefinitions } from './ui-definition-scanner.js';
 
 type SimpleFileScanner = {
   type: MetadataType;
@@ -116,7 +117,8 @@ export async function scanAdditionalMetadata(
     BUNDLE_SCANNERS.map((scanner) => scanBundleMetadata(packagePath, scanner, errors, shouldIgnore))
   );
 
-  return [...fileComponents.flat(), ...bundleComponents.flat()];
+  const uiComponents = await scanUiDefinitions(packagePath, errors, shouldIgnore);
+  return [...fileComponents.flat(), ...bundleComponents.flat(), ...uiComponents];
 }
 
 async function scanSimpleFileMetadata(

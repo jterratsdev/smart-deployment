@@ -27,6 +27,9 @@ describe('security-metadata-scanner', () => {
       profilePath,
       `<?xml version="1.0" encoding="UTF-8"?>
 <Profile xmlns="http://soap.sforce.com/2006/04/metadata">
+  <objectPermissions><object>Bear__c</object><allowRead>true</allowRead></objectPermissions>
+  <fieldPermissions><field>Bear__c.Color__c</field><readable>true</readable></fieldPermissions>
+  <tabVisibilities><tab>Bear__c</tab><visibility>DefaultOn</visibility></tabVisibilities>
   <classAccesses>
     <apexClass>AccountService</apexClass>
     <enabled>true</enabled>
@@ -60,17 +63,20 @@ describe('security-metadata-scanner', () => {
       priorityBoost: 0,
     });
     expect([...component!.dependencies]).to.include.members([
+      'CustomObject:Bear__c',
+      'CustomField:Bear__c.Color__c',
+      'CustomTab:Bear__c',
       'ApexClass:AccountService',
       'Layout:Account-Account Layout',
       'VisualforcePage:AccountConsole',
       'LightningApp:Sales',
-      'standard-Account',
+      'CustomTab:standard-Account',
     ]);
     expect([...(component!.optionalDependencies ?? new Set())]).to.include.members([
       'Layout:Account-Account Layout',
       'VisualforcePage:AccountConsole',
       'LightningApp:Sales',
-      'standard-Account',
+      'CustomTab:standard-Account',
     ]);
   });
 
@@ -123,13 +129,13 @@ describe('security-metadata-scanner', () => {
       'ApexClass:AccountService',
       'VisualforcePage:AccountConsole',
       'LightningApp:Sales',
-      'standard-Account',
+      'CustomTab:standard-Account',
       'RecordType:Account.Business',
     ]);
     expect([...(component!.optionalDependencies ?? new Set())]).to.include.members([
       'VisualforcePage:AccountConsole',
       'LightningApp:Sales',
-      'standard-Account',
+      'CustomTab:standard-Account',
     ]);
   });
 });

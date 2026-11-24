@@ -43,6 +43,7 @@ export class AnalyzeArtifactService {
         generatedBy: 'smart-deployment CLI',
       });
 
+      plan.referenceResolutions = scanResult.dependencyResult.referenceResolutions;
       await DeploymentPlanManager.savePlan(plan, options.planPath);
       planSaved = true;
     }

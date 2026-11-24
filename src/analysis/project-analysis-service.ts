@@ -14,15 +14,11 @@ import type { PriorityOverride } from '../types/deployment-plan.js';
 import type { MetadataComponent } from '../types/metadata.js';
 import { AIEnhancedPriorityWaveGenerator } from '../waves/priority-wave-generator-ai.js';
 import { getWavesInExecutionOrder } from '../waves/wave-executor.js';
-import {
-  WaveBuilder,
-  collectDeploymentOrderConflicts,
-  type DeploymentOrderConflict,
-  type Wave,
-  type WaveResult,
-} from '../waves/wave-builder.js';
-import { calculateWaveStats } from '../waves/wave-metadata.js';
+import { WaveBuilder, type DeploymentOrderConflict, type Wave, type WaveResult } from '../waves/wave-builder.js';
 import { hydrateWaveActionScripts, mergeWaveActionRules, WaveActionPlanner } from '../waves/wave-action-planner.js';
+import { getExecutionGraph } from '../dependencies/reference-resolution.js';
+import type { ReferenceResolutionProvider } from '../types/reference-resolution.js';
+import { resolveAnalysisReferences } from './reference-resolution-service.js';
 
 export type ProjectAnalysisAIContext = {
   enabled: boolean;
@@ -54,6 +50,7 @@ export type ProjectAnalysisResult = {
 };
 
 export type ProjectAnalysisBuildOptions = {
+  targetOrg?: string;
   sourcePath?: string;
   useAI?: boolean;
   orgType?: string;
@@ -63,6 +60,7 @@ export type ProjectAnalysisBuildOptions = {
 };
 
 type ProjectAnalysisServiceDependencies = {
+  referenceProvider?: ReferenceResolutionProvider;
   scanner?: MetadataScannerService;
   createInferenceService?: (baseDir: string) => Pick<DependencyInferenceService, 'inferDependencies'>;
   createPriorityService?: (baseDir: string) => AgentforcePriorityService;
@@ -72,6 +70,7 @@ type ProjectAnalysisServiceDependencies = {
 };
 
 export class ProjectAnalysisService {
+  private readonly referenceProvider?: ReferenceResolutionProvider;
   private readonly scanner: MetadataScannerService;
   private readonly createInferenceService: NonNullable<ProjectAnalysisServiceDependencies['createInferenceService']>;
   private readonly createPriorityService: NonNullable<ProjectAnalysisServiceDependencies['createPriorityService']>;
@@ -80,6 +79,7 @@ export class ProjectAnalysisService {
   private readonly waveActionPlanner: Pick<WaveActionPlanner, 'plan'>;
 
   public constructor(dependencies: ProjectAnalysisServiceDependencies = {}) {
+    this.referenceProvider = dependencies.referenceProvider;
     this.scanner = dependencies.scanner ?? new MetadataScannerService();
     this.createInferenceService =
       dependencies.createInferenceService ??
@@ -130,10 +130,20 @@ export class ProjectAnalysisService {
     const hasCommitScope =
       (options.commitScope?.commits?.length ?? 0) > 0 || options.commitScope?.manifestPath !== undefined;
     if (hasCommitScope) {
+      const localReferences = new Set(dependencyResult.graph.keys());
       const scoped = await this.commitScopeService.apply(scanResult, options.commitScope);
       scanResult.components = scoped.scanResult.components;
       scanResult.dependencyResult = scoped.scanResult.dependencyResult;
       dependencyResult = scoped.scanResult.dependencyResult;
+      dependencyResult.scopeExcludedLocalReferences = [
+        ...new Set(
+          [...dependencyResult.graph.values()].flatMap((references) =>
+            [...references].filter(
+              (reference) => localReferences.has(reference) && !dependencyResult.graph.has(reference)
+            )
+          )
+        ),
+      ].sort();
       commitScope = scoped.summary;
       messages.logs.push(
         [
@@ -144,25 +154,23 @@ export class ProjectAnalysisService {
       );
     }
 
+    dependencyResult = await resolveAnalysisReferences(dependencyResult, {
+      targetOrg: options.targetOrg,
+      apiVersion: scanResult.apiVersion ?? '67.0',
+      provider: this.referenceProvider,
+    });
+    scanResult.dependencyResult = dependencyResult;
     const waveBuilder = new WaveBuilder({
       dependencyEdges: dependencyResult.edges,
     });
-    const stageConflicts = options.explainStageConflicts ? collectDeploymentOrderConflicts(dependencyResult.graph) : [];
-    let waveResult =
-      stageConflicts.length > 0
-        ? {
-            waves: [],
-            totalComponents: dependencyResult.graph.size,
-            unplacedComponents: [...dependencyResult.graph.keys()].sort(),
-            circularDependencies: [],
-            stats: calculateWaveStats([]),
-          }
-        : waveBuilder.generateWaves(dependencyResult.graph);
+    // Type stages rank ready candidates; references, not stage inversions,
+    // determine whether a deployment is executable.
+    let waveResult = waveBuilder.generateWaves(getExecutionGraph(dependencyResult));
     let orderedWaves = getWavesInExecutionOrder(waveResult);
     let priorityOverrides: Record<string, PriorityOverride> = {};
     let aiContext: ProjectAnalysisAIContext | undefined;
 
-    if (options.useAI && stageConflicts.length === 0) {
+    if (options.useAI) {
       messages.logs.push('  🤖 Using AI priority weighting for wave ordering...');
       const priorityService = this.createPriorityService(options.sourcePath ?? process.cwd());
       const aiWaveGenerator = new AIEnhancedPriorityWaveGenerator({
@@ -229,7 +237,6 @@ export class ProjectAnalysisService {
       aiContext,
       commitScope,
       messages,
-      stageConflicts: stageConflicts.length > 0 ? stageConflicts : undefined,
     };
   }
 

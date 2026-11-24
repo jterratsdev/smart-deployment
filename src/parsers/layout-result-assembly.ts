@@ -19,6 +19,7 @@ export function assembleLayoutResult(
     customButtons: actionAnalysis.customButtons,
     visualforcePages: referenceAnalysis.visualforcePages,
     fields: referenceAnalysis.fields,
+    fieldReferences: referenceAnalysis.fieldReferences,
     relatedLists: [...new Set(relatedListNames)],
     quickActions: actionAnalysis.quickActions,
     canvasApps: referenceAnalysis.canvasApps,

@@ -200,6 +200,7 @@ export default class Start extends SfCommand<StartResult> {
 
       reportLog('📊 Analyzing metadata...');
       const activeContext = await deploymentContextService.buildContext({
+        targetOrg: this.getTargetOrgIdentifier(flags['target-org']),
         sourcePath,
         useAI: Boolean(flags['use-ai']),
         orgType: typeof flags['org-type'] === 'string' ? flags['org-type'] : undefined,
@@ -215,6 +216,7 @@ export default class Start extends SfCommand<StartResult> {
           currentContext: activeContext,
           buildContext: async (rollbackSourcePath) =>
             deploymentContextService.buildContext({
+              targetOrg: this.getTargetOrgIdentifier(flags['target-org']),
               sourcePath: rollbackSourcePath,
               useAI: Boolean(flags['use-ai']),
               orgType: typeof flags['org-type'] === 'string' ? flags['org-type'] : undefined,

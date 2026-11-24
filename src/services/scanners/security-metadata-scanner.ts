@@ -17,14 +17,14 @@ export async function parseProfileComponent(filePath: string): Promise<MetadataC
 
   const deps = new Set<string>();
   const optionalDependencies = new Set<string>();
-  addAll(deps, parsed.dependencies.objects);
-  addAll(deps, parsed.dependencies.fields);
+  addAll(deps, parsed.dependencies.objects, 'CustomObject');
+  addAll(deps, parsed.dependencies.fields, 'CustomField');
   addAll(deps, parsed.dependencies.apexClasses, 'ApexClass');
   addAll(deps, parsed.dependencies.layouts, 'Layout');
   addAll(deps, parsed.dependencies.visualforcePages, 'VisualforcePage');
   addAll(deps, parsed.dependencies.recordTypes, 'RecordType');
   addAll(deps, parsed.dependencies.applications, 'LightningApp');
-  addAll(deps, parsed.dependencies.tabs);
+  addAll(deps, parsed.dependencies.tabs, 'CustomTab');
   addAll(deps, parsed.dependencies.customPermissions, 'CustomPermission');
   addAll(deps, parsed.dependencies.customMetadataTypes, 'CustomMetadata');
   addAll(deps, parsed.dependencies.flows, 'Flow');
@@ -33,7 +33,7 @@ export async function parseProfileComponent(filePath: string): Promise<MetadataC
   addAll(optionalDependencies, parsed.optionalDependencies.layouts, 'Layout');
   addAll(optionalDependencies, parsed.optionalDependencies.visualforcePages, 'VisualforcePage');
   addAll(optionalDependencies, parsed.optionalDependencies.applications, 'LightningApp');
-  addAll(optionalDependencies, parsed.optionalDependencies.tabs);
+  addAll(optionalDependencies, parsed.optionalDependencies.tabs, 'CustomTab');
 
   return {
     name: profileName,
@@ -52,13 +52,13 @@ export async function parsePermissionSetComponent(filePath: string): Promise<Met
 
   const deps = new Set<string>();
   const optionalDependencies = new Set<string>();
-  addAll(deps, parsed.dependencies.objects);
-  addAll(deps, parsed.dependencies.fields);
+  addAll(deps, parsed.dependencies.objects, 'CustomObject');
+  addAll(deps, parsed.dependencies.fields, 'CustomField');
   addAll(deps, parsed.dependencies.apexClasses, 'ApexClass');
   addAll(deps, parsed.dependencies.visualforcePages, 'VisualforcePage');
   addAll(deps, parsed.dependencies.customPermissions, 'CustomPermission');
   addAll(deps, parsed.dependencies.applications, 'LightningApp');
-  addAll(deps, parsed.dependencies.tabs);
+  addAll(deps, parsed.dependencies.tabs, 'CustomTab');
   addAll(deps, parsed.dependencies.customMetadataTypes, 'CustomMetadata');
   addAll(deps, parsed.dependencies.flows, 'Flow');
   addAll(deps, parsed.dependencies.externalDataSources);
@@ -66,7 +66,7 @@ export async function parsePermissionSetComponent(filePath: string): Promise<Met
   addAll(deps, parsed.dependencies.recordTypes, 'RecordType');
   addAll(optionalDependencies, parsed.optionalDependencies.visualforcePages, 'VisualforcePage');
   addAll(optionalDependencies, parsed.optionalDependencies.applications, 'LightningApp');
-  addAll(optionalDependencies, parsed.optionalDependencies.tabs);
+  addAll(optionalDependencies, parsed.optionalDependencies.tabs, 'CustomTab');
 
   return {
     name: permSetName,

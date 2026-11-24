@@ -1,0 +1,36 @@
+import type { DependencyGraph, NodeId } from './dependency.js';
+
+/** Structured source facts; execution policy must also verify provenance and constraints. */
+export type MetadataDependencyRelation = 'view-override' | 'page-component' | 'aura-controller' | 'schema-reference';
+
+export type ExecutionConstraint =
+  | 'must-exist-before'
+  | 'same-transaction-allowed'
+  | 'activation-after'
+  | 'runtime-only'
+  | 'unknown';
+export type ReferenceEvidence = {
+  resolver: string;
+  source: string;
+  observedAt: string;
+  apiVersion: string;
+  orgId?: string;
+  principal?: string;
+  completeness: 'positive-only' | 'authoritative';
+};
+export type ReferenceResolution = {
+  reference: NodeId;
+  status: 'platform-contract' | 'target-present' | 'target-missing' | 'target-unknown' | 'ambiguous';
+  reason: string;
+  evidence?: ReferenceEvidence;
+  readiness?: 'active' | 'inactive' | 'unknown';
+};
+export type ReferenceResolutionReport = {
+  target?: ReferenceTargetContext;
+  observations: ReferenceResolution[];
+};
+export type ReferenceTargetContext = { orgId: string; principal: string; apiVersion: string };
+export type ReferenceResolutionProvider = {
+  resolve(references: readonly NodeId[], targetOrg: string, apiVersion: string): Promise<ReferenceResolutionReport>;
+};
+export type ExecutionProjection = { graph: DependencyGraph; resolutions: ReferenceResolutionReport };

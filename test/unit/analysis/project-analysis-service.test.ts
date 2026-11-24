@@ -1,4 +1,6 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import * as path from 'node:path';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
@@ -22,7 +24,114 @@ function buildScanResult(components: MetadataComponent[]): ScanResult {
 }
 
 describe('ProjectAnalysisService', () => {
-  it('explains a stage conflict without producing executable waves', async () => {
+  it('keeps excluded local prerequisites blocked despite positive target evidence', async () => {
+    const projectRoot = await mkdtemp(path.join(tmpdir(), 'analysis-scope-'));
+    try {
+      await writeFile(
+        path.join(projectRoot, 'scope.json'),
+        JSON.stringify({ scope: { includedComponents: ['ApexClass:A'] } })
+      );
+      const scanResult = buildScanResult(
+        ['A', 'B'].map((name) => ({
+          type: 'ApexClass',
+          name,
+          filePath: path.join(projectRoot, `${name}.cls`),
+          dependencies: new Set(name === 'A' ? ['ApexClass:B', 'CustomField:Account.Name'] : []),
+          dependents: new Set<string>(),
+          priorityBoost: 0,
+        }))
+      );
+      scanResult.projectRoot = projectRoot;
+      const requests: string[][] = [];
+      const target = { orgId: 'org-one', principal: 'user-one', apiVersion: '61.0' };
+      const service = new ProjectAnalysisService({
+        scanner: { scan: async () => scanResult } as never,
+        referenceProvider: {
+          resolve: async (references) => {
+            requests.push([...references]);
+            return {
+              target,
+              observations: ['ApexClass:B', 'CustomField:Account.Name'].map((reference) => ({
+                reference,
+                status: 'target-present',
+                reason: 'Present in target',
+                evidence: {
+                  ...target,
+                  resolver: 'describe',
+                  source: 'target-inventory',
+                  observedAt: new Date().toISOString(),
+                  completeness: 'positive-only',
+                },
+              })),
+            };
+          },
+        },
+      });
+
+      const analysis = await service.buildAnalysis({
+        targetOrg: 'alias',
+        commitScope: { manifestPath: 'scope.json' },
+      });
+      const result = analysis.scanResult.dependencyResult;
+      expect(analysis.commitScope?.includedComponents).to.deep.equal(['ApexClass:A']);
+      expect(result.scopeExcludedLocalReferences).to.deep.equal(['ApexClass:B']);
+      expect(requests).to.deep.equal([['CustomField:Account.Name']]);
+      expect([...result.executionGraph!.get('ApexClass:A')!]).to.deep.equal(['ApexClass:B']);
+      expect(result.graph.get('ApexClass:A')).to.include('ApexClass:B');
+      expect(
+        result.referenceResolutions?.observations.find((entry) => entry.reference === 'ApexClass:B')
+      ).to.deep.include({ status: 'target-unknown' });
+      expect(analysis.waveResult.unplacedComponents).to.include('ApexClass:A');
+    } finally {
+      await rm(projectRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('schedules verified external references without erasing source edges', async () => {
+    const scanResult = buildScanResult([
+      {
+        type: 'ApexClass',
+        name: 'Consumer',
+        filePath: '/tmp/Consumer.cls',
+        dependencies: new Set(['CustomField:Account.Name']),
+        dependents: new Set(),
+        priorityBoost: 0,
+      },
+    ]);
+    let calls = 0;
+    const target = { orgId: 'org-one', principal: 'user-one', apiVersion: '61.0' };
+    const service = new ProjectAnalysisService({
+      scanner: { scan: async () => scanResult } as never,
+      referenceProvider: {
+        resolve: async () => {
+          calls++;
+          return {
+            target,
+            observations: [
+              {
+                reference: 'CustomField:Account.Name',
+                status: 'target-present',
+                reason: 'Target describe',
+                evidence: {
+                  ...target,
+                  resolver: 'describe',
+                  source: 'describe:Account',
+                  observedAt: new Date().toISOString(),
+                  completeness: 'positive-only',
+                },
+              },
+            ],
+          };
+        },
+      },
+    });
+    expect((await service.buildAnalysis()).waveResult.unplacedComponents).to.include('ApexClass:Consumer');
+    expect(calls).to.equal(0);
+    expect((await service.buildAnalysis({ targetOrg: 'alias' })).waveResult.unplacedComponents).to.be.empty;
+    expect(calls).to.equal(1);
+    expect(scanResult.dependencyResult.graph.get('ApexClass:Consumer')).to.include('CustomField:Account.Name');
+  });
+  it('plans object overrides as co-deployment units in normal and explain modes', async () => {
     const scanResult = buildScanResult([
       {
         name: 'Tour__c',
@@ -44,26 +153,11 @@ describe('ProjectAnalysisService', () => {
     const service = new ProjectAnalysisService({ scanner: { scan: async () => scanResult } as never });
 
     const analysis = await service.buildAnalysis({ explainStageConflicts: true });
-    expect(analysis.orderedWaves).to.deep.equal([]);
-    expect(analysis.waveResult.unplacedComponents).to.deep.equal([
-      'CustomObject:Tour__c',
-      'FlexiPage:Tour_Record_Page',
-    ]);
-    expect(analysis.stageConflicts).to.deep.equal([
-      {
-        component: 'CustomObject:Tour__c',
-        dependency: 'FlexiPage:Tour_Record_Page',
-        componentStage: 1,
-        dependencyStage: 6,
-      },
-    ]);
+    expect(analysis.orderedWaves[0].components).to.have.members(['CustomObject:Tour__c', 'FlexiPage:Tour_Record_Page']);
+    expect(analysis.waveResult.unplacedComponents).to.be.empty;
+    expect(analysis.stageConflicts).to.equal(undefined);
     expect(scanResult.dependencyResult.graph.get('CustomObject:Tour__c')).to.include('FlexiPage:Tour_Record_Page');
-    try {
-      await service.buildAnalysis();
-      expect.fail('Executable analysis must reject the conflict');
-    } catch (error) {
-      expect((error as Error).message).to.include('Deployment-order conflict');
-    }
+    expect((await service.buildAnalysis()).orderedWaves).to.deep.equal(analysis.orderedWaves);
   });
 
   it('builds analysis results without AI enrichment', async () => {

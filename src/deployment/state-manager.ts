@@ -63,11 +63,13 @@ export type DeploymentState = {
       maximumDelayMs: number;
     };
     contextOptions?: {
+      targetOrg?: string;
       useAI?: boolean;
       orgType?: string;
       industry?: string;
       commitScope?: CommitScopeOptions;
     };
+    referenceResolutions?: import('../types/reference-resolution.js').ReferenceResolutionReport;
   };
   cycleRemediation?: CycleRemediationState;
   metadata?: Record<string, unknown>;
