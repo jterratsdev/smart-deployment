@@ -60,5 +60,14 @@
     "approvalScope": "content only, not human workflow gate",
     "findings": [],
     "scope": "new resume guide and changed ci-publish/public-contract sections; unrelated historical document content not recertified"
+  },
+  "localDelivery": {
+    "workflow": "wf-1795539837677-d61b1d",
+    "workflowStatus": "done",
+    "rootTaskStatus": "done",
+    "review": "setup-agents-review-1795561227355-fd52ed",
+    "approval": "human native-dialog confirmed",
+    "releaseChecks": "passed",
+    "scope": "Local commits only; no push, tag, publication, live org deployment or GitHub issue closure."
   }
 }
