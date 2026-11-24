@@ -93,7 +93,7 @@ export default class CiPublish extends SfCommand<CiPublishResult> {
     }
 
     const result = await this.finalizeReleaseReport(resultPlan, execution);
-    if (executionFailure) this.error(executionFailure);
+    if (executionFailure) this.error(executionFailure, { exit: execution?.exitCode ?? 1 });
     return result;
   }
 

@@ -27,7 +27,7 @@ type CiPublishCommandTestDouble = {
   parse: () => Promise<ParseResult>;
   log: (message?: string) => void;
   warn: (message?: string | Error) => void;
-  error: (message: string) => never;
+  error: (message: string, options?: { exit?: number }) => never;
 };
 
 function plan(overrides: Partial<SpecialDeploymentPlan> = {}): SpecialDeploymentPlan {
@@ -185,12 +185,13 @@ describe('CiPublishCommand', () => {
         completedPhases: [],
         skippedPhases: [],
         failedPhase: 'agentforce-publish',
-        exitCode: 1,
+        exitCode: 17,
         errors: ['Agentforce publish failed.'],
         commands: [],
       };
     };
 
+    let reportedExit: number | undefined;
     const command = new CiPublish([], {} as never);
     (command as unknown as CiPublishCommandTestDouble).parse = async () => ({
       flags: { 'dry-run': false, 'auto-activate': false },
@@ -203,7 +204,8 @@ describe('CiPublishCommand', () => {
     });
     (command as unknown as CiPublishCommandTestDouble).log = () => undefined;
     (command as unknown as CiPublishCommandTestDouble).warn = () => undefined;
-    (command as unknown as CiPublishCommandTestDouble).error = (message: string) => {
+    (command as unknown as CiPublishCommandTestDouble).error = (message: string, options) => {
+      reportedExit = options?.exit;
       throw new Error(message);
     };
 
@@ -219,6 +221,7 @@ describe('CiPublishCommand', () => {
     ) as { outcome: string; phases: Array<{ id: string; status: string }> };
     expect(thrownError?.message).to.equal('Agentforce publish failed.');
     expect(report.outcome).to.equal('failed');
+    expect(reportedExit).to.equal(17);
     expect(report.phases.find((phase) => phase.id === 'agentforce-publish')).to.deep.include({
       id: 'agentforce-publish',
       status: 'failed',
