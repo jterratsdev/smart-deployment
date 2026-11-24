@@ -1,0 +1,18 @@
+{
+  "summary": "Diagnose deployment environment readiness without changing the project.",
+  "description": "Checks Node, Salesforce CLI, project packages, configuration, API evidence, Git root and report permissions. Target access is checked only with --target-org. Exit code is 1 for failures and 0 for pass or warning. This does not validate dependencies or publish/activate agents.",
+  "examples": [
+    "<%= config.bin %> <%= command.id %> --source-path . --json",
+    "<%= config.bin %> <%= command.id %> --target-org my-org"
+  ],
+  "flags.source-path.summary": "Salesforce project or nested source directory.",
+  "flags.target-org.summary": "Authenticated org alias or username whose access should be verified.",
+  "checks.node": "Node runtime",
+  "checks.sf": "Salesforce CLI",
+  "checks.project": "Salesforce project and package directories",
+  "checks.config": "Deployment configuration",
+  "checks.api": "API version consistency and capability evidence",
+  "checks.git": "Git and project root alignment",
+  "checks.reports": "Report destination permissions",
+  "checks.target": "Target org access"
+}
