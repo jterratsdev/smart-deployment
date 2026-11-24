@@ -9,10 +9,17 @@ import type {
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
 
+import {
+  createTargetMetadataObserver,
+  isTargetMetadataType,
+  type TargetMetadataLister,
+} from './target-metadata-inventory.js';
+
 type ObjectDescription = { name: string; fields: Array<{ name: string }> };
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 export type TargetReferenceConnection = {
   identity(): Promise<{ orgId: string; principal: string }>;
+  listMetadata?: TargetMetadataLister;
   describe(objectName: string): Promise<ObjectDescription>;
   tabs(): Promise<Array<{ name: string }>>;
   matchingRules(): Promise<{ records: MatchingRuleRecord[]; done: boolean }>;
@@ -30,6 +37,7 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
       const identity = await connection.identity();
       return { orgId: identity.organization_id, principal: identity.user_id };
     },
+    listMetadata: async (type) => connection.metadata.list([{ type }], apiVersion),
     describe: async (objectName) => connection.describe(objectName),
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
     matchingRules: async (): Promise<{ records: MatchingRuleRecord[]; done: boolean }> => {
@@ -129,6 +137,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     queries: readonly ReferenceQuery[],
     target: ReferenceTargetContext
   ): Promise<ReferenceResolution[]> {
+    const observeMetadata = createTargetMetadataObserver(connection.listMetadata?.bind(connection));
     const descriptions = new Map<string, Promise<ObjectDescription | undefined>>();
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
@@ -148,6 +157,13 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
           );
         return this.schemaObservation(query, await descriptions.get(query.owner), target);
       }
+      if (isTargetMetadataType(query.kind))
+        return observeMetadata(
+          query.reference,
+          query.kind,
+          query.name,
+          this.evidence(target, `MetadataAPI:listMetadata:${query.kind}`)
+        );
       if (query.kind === 'CustomTab') return this.tabObservation(query, await tabs, target);
       if (query.kind === 'MatchingRule') return this.ruleObservation(query, await rules, target);
       return unknown(query.reference, 'No target resolver is registered for this reference kind.');
