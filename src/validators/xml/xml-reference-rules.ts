@@ -1,3 +1,4 @@
+import type { XmlElement } from './xml-document.js';
 import type { ValidationResult } from './xml-validation-types.js';
 
 const RESERVED_KEYWORDS = new Set([
@@ -117,31 +118,28 @@ const RESERVED_KEYWORDS = new Set([
   'while',
 ]);
 
-export function validateReferences(content: string, result: ValidationResult): void {
-  const patterns = [
-    { regex: /<field>([^<]+)<\/field>/g, type: 'field' },
-    { regex: /<object>([^<]+)<\/object>/g, type: 'object' },
-    { regex: /<class>([^<]+)<\/class>/g, type: 'class' },
-  ];
+export function validateReferences(document: XmlElement, result: ValidationResult): void {
+  for (const child of document.children) {
+    validateReferences(child, result);
+    if (['field', 'object', 'class'].includes(child.name)) {
+      const reference = child.text;
+      const type = child.name;
 
-  for (const pattern of patterns) {
-    const matches = [...content.matchAll(pattern.regex)];
-
-    for (const match of matches) {
-      const reference = match[1];
-
-      if (!/^[a-zA-Z][a-zA-Z0-9_]*(__c)?$/.test(reference)) {
+      const namePattern =
+        type === 'field' ? /^[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)?$/ : /^[a-zA-Z][a-zA-Z0-9_]*$/;
+      if (!namePattern.test(reference)) {
         result.errors.push({
           type: 'reference',
-          message: `Invalid ${pattern.type} name: ${reference}`,
+          message: `Invalid ${type} name: ${reference}`,
           severity: 'warning',
         });
       }
 
-      if (RESERVED_KEYWORDS.has(reference.toLowerCase())) {
+      // Apex keywords do not constrain metadata identifiers such as Case or Type.
+      if (type === 'class' && RESERVED_KEYWORDS.has(reference.toLowerCase())) {
         result.errors.push({
           type: 'reference',
-          message: `Reserved keyword used as ${pattern.type} name: ${reference}`,
+          message: `Reserved keyword used as ${type} name: ${reference}`,
           severity: 'error',
         });
       }
@@ -149,16 +147,8 @@ export function validateReferences(content: string, result: ValidationResult): v
   }
 }
 
-export function generateSuggestions(result: ValidationResult, maxApiVersion: number): void {
+export function generateSuggestions(result: ValidationResult): void {
   for (const error of result.errors) {
-    if (error.type === 'version' && error.message.includes('too old')) {
-      result.suggestions.push({
-        issue: error.message,
-        fix: `Update API version to ${maxApiVersion}`,
-        autoFixable: true,
-      });
-    }
-
     if (error.type === 'reference' && error.message.includes('Invalid')) {
       const match = error.message.match(/: (.+)$/);
       if (!match) {

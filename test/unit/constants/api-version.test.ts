@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import { describe, it } from 'mocha';
 import {
   MIN_API_VERSION,
   RECOMMENDED_API_VERSION,
@@ -87,8 +88,8 @@ describe('validateApiVersion', () => {
     });
   });
 
-  describe('governance enforcement', () => {
-    it('should enforce modernization by rejecting old versions', () => {
+  describe('legacy opt-in governance compatibility', () => {
+    it('preserves historical results without claiming runtime enforcement', () => {
       const legacyVersions = [35.0, 36.0, 37.0, 38.0, 39.0];
 
       legacyVersions.forEach((version) => {
@@ -96,6 +97,7 @@ describe('validateApiVersion', () => {
         expect(result.valid).to.be.false;
         expect(result.level).to.equal('error');
         expect(result.message).to.include('minimum supported version');
+        expect(result.message).to.include('legacy opt-in policy');
       });
     });
 
@@ -114,15 +116,16 @@ describe('getApiVersionRequirements', () => {
     expect(message).to.include('40');
     expect(message).to.include('67');
     expect(message).to.include('sfdx-project.json');
-    expect(message).to.include('Why this requirement?');
+    expect(message).to.include('not runtime connection or component validation');
   });
 
   it('should explain retirement of old versions', () => {
     const message = getApiVersionRequirements();
 
     expect(message).to.include('21.0-30.0');
-    expect(message).to.include('retiring');
-    expect(message).to.include('June 2025');
+    expect(message).to.include('were retired');
+    expect(message).to.include('Summer 2025');
+    expect(message).to.include('component version settings are separate');
   });
 
   it('should provide update instructions', () => {
@@ -133,19 +136,12 @@ describe('getApiVersionRequirements', () => {
   });
 });
 
-describe('API Version Governance', () => {
-  it('should help orgs with poor governance modernize', () => {
-    // This plugin's purpose is to enforce best practices
-    // By requiring API 40.0+, we force orgs to:
-    // 1. Update to modern Salesforce features
-    // 2. Avoid deprecated APIs
-    // 3. Follow recommended patterns
-
-    const poorGovernanceVersion = 33.0; // Old, unmaintained org
-    const result = validateApiVersion(poorGovernanceVersion);
+describe('Legacy API Version Governance', () => {
+  it('keeps legacy rejection separate from Salesforce support claims', () => {
+    const result = validateApiVersion(33.0);
 
     expect(result.valid).to.be.false;
-    expect(result.message).to.include('modern features');
+    expect(result.message).to.include('does not determine whether Salesforce supports');
   });
 
   it('should provide clear path to compliance', () => {

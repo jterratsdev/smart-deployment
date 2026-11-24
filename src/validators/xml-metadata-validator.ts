@@ -12,11 +12,12 @@
  */
 
 import { promises as fs } from 'node:fs';
-import { MIN_API_VERSION, RECOMMENDED_API_VERSION } from '../constants/api-version.js';
 import { getLogger } from '../utils/logger.js';
+import { validateComponentApiVersion } from './xml/xml-api-version-rules.js';
 import { generateSuggestions, validateReferences } from './xml/xml-reference-rules.js';
 import { formatValidationReport } from './xml/xml-report-formatter.js';
-import { validateSchema } from './xml/xml-schema-rules.js';
+import { parseXmlDocument } from './xml/xml-document.js';
+import { detectMetadataType, validateSchema } from './xml/xml-schema-rules.js';
 export type {
   ValidationError,
   ValidationResult,
@@ -31,9 +32,6 @@ const logger = getLogger('XmlMetadataValidator');
  * @ac US-091-AC-1: Validate XML syntax
  */
 export class XmlMetadataValidator {
-  private readonly minApiVersion = MIN_API_VERSION;
-  private readonly maxApiVersion = RECOMMENDED_API_VERSION;
-
   /**
    * @ac US-091-AC-1: Validate XML syntax
    * @ac US-091-AC-5: Report validation errors with line numbers
@@ -53,20 +51,27 @@ export class XmlMetadataValidator {
     try {
       const content = await fs.readFile(filePath, 'utf-8');
 
-      // 1. Validate XML syntax
-      this.validateXmlSyntax(content, result);
+      const document = parseXmlDocument(content, result);
+      if (!document) {
+        result.isValid = false;
+        return result;
+      }
 
-      // 2. Validate against Salesforce schema
-      validateSchema(content, filePath, result);
-
-      // 3. Check API version
-      this.validateApiVersion(content, result);
-
-      // 4. Validate field references
-      validateReferences(content, result);
+      // These are selected local checks, not full Salesforce XSD validation.
+      const metadataType = detectMetadataType(filePath);
+      if (metadataType !== 'Unknown') {
+        validateSchema(document, filePath, result);
+        const apiVersion = document.children.find((child) => child.name === 'apiVersion')?.text;
+        if (apiVersion !== undefined || metadataType === 'ApexClass' || metadataType === 'ApexTrigger') {
+          const versionValidation = validateComponentApiVersion(apiVersion);
+          result.errors.push(...versionValidation.errors);
+          result.warnings.push(...versionValidation.warnings);
+        }
+        validateReferences(document, result);
+      }
 
       // 5. Generate suggestions
-      generateSuggestions(result, this.maxApiVersion);
+      generateSuggestions(result);
 
       result.isValid = result.errors.filter((e) => e.severity === 'error').length === 0;
 
@@ -87,101 +92,6 @@ export class XmlMetadataValidator {
       });
 
       return result;
-    }
-  }
-
-  /**
-   * @ac US-091-AC-1: Validate XML syntax
-   * Validate XML is well-formed
-   */
-  private validateXmlSyntax(content: string, result: ValidationResult): void {
-    // Basic XML validation
-    const lines = content.split('\n');
-
-    // Check for XML declaration
-    if (!content.trim().startsWith('<?xml')) {
-      result.errors.push({
-        type: 'syntax',
-        message: 'Missing XML declaration',
-        line: 1,
-        severity: 'warning',
-      });
-    }
-
-    // Check for balanced tags
-    const openTags: string[] = [];
-    const tagRegex = /<\/?([a-zA-Z][a-zA-Z0-9_-]*)[^>]*>/g;
-
-    for (let i = 0; i < lines.length; i++) {
-      const currentLine = lines[i];
-      const tagMatches = [...currentLine.matchAll(tagRegex)];
-
-      for (const tagMatch of tagMatches) {
-        const fullTag = tagMatch[0];
-        const tagName = tagMatch[1];
-        const isClosing = fullTag.startsWith('</');
-
-        if (isClosing) {
-          if (openTags.length === 0 || openTags[openTags.length - 1] !== tagName) {
-            result.errors.push({
-              type: 'syntax',
-              message: `Unmatched closing tag: ${tagName}`,
-              line: i + 1,
-              severity: 'error',
-            });
-          } else {
-            openTags.pop();
-          }
-        } else if (!fullTag.endsWith('/>')) {
-          // Opening tag (not self-closing)
-          openTags.push(tagName);
-        }
-      }
-    }
-
-    if (openTags.length > 0) {
-      result.errors.push({
-        type: 'syntax',
-        message: `Unclosed tags: ${openTags.join(', ')}`,
-        line: lines.length,
-        severity: 'error',
-      });
-    }
-  }
-
-  /**
-   * @ac US-091-AC-3: Check API version compatibility
-   * Validate API version
-   */
-  private validateApiVersion(content: string, result: ValidationResult): void {
-    const versionMatch = content.match(/<apiVersion>(\d+(?:\.\d+)?)<\/apiVersion>/);
-
-    if (!versionMatch) {
-      result.warnings.push({
-        message: 'No API version specified',
-        suggestion: `Add <apiVersion>${this.maxApiVersion}</apiVersion>`,
-      });
-      return;
-    }
-
-    const version = parseFloat(versionMatch[1]);
-
-    if (version < this.minApiVersion) {
-      result.errors.push({
-        type: 'version',
-        message: `API version ${version} is too old (minimum: ${this.minApiVersion})`,
-        severity: 'error',
-      });
-    } else if (version > this.maxApiVersion) {
-      result.warnings.push({
-        message: `API version ${version} is newer than tested version ${this.maxApiVersion}`,
-        suggestion: `Consider using version ${this.maxApiVersion}`,
-      });
-    } else if (version < this.maxApiVersion - 5) {
-      result.warnings.push({
-        message: `API version ${version} is outdated`,
-        suggestion: `Consider updating to ${this.maxApiVersion}`,
-      });
     }
   }
 

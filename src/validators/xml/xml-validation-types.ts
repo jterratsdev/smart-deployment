@@ -30,6 +30,9 @@ export type MetadataValidationType =
   | 'ApexClass'
   | 'ApexTrigger'
   | 'CustomObject'
+  | 'CustomField'
+  | 'RecordType'
+  | 'WebLink'
   | 'Profile'
   | 'PermissionSet'
   | 'Unknown';

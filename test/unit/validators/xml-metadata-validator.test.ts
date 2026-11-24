@@ -76,22 +76,16 @@ describe('XmlMetadataValidator', () => {
 
       const result = await validator.validateFile(testFile);
 
-      // Should detect missing status field (schema validation)
-      // The validator checks for required fields in Apex metadata
-      const hasSchemaError = result.errors.some((e) => e.type === 'schema' && e.message.includes('status'));
-
-      // Verify the validator ran and detected schema issues
-      expect(result.errors).to.be.an('array');
-      expect(result.filePath).to.equal(testFile);
-
-      // Schema validation should catch missing required fields
-      if (hasSchemaError) {
-        expect(hasSchemaError).to.be.true;
-      }
+      expect(result.isValid).to.be.false;
+      expect(result.errors).to.deep.include({
+        type: 'schema',
+        message: 'Missing required field: status',
+        severity: 'error',
+      });
     });
 
     /** @ac US-091-AC-3: Check API version compatibility */
-    it('US-091-AC-3: should check API version compatibility', async () => {
+    it('US-091-AC-3: reports old component versions as advisory', async () => {
       const oldVersionXml = `<?xml version="1.0" encoding="UTF-8"?>
 <ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>30.0</apiVersion>
@@ -104,7 +98,9 @@ describe('XmlMetadataValidator', () => {
       const result = await validator.validateFile(testFile);
 
       const hasVersionError = result.errors.some((e) => e.type === 'version');
-      expect(hasVersionError).to.be.true;
+      expect(hasVersionError).to.be.false;
+      expect(result.isValid).to.equal(true);
+      expect(result.warnings.some((warning) => warning.message.includes('age alone does not block'))).to.equal(true);
     });
 
     it('accepts API 67 and warns for API 68 as newer than tested', async () => {
@@ -168,8 +164,8 @@ describe('XmlMetadataValidator', () => {
       expect(result.errors[0]).to.have.property('message');
     });
 
-    /** @ac US-091-AC-6: Suggest auto-fixes */
-    it('US-091-AC-6: should suggest auto-fixes', async () => {
+    /** @ac US-091-AC-6: Component version changes require manual review. */
+    it('US-091-AC-6: does not offer an automatic component version upgrade', async () => {
       const oldVersionXml = `<?xml version="1.0" encoding="UTF-8"?>
 <ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>30.0</apiVersion>
@@ -181,11 +177,9 @@ describe('XmlMetadataValidator', () => {
 
       const result = await validator.validateFile(testFile);
 
-      expect(result.suggestions).to.be.an('array');
-      if (result.suggestions.length > 0) {
-        expect(result.suggestions[0]).to.have.property('fix');
-        expect(result.suggestions[0]).to.have.property('autoFixable');
-      }
+      expect(result.suggestions).to.deep.equal([]);
+      expect(result.warnings[0].suggestion).to.include('regression-test any manual upgrade');
+      expect(await fs.readFile(testFile, 'utf-8')).to.equal(oldVersionXml);
     });
 
     it('should format validation report', async () => {

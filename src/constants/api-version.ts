@@ -1,37 +1,22 @@
 /**
- * Salesforce API Version Requirements
+ * Tested API baseline and legacy opt-in version policy.
  *
- * This plugin enforces a minimum API version to ensure:
- * - Compatibility with modern Salesforce features
- * - Avoidance of deprecated/retired API versions
- * - Better governance and best practices
+ * Component version settings preserve versioned behavior. Endpoint support is
+ * separate and must be established for the actual API and target org.
  *
  * @see https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/
  */
 
 /**
- * Minimum supported Salesforce API version.
+ * Legacy helper threshold retained for compatibility, not a Salesforce retirement
+ * floor. It is not applied to component XML or enforced on deployment connections.
  *
- * **Why 40.0?**
- * - Released in Winter '17 (8+ years of stability)
- * - API versions 21.0-30.0 are retiring in Summer '25 (June 2025)
- * - API versions 31.0-39.0 are likely candidates for future retirement
- * - Ensures compatibility with Lightning Experience and modern features
- * - Forces orgs to modernize and follow best practices
- *
- * **What gets retired with older versions:**
- * - Classic UI compatibility issues
- * - Missing Lightning Web Components support
- * - Older Flow versions
- * - Deprecated Aura framework features
- *
- * @constant
+ * @deprecated Do not use this value to establish component or endpoint support.
  */
 export const MIN_API_VERSION = 40.0;
 
 /**
- * Recommended API version (latest stable).
- * This should be updated with each Salesforce release.
+ * Plugin-tested API baseline, not a claim about the latest Salesforce release.
  *
  * Current tested version: Summer '26 = 67.0
  *
@@ -40,15 +25,19 @@ export const MIN_API_VERSION = 40.0;
 export const RECOMMENDED_API_VERSION = 67.0;
 
 /**
- * API versions that are officially deprecated (will be retired soon).
- * These versions will trigger warnings.
+ * Historical endpoint versions retired in Summer '25. Retained under the legacy
+ * export name for compatibility. This retirement does not invalidate API version
+ * settings on Apex classes, triggers, Visualforce pages, flows or process builders.
  *
  * Source: https://help.salesforce.com/s/articleView?id=000389618&type=1
  */
 export const DEPRECATED_API_VERSIONS = [21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0] as const;
 
 /**
- * Validate if an API version meets minimum requirements.
+ * Legacy opt-in governance helper; not used by runtime validation or deployment.
+ * Its results do not establish Salesforce component or endpoint compatibility.
+ *
+ * @deprecated Retained for callers of the former minimum-version policy.
  *
  * @param version - API version to validate (e.g., "59.0" or 59.0)
  * @returns Object with validation result and message
@@ -82,9 +71,9 @@ export function validateApiVersion(version: string | number): {
       valid: false,
       level: 'error',
       message:
-        `API version ${numVersion} is below the minimum supported version ${MIN_API_VERSION}. ` +
-        `Please update your sfdx-project.json to use API version ${RECOMMENDED_API_VERSION} or higher. ` +
-        'Older API versions lack support for modern features and may be retired soon.',
+        `API version ${numVersion} is below the minimum supported version ${MIN_API_VERSION} of this legacy opt-in policy. ` +
+        `Review sfdx-project.json against tested baseline ${RECOMMENDED_API_VERSION} before any update. ` +
+        'This result does not determine whether Salesforce supports a component or request endpoint.',
     };
   }
 
@@ -94,8 +83,8 @@ export function validateApiVersion(version: string | number): {
       valid: true,
       level: 'warning',
       message:
-        `API version ${numVersion} is officially deprecated and will be retired in Summer '25 (June 2025). ` +
-        `Please update to API version ${RECOMMENDED_API_VERSION} immediately to avoid disruption.`,
+        `API endpoint version ${numVersion} was retired in Summer '25. ` +
+        'Component version settings are a separate concern.',
     };
   }
 
@@ -108,35 +97,34 @@ export function validateApiVersion(version: string | number): {
       message:
         `API version ${numVersion} is ${Math.floor(
           versionsBehind
-        )} versions behind the latest (${RECOMMENDED_API_VERSION}). ` +
-        'Consider upgrading to access new features and ensure long-term compatibility.',
+        )} versions behind the tested baseline (${RECOMMENDED_API_VERSION}). ` +
+        'Review versioned behavior and test before any upgrade.',
     };
   }
 
   return {
     valid: true,
     level: 'ok',
-    message: `API version ${numVersion} is valid and up to date.`,
+    message: `API version ${numVersion} passes the legacy opt-in policy; target support is not established.`,
   };
 }
 
 /**
- * Get a user-friendly message about API version requirements.
+ * Describe the legacy opt-in helper without implying runtime enforcement.
+ *
+ * @deprecated Retained for compatibility with the former minimum-version policy.
  *
  * @returns Information string about version requirements
  */
 export function getApiVersionRequirements(): string {
   return (
-    `This plugin requires Salesforce API version ${MIN_API_VERSION} or higher.\n` +
-    `Recommended version: ${RECOMMENDED_API_VERSION}\n` +
+    `Legacy opt-in policy threshold: ${MIN_API_VERSION}.\n` +
+    `Plugin-tested baseline: ${RECOMMENDED_API_VERSION}.\n` +
     '\n' +
-    'Why this requirement?\n' +
-    '- API versions below 40.0 lack modern feature support\n' +
-    '- API versions 21.0-30.0 are retiring in June 2025\n' +
-    '- Newer versions provide better error messages and performance\n' +
-    '- Ensures compatibility with Lightning Experience\n' +
+    'This helper is not runtime connection or component validation.\n' +
+    'Endpoint versions 21.0-30.0 were retired in Summer 2025; component version settings are separate.\n' +
     '\n' +
-    'To update your API version, modify your sfdx-project.json:\n' +
+    'Review sfdx-project.json before changing its sourceApiVersion; regression-test component version changes:\n' +
     `"sourceApiVersion": "${RECOMMENDED_API_VERSION}"`
   );
 }
