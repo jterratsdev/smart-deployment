@@ -1,0 +1,584 @@
+{
+  "date": "2026-11-23",
+  "story": "SD-OPEN-ISSUES-20261123",
+  "scope": "Bounded local backlog slices; no push, issue closure or org mutation",
+  "issues": [
+    {
+      "issue": 270,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/270",
+      "status": "local-slice-implemented",
+      "implemented": "Scoped PermissionSet and two Flow regression excludes unrelated Apex.",
+      "remaining": "Original remote Failed result with zero counts still needs sanitized DeployResult reproduction."
+    },
+    {
+      "issue": 271,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/271",
+      "status": "local-slice-implemented",
+      "implemented": "Existing test catalog, testFor, references, configurable exact names; RunLocalTests fallback and persisted options.",
+      "remaining": "Live org verification; bounded parser is not an Apex compiler."
+    },
+    {
+      "issue": 272,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/272",
+      "status": "local-slice-implemented",
+      "implemented": "First-parent merge scope, NUL-safe Git paths, manifest diagnostics, Role and ValidationRule discovery.",
+      "remaining": "Relationship formulas remain limited by available schema; live scoped deployment not run."
+    },
+    {
+      "issue": 273,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/273",
+      "status": "local-slice-implemented",
+      "implemented": "Acyclic override page ordered before object; cyclic proven closure remains atomic.",
+      "remaining": "No new live-org deployment evidence."
+    },
+    {
+      "issue": 254,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/254",
+      "status": "local-slice-implemented",
+      "implemented": "Reusable synthetic API 66/67/68 Agentforce fixture with target evidence and wave integration.",
+      "remaining": "Dedicated opt-in live lifecycle harness and org matrix."
+    },
+    {
+      "issue": 255,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/255",
+      "status": "local-slice-implemented",
+      "implemented": "Exact observed Apex/Flow/prompt/bundle target inventory with per-run cache; unavailable or absent remains unknown.",
+      "remaining": "Confirmed-negative proof, special CI publish preflight integration and versioned resolution report."
+    },
+    {
+      "issue": 256,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/256",
+      "status": "local-slice-implemented",
+      "implemented": "Executor isolates published versions per run, returns version receipts, preserves failure exit and marks later phases skipped.",
+      "remaining": "Durable context-bound receipts, restart/resume policy and live activation evidence."
+    },
+    {
+      "issue": 257,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/257",
+      "status": "local-slice-implemented",
+      "implemented": "Registry-derived versioned catalog, schema, support table, completeness and drift validation.",
+      "remaining": "Support categories/lifecycle evidence remain distinct; no new platform certification."
+    },
+    {
+      "issue": 258,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/258",
+      "status": "local-slice-implemented",
+      "implemented": "Published additive release report 1.1 schema packaged with plugin, nested validation and contract inventory.",
+      "remaining": "Complete 2.0 command schemas, deprecation policy, generated snapshots and compatibility matrix."
+    },
+    {
+      "issue": 259,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/259",
+      "status": "local-slice-implemented",
+      "implemented": "Read-only doctor with stable JSON and Node/sf/project/config/API/Git/report/optional-target checks.",
+      "remaining": "Provider/plugin versions, canonical remote identity and external dependency checks."
+    },
+    {
+      "issue": 260,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/260",
+      "status": "local-slice-implemented",
+      "implemented": "Focused provider modules, typed planning contract and ordered factory; smaller orchestration and command helpers.",
+      "remaining": "Generalized execute/resume/rollback adapter contract and durable lifecycle state."
+    },
+    {
+      "issue": 261,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/261",
+      "status": "local-slice-implemented",
+      "implemented": "Redacts user identities, org IDs and absolute paths in report free text; preserves safe artifact references.",
+      "remaining": "Wave timing/retry/rollback/metric additions."
+    },
+    {
+      "issue": 262,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/262",
+      "status": "local-slice-implemented",
+      "implemented": "Criterion-level baseline audit and implementation/residual traceability persisted locally.",
+      "remaining": "Milestones remain open until their outcomes and live evidence are met; version number does not imply completion."
+    },
+    {
+      "issue": 108,
+      "url": "https://github.com/jterratsdev/smart-deployment/issues/108",
+      "status": "local-slice-implemented",
+      "implemented": "Typed offline catalogs for six locales; deterministic precedence and analyze progress/summary/error translation; JSON invariant tests.",
+      "remaining": "Other command/help/diagnostic surfaces and optional cached AI enrichment."
+    }
+  ],
+  "validation": {
+    "sourceCompile": "passed",
+    "testTypes": "passed",
+    "fullSuite": {
+      "passed": 2222,
+      "pending": 8,
+      "failed": 0
+    },
+    "unitSuite": {
+      "passed": 2129,
+      "failed": 0
+    },
+    "lint": "0 errors; existing and extraction warnings remain",
+    "researchGuard": "14 offline tests passed; independent review closed three blockers and resume boundary finding",
+    "commandSmoke": "doctor help and analyze locale help passed after regenerating local oclif manifest",
+    "liveOrg": "not run",
+    "generatorLimitation": "snapshot:generate and schema:generate not available via bin/dev.js; typed fixtures, schema validators, compile and CLI help used",
+    "postCommitUnitSuite": {
+      "passed": 2129,
+      "failed": 0
+    },
+    "formatRoundtrip": "Initial post-commit table drift failed; fixed in 0d600be and all four catalog checks passed after Prettier",
+    "linkCheck": {
+      "status": "failed",
+      "broken": 159,
+      "scanned": 295,
+      "note": "Global repository links include 403 responses from Salesforce and archived documentation; not claimed passing"
+    },
+    "codeAnalyzer": "Developer and QA report not-applicable for correction target set; not a full security certification"
+  },
+  "baselineAudit": {
+    "scope": "Read-only developer audit of ten open roadmap issues; no live org verification",
+    "issues": [
+      {
+        "issue": 254,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/254",
+        "status": "partial",
+        "evidenceFiles": [
+          "test/integration/agentforce-graph-waves.integration.test.ts",
+          "test/fixtures/golden-salesforce-corpus.ts",
+          "test/unit/parsers/ai-authoring-bundle-parser.test.ts"
+        ],
+        "criteria": [
+          {
+            "criterion": "Fixture exercises scanner, graph, waves, publish planning and validation",
+            "status": "partial",
+            "evidence": "Synthetic integration fixture covers Flow/function/plugin/bundles graph and wave order. It lacks combined Apex action + prompt template + external dependency lifecycle validation."
+          },
+          {
+            "criterion": "Live runs store sanitized results only",
+            "status": "missing",
+            "evidence": "No dedicated Agentforce live harness found under test/e2e or scripts."
+          },
+          {
+            "criterion": "Unsupported API/version combinations reported explicitly",
+            "status": "missing",
+            "evidence": "Current fixture pins API 67.0; no 66/67/68 matrix."
+          },
+          {
+            "criterion": "Normal CI deterministic without org",
+            "status": "implemented",
+            "evidence": "Scanner/graph integration fixture uses temporary local projects and no org."
+          }
+        ],
+        "nextLocalSlice": "Build reusable synthetic fixture for API 66/67/68 and offline integration matrix. Add explicitly opt-in live harness after lifecycle/state contract is ready.",
+        "externalBlockers": [
+          "Real lifecycle evidence requires an explicitly authorized disposable Agentforce-enabled org for each available API version."
+        ]
+      },
+      {
+        "issue": 255,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/255",
+        "status": "partial",
+        "evidenceFiles": [
+          "src/deployment/sf-target-reference-provider.ts",
+          "src/dependencies/reference-resolution.ts",
+          "src/deployment/special-deployment-target-lookup.ts",
+          "src/analysis/reference-resolution-service.ts"
+        ],
+        "criteria": [
+          {
+            "criterion": "Existing external dependencies do not block wave placement",
+            "status": "missing for Agentforce dependencies",
+            "evidence": "Target resolver only supports schema objects/fields, tabs and matching rules. ApexClass, Flow, GenAiPromptTemplate and AiAuthoringBundle yield unknown."
+          },
+          {
+            "criterion": "Confirmed missing blocks before publish with actionable diagnostics",
+            "status": "partial",
+            "evidence": "General unresolved graph blocks execution, but special CI publish lookup only checks evaluation subject and has boolean result."
+          },
+          {
+            "criterion": "Auth/network distinguishable from absence",
+            "status": "partial",
+            "evidence": "General target provider returns unknown; special evaluation lookup throws errors rather than typed missing/unknown result."
+          },
+          {
+            "criterion": "Results in versioned JSON output",
+            "status": "partial",
+            "evidence": "referenceResolutions persisted in analysis/plan but no explicit report schemaVersion in this contract."
+          }
+        ],
+        "nextLocalSlice": "Add injectable metadata-reference lookup with exact identities, per-run cache, present/missing/unknown states; integrate Agentforce references into analysis and CI publish preflight.",
+        "externalBlockers": [
+          "Live positive and confirmed-negative verification requires authorized org and sufficient metadata visibility; local adapter and contract tests are implementable now."
+        ]
+      },
+      {
+        "issue": 256,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/256",
+        "status": "partial",
+        "evidenceFiles": [
+          "src/deployment/special-deployment-plan.ts",
+          "src/deployment/special-deployment-executor.ts",
+          "test/unit/deployment/special-deployment-plan.test.ts",
+          "test/unit/deployment/special-deployment-executor.test.ts",
+          "src/reports/release-report-facts-factory.ts"
+        ],
+        "criteria": [
+          {
+            "criterion": "Changed bundles publish exactly once",
+            "status": "partial",
+            "evidence": "Planner dedupes changed bundle names and executor visits each command once per call. No persisted command receipt across retries/resume."
+          },
+          {
+            "criterion": "Activation explicit opt-in",
+            "status": "implemented",
+            "evidence": "autoActivate defaults false; activation placeholder resolved from publish output."
+          },
+          {
+            "criterion": "JSON/human reports identify publish/activate",
+            "status": "implemented",
+            "evidence": "Special phases feed common release-report fact factory and presenter."
+          },
+          {
+            "criterion": "Failure skips dependents and preserves underlying exit code",
+            "status": "partial",
+            "evidence": "Execution returns immediately with failedPhase/exitCode; later phases not executed. CLI this.error loses provider exit-code selection and result.skippedPhases does not enumerate later phases."
+          },
+          {
+            "criterion": "Deterministic resume after partial lifecycle failure",
+            "status": "missing",
+            "evidence": "publishedVersions Map only in executor memory and not cleared on reused execute calls; no lifecycle checkpoint input/persistence."
+          }
+        ],
+        "nextLocalSlice": "First prevent stale published version reuse and record remaining phases skipped on failure; then implement persisted per-command receipts/context-bound resume.",
+        "externalBlockers": ["Disposable org publish/activation smoke required for release evidence."]
+      },
+      {
+        "issue": 257,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/257",
+        "status": "partial",
+        "evidenceFiles": [
+          "src/types/metadata-capability.ts",
+          "src/analysis/metadata-capability-registry.ts",
+          "src/analysis/metadata-capability-definitions.ts",
+          "src/analysis/metadata-gap-analysis-service.ts",
+          "test/unit/analysis/metadata-capability-registry.test.ts"
+        ],
+        "criteria": [
+          {
+            "criterion": "Every discovered metadata type resolves one entry",
+            "status": "partial",
+            "evidence": "Registry resolves explicit definitions and aliases; unknown types deliberately remain unresolved. No scanner-completeness invariant found."
+          },
+          {
+            "criterion": "Support levels deterministic/heuristic/org-dependent/experimental",
+            "status": "partial",
+            "evidence": "Uses proven/partial/absent/not-applicable per capability, with evidence sources; does not expose requested support-level classification."
+          },
+          {
+            "criterion": "metadata gaps and generated docs share registry",
+            "status": "partial",
+            "evidence": "MetadataGapAnalysisService uses registry; no generated support-doc artifact/drift check found."
+          },
+          {
+            "criterion": "Detectable nondeployable types fail with guidance",
+            "status": "partial",
+            "evidence": "Data quality and OmniStudio explicit guard paths exist; no universal capability admission guard."
+          },
+          {
+            "criterion": "Versioned registry output schema",
+            "status": "missing",
+            "evidence": "API-version keys exist, but catalog output has no schemaVersion wrapper/schema."
+          }
+        ],
+        "nextLocalSlice": "Add versioned catalog DTO and registry-derived support report with completeness/generation tests; avoid claiming actual deployment proof from catalog entries.",
+        "externalBlockers": []
+      },
+      {
+        "issue": 258,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/258",
+        "status": "partial",
+        "evidenceFiles": [
+          "src/types/release-report.ts",
+          "test/unit/reports/release-report-builder.test.ts",
+          "test/e2e/release-report-installed-cli.e2e.test.ts",
+          "package.json",
+          "docs/cli-reference.md"
+        ],
+        "criteria": [
+          {
+            "criterion": "All automation commands versioned JSON schemas",
+            "status": "missing",
+            "evidence": "Release report 1.1 exists with additive compatibility test; general command JSON is unversioned and schemas directory absent."
+          },
+          {
+            "criterion": "Public provider interfaces documented/tested",
+            "status": "missing",
+            "evidence": "Provider plan interface is private to special-deployment-plan.ts."
+          },
+          {
+            "criterion": "Node/SF CLI/Metadata API matrices explicit",
+            "status": "partial",
+            "evidence": "Node engine and tested API baseline exist; no combined supported matrix."
+          },
+          {
+            "criterion": "Breaking change migration/deprecation history",
+            "status": "partial",
+            "evidence": "Known limitations documents behavior, no 2.0 migration artifact."
+          },
+          {
+            "criterion": "Representative 1.x contract fixtures",
+            "status": "partial",
+            "evidence": "Release-report test preserves schema 1.0 subset; not full command/provider surface."
+          },
+          {
+            "criterion": "RC installation/upgrade/rollback checklist",
+            "status": "partial",
+            "evidence": "Installed CLI E2E exists; no full 2.0 RC upgrade matrix."
+          }
+        ],
+        "nextLocalSlice": "Inventory public surfaces and freeze current fixtures first; add schemas incrementally, beginning with existing report v1.1. Defer declaring 2.0 stable until provider/lifecycle predecessor criteria verified.",
+        "externalBlockers": [
+          "Release readiness depends on issues 254\u2013261 and real supported-version installation evidence; local schemas/tests can proceed."
+        ]
+      },
+      {
+        "issue": 259,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/259",
+        "status": "missing",
+        "evidenceFiles": [
+          "src/commands/",
+          "src/scanner/sfdx-project-detector.ts",
+          "src/services/project-init-service.ts"
+        ],
+        "criteria": [
+          {
+            "criterion": "doctor stable pass/warn/fail IDs",
+            "status": "missing",
+            "evidence": "No doctor command/service registered."
+          },
+          {
+            "criterion": "Failures contain remediation",
+            "status": "missing",
+            "evidence": "No unified diagnostics output."
+          },
+          {
+            "criterion": "JSON no unstructured logs",
+            "status": "missing",
+            "evidence": "No doctor command contract."
+          },
+          {
+            "criterion": "Canonical repo/API drift detection",
+            "status": "missing",
+            "evidence": "Existing project scanner is not environment doctor."
+          },
+          {
+            "criterion": "Exit codes documented/tested",
+            "status": "missing",
+            "evidence": "No doctor command tests/messages/docs."
+          }
+        ],
+        "nextLocalSlice": "Implement injectable read-only environment diagnostic service plus thin doctor CLI, stable schemaVersion/status/check IDs, deterministic tests; target-org checks optional.",
+        "externalBlockers": []
+      },
+      {
+        "issue": 260,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/260",
+        "status": "partial",
+        "evidenceFiles": [
+          "src/deployment/special-deployment-plan.ts",
+          "src/deployment/special-deployment-executor.ts",
+          "src/deployment/omnistudio-channel-classifier.ts",
+          "test/unit/deployment/special-deployment-plan.test.ts"
+        ],
+        "criteria": [
+          {
+            "criterion": "Registry-driven provider selection",
+            "status": "partial",
+            "evidence": "Fixed provider array exists; each provider only has plan(context), private context type."
+          },
+          {
+            "criterion": "Agentforce/LWR/OmniStudio preserved behind contract",
+            "status": "partial",
+            "evidence": "Planning classes all live in 443-line module; shared executor branches on placeholders/phase."
+          },
+          {
+            "criterion": "Side effects isolated behind executors",
+            "status": "partial",
+            "evidence": "Executor isolates commands; plan module also owns git/glob and target lookup I/O."
+          },
+          {
+            "criterion": "Commands no provider domain rules",
+            "status": "implemented",
+            "evidence": "ci-publish orchestrates planner/executor/report."
+          },
+          {
+            "criterion": "Contract success/failure/resume/rollback tests",
+            "status": "partial",
+            "evidence": "Planner/executor unit tests cover success/failure/activation, no provider resume/rollback contract."
+          }
+        ],
+        "nextLocalSlice": "Extract typed provider contract and immutable registry from planner; preserve behavior with contract tests, then add lifecycle operation semantics without broad public plugin API.",
+        "externalBlockers": []
+      },
+      {
+        "issue": 261,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/261",
+        "status": "partial",
+        "evidenceFiles": [
+          "src/types/release-report.ts",
+          "src/reports/release-report-service.ts",
+          "src/reports/release-report-sanitizer.ts",
+          "src/reports/release-report-facts-factory.ts",
+          "src/presentation/release-report-presenter.ts",
+          "test/unit/reports/release-report-sanitizer.test.ts"
+        ],
+        "criteria": [
+          {
+            "criterion": "Versioned report covers analysis/validation/execution/publish/activation/rollback",
+            "status": "partial",
+            "evidence": "v1.1 covers validate/start/resume/ci-publish and postconditions; no rollback operation/phase, standalone analyze route, wave timings/retries/dependency states."
+          },
+          {
+            "criterion": "Human/JSON same facts",
+            "status": "implemented",
+            "evidence": "Common builder and presenter; command adapter returns same sanitized report."
+          },
+          {
+            "criterion": "Sanitize org IDs/secrets/local paths",
+            "status": "partial",
+            "evidence": "Secrets/control codes and artifact paths sanitized; targetOrg email/org-id and free-text warnings/remediation local paths remain exposed."
+          },
+          {
+            "criterion": "Metrics disable/local default",
+            "status": "partial",
+            "evidence": "Local report storage only; no operational metrics toggle/DTO."
+          },
+          {
+            "criterion": "Schema compatibility tests",
+            "status": "implemented for report subset",
+            "evidence": "Test preserves required 1.0 fields in additive 1.1 output."
+          }
+        ],
+        "nextLocalSlice": "Fix demonstrable sanitizer gaps (org IDs/usernames and local paths in free-text) with cross-platform regression tests, then additive metrics/report fields.",
+        "externalBlockers": []
+      },
+      {
+        "issue": 262,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/262",
+        "status": "partial",
+        "evidenceFiles": ["package.json", "docs/cli-reference.md", "docs/known-limitations.md"],
+        "criteria": [
+          {
+            "criterion": "Each milestone observable exit outcome",
+            "status": "implemented in issue",
+            "evidence": "Issue body supplies explicit exit outcomes for 1.6.1 through 2.0.0."
+          },
+          {
+            "criterion": "Child issues scope/non-goals/AC/tests/dependencies/estimate",
+            "status": "implemented in inspected issue bodies",
+            "evidence": "254\u2013261 bodies define these fields."
+          },
+          {
+            "criterion": "Completed #221 planning referenced",
+            "status": "implemented in issue",
+            "evidence": "Roadmap and #256 reference closed #221."
+          },
+          {
+            "criterion": "2.0 only after predecessor outcomes",
+            "status": "not yet satisfied",
+            "evidence": "Implementation and live evidence gaps remain in 254\u2013261 despite package version 1.8.1."
+          }
+        ],
+        "nextLocalSlice": "Persist criterion-level roadmap audit and update internal traceability; do not equate package version with milestone completion.",
+        "externalBlockers": []
+      },
+      {
+        "issue": 108,
+        "url": "https://github.com/jterratsdev/smart-deployment/issues/108",
+        "status": "missing",
+        "evidenceFiles": ["messages/", "src/commands/", "src/services/config-service.ts"],
+        "criteria": [
+          {
+            "criterion": "Locale precedence/normalization/fallback",
+            "status": "missing",
+            "evidence": "No locale resolver or --locale flag found."
+          },
+          {
+            "criterion": "Stable typed catalogs for en/es/fr/de/pt/ja",
+            "status": "missing",
+            "evidence": "Current Messages bundles English-only; no locale packs."
+          },
+          {
+            "criterion": "Technical values unchanged; JSON locale-independent",
+            "status": "unverified",
+            "evidence": "No locale path or invariant test yet."
+          },
+          {
+            "criterion": "No network/AI required for catalogs",
+            "status": "not yet implemented",
+            "evidence": "Current English messages offline; no multilingual implementation."
+          },
+          {
+            "criterion": "Optional bounded cached provider enrichment",
+            "status": "missing",
+            "evidence": "AI services are unrelated to deterministic catalog localization."
+          },
+          {
+            "criterion": "Unit/command tests and contribution docs",
+            "status": "missing",
+            "evidence": "No i18n suite/documentation found."
+          }
+        ],
+        "nextLocalSlice": "Implement isolated deterministic locale resolver and typed English/Spanish catalog on one representative command; preserve JSON and interpolate opaque technical values. Other locale packs follow same contract.",
+        "externalBlockers": []
+      }
+    ],
+    "recommendedIndependentSlice": {
+      "issue": 261,
+      "scope": "Report privacy sanitizer regression fix",
+      "owningFiles": ["src/reports/release-report-sanitizer.ts", "test/unit/reports/release-report-sanitizer.test.ts"],
+      "reason": "Concrete current privacy gap with bounded deterministic acceptance; no overlap with other agents."
+    },
+    "validation": {
+      "baseline": "54 focused existing tests passing",
+      "newSlices": "18 tests passing",
+      "build": "tsc -p . --pretty false --incremental false passed",
+      "lint": "Focused ESLint passed",
+      "liveOrg": "not run",
+      "commandGenerators": "snapshot:generate and schema:generate unavailable via local bin/dev.js (exit 2 Command not found); compile, focused command tests and hand-authored schema validation used as fallbacks"
+    },
+    "implementationFollowup": {
+      "261": {
+        "implemented": [
+          "Report-wide username, org/user ID and absolute-path redaction",
+          "Preserve URLs, deployment IDs and safe relative artifact references"
+        ],
+        "tests": "7 sanitizer tests passing",
+        "remaining": "Wave timing/retry/rollback/metrics report expansion remains"
+      },
+      "259": {
+        "implemented": [
+          "Read-only doctor command",
+          "Schema 1.0 stable checks and statuses",
+          "Node, sf, project, config, API evidence, Git root, report access, optional target check",
+          "Thin CLI with deterministic JSON and exit codes"
+        ],
+        "remaining": [
+          "Plugin/provider version checks",
+          "External dependency checks",
+          "Canonical remote identity comparison"
+        ],
+        "tests": "7 service and command tests passing; target access mocked/omitted"
+      },
+      "257": {
+        "implemented": [
+          "Schema 1.0 capability catalog DTO and JSON Schema",
+          "Generated human support table and machine catalog",
+          "MetadataType completeness and generated drift tests"
+        ],
+        "remaining": [
+          "No new real-org lifecycle proof",
+          "Support-specific product status categories remain separate dimensions"
+        ],
+        "tests": "4 catalog tests passing, including actual JSON Schema validation and malformed payload rejection"
+      }
+    }
+  }
+}

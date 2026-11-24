@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "storyId": "SD-OPEN-ISSUES-20261123",
+  "phase": "developer",
+  "role": "developer",
+  "command": [],
+  "configDigest": "616cebc3c260c1a429ef55cfc61938095e706ceb4f896605cd4a1806c198a4f9",
+  "headSha": "cf01d4b64bca5a7c39e5a90126a84dc46249005c",
+  "targets": [],
+  "targetsDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "expected": {
+    "1": 0,
+    "2": 0
+  },
+  "actual": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "violations": [],
+  "justifications": [],
+  "unjustified": [],
+  "status": "not-applicable",
+  "notVerified": [],
+  "engineRunCheck": "skipped",
+  "configManaged": true,
+  "configWeakened": false,
+  "createdAt": "2026-11-24T06:14:43.218Z"
+}

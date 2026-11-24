@@ -1,0 +1,189 @@
+{
+  "story": "SD-OPEN-ISSUES-20261123",
+  "securityReview": {
+    "reviewer": "independent native subagent fix_test_resolution; integration checked by parent",
+    "findings": [
+      {
+        "id": "S1",
+        "issue": "Cleanup could upload unvalidated destructive pre/post manifests",
+        "resolution": "Exact two-file directory whitelist, regular files only; regression passed",
+        "status": "closed",
+        "severity": "high"
+      },
+      {
+        "id": "S2",
+        "issue": "Project packageDirectories could escape validated source",
+        "resolution": "Generated single force-app configuration required and source directory must exist",
+        "status": "closed",
+        "severity": "high"
+      },
+      {
+        "id": "S3",
+        "issue": "Retrieve could write through symlinked source",
+        "resolution": "Project and ancestors validated before all deploy/retrieve commands and org lookup",
+        "status": "closed",
+        "severity": "high"
+      },
+      {
+        "id": "S4",
+        "issue": "Copied resume marker could be used outside original temp root",
+        "resolution": "Canonical root pinned on create and required on resume",
+        "status": "closed",
+        "severity": "medium"
+      }
+    ],
+    "tests": "14 offline Python unittest cases; independent rerun passed; AST syntax checks passed",
+    "residualRisks": [
+      "No atomic guarantee against concurrent filesystem or org changes",
+      "No live-org probe certification",
+      "Original scoped remote Failed response not reproduced"
+    ]
+  },
+  "architectureReview": {
+    "reviewer": "independent native subagent roadmap_audit",
+    "result": "No blocking regression found in provider extraction, locale scope or stale published-version isolation",
+    "evidence": "28 focused tests passed; schema timestamp shape gap corrected with explicit pattern and rejection fixture",
+    "limitations": ["Provider contract is planning-only", "Localization is analyze-only", "No durable restart receipts"]
+  },
+  "documentReview": {
+    "reviewer": "/root/roadmap_audit",
+    "reviewDate": "2026-11-24",
+    "mode": "read-only final documentation review; only /tmp artifact written",
+    "disposition": "approve",
+    "approvalGranted": false,
+    "grounding": {
+      "status": "pass",
+      "basis": [
+        "Current implementation read: doctor command/probes, locale resolver/catalogs, test selection and resume options, provider/lifecycle implementation and report schema from earlier independent pass, research guard and source/cleanup validation.",
+        "package.json includes schemas; report1.1 shipping statement grounded.",
+        "Top-level progress reflects implemented local slices; baselineAudit explicitly preserves pre-implementation findings.",
+        "Counts2222 passing/8pending full,2129 unit,14 offline Python agree with parent-provided evidence; these suites were not rerun in final documentation pass."
+      ]
+    },
+    "consistency": {
+      "status": "pass-after-clarification",
+      "basis": [
+        "Doctor flags/statuses/remediation and omitted readiness dimensions match code.",
+        "Localization limited to analyze; technical values and JSON stay invariant.",
+        "Test selection uses existing inventory, annotation/reference/naming precedence and RunLocalTests fallback.",
+        "Contract inventory distinguishes internal planning contract from missing generalized lifecycle; synthetic API matrix is not live certification.",
+        "Capability table matches registry generation; evidence absence semantics now explicit in renderer and both documents."
+      ]
+    },
+    "scope": {
+      "status": "pass",
+      "basis": [
+        "No claim of live org validation, push, issue closure, complete2.0 readiness, complete doctor readiness or durable lifecycle resume.",
+        "Research README requires explicit authorization and describes mocked guard coverage plus concurrency/remote-state limitations."
+      ]
+    },
+    "integrity": {
+      "status": "pass-with-recorded-limitations",
+      "basis": [
+        "Read full seven review artifacts, including all capability table rows and full JSON structure.",
+        "No Markdown web links in reviewed documents. Referenced local source, test, schema and script paths exist.",
+        "Generated table drift correction0d600be verified; final reviewer rerun4 catalog tests passed before wording clarification; parent rerun4 passed after regeneration.",
+        "Global yarn link-check did not pass:159 broken of295; parent evidence identifies Salesforce403 and archived-doc failures. No newly added Markdown links implicated."
+      ]
+    },
+    "findings": [
+      {
+        "id": "DOC-001",
+        "severity": "medium",
+        "status": "resolved",
+        "documents": ["docs/metadata-capability-support.md", "docs/public-contracts.md"],
+        "finding": "GenAiFunction/GenAiPlugin and CustomLabels dimensions labeled absent despite scanner/parser implementations could be read as no functionality.",
+        "evidence": [
+          "src/services/scanners/additional-metadata-scanner.ts SIMPLE_FILE_SCANNERS",
+          "src/parsers/legacy-agentforce-parser.ts",
+          "Generated table and registry evidence definitions"
+        ],
+        "disposition": "Conservative clarification accepted and verified: absent means no registered evidence for dimension, not absent implementation; catalog incomplete and may lag scanners/parsers/fixtures. No support claims were elevated without per-type evidence review."
+      }
+    ],
+    "blockingFindings": [],
+    "validation": {
+      "reviewerCatalogTests": {
+        "passed": 4,
+        "failed": 0,
+        "log": "/tmp/sd-doc-review-catalog.log"
+      },
+      "postClarificationCatalogTests": {
+        "passed": 4,
+        "source": "parent report and /tmp/sd-doc-catalog-tests.log"
+      },
+      "globalLinkCheck": "failed;159/295 reported by parent; not represented as passed",
+      "liveOrg": "not run",
+      "snapshotAndSchemaGenerators": "unavailable via local bin/dev.js; fallback schema/command tests described accurately"
+    },
+    "limitations": [
+      "This is a separate read-only review execution, but reviewer previously authored doctor and capability-catalog slices; authorship independence is partial. Parent separately reviewed those implementation slices.",
+      "Full-suite and Python totals supplied by parent; final review did not rerun them.",
+      "No global external-link health guarantee.",
+      "Document approval remains human-only; this artifact does not approve a workflow gate."
+    ],
+    "files": [
+      {
+        "path": "docs/doctor.md",
+        "sha256": "e440e243ccf2b6e38c9dbf6411459b8a64573fa67ecf99730fe34bc266f9869a"
+      },
+      {
+        "path": "docs/public-contracts.md",
+        "sha256": "3b014519925406fd6b347341cc2770ac3f3094803820345625404ec144b8c8dc"
+      },
+      {
+        "path": "docs/localization.md",
+        "sha256": "22f4116a001f75961fd893d480c7c322dabb2def7de25e963a5747db054ed188"
+      },
+      {
+        "path": "docs/test-selection.md",
+        "sha256": "2fe3bff86ff984f7769f01bb75eaf17895390a032e207b15bdaf73b47c8e145e"
+      },
+      {
+        "path": "docs/metadata-capability-support.md",
+        "sha256": "2fb814efb7b1c7842ff5762877b78687a4d3c2ce2ce0dee362acfa001d0f1db4"
+      },
+      {
+        "path": "scripts/research/README.md",
+        "sha256": "c430e8bdc574a2edf8772e994ba9bc266c23cb0c0bba7273b4778663ca46d0fb"
+      },
+      {
+        "path": "docs/testing/open-issues-progress-2026-11-23.json",
+        "sha256": "b41b39c6f44198ac0e4a44ee8ad378bce8364a9f5ae615ef4a44b5362d6bde4f"
+      }
+    ],
+    "sourceFiles": [
+      "docs/doctor.md",
+      "docs/public-contracts.md",
+      "docs/localization.md",
+      "docs/test-selection.md",
+      "docs/metadata-capability-support.md",
+      "scripts/research/README.md"
+    ],
+    "sourceDigest": "54eedf744731839eda19a1bcd72849064d2428aa707e08491688cd3db61e47ea",
+    "audienceProfile": "repository-maintainers",
+    "author": "parent and implementation subagents",
+    "reviewedAt": "2026-11-24T06:37:06.463729+00:00",
+    "approvalScope": "Document content review only; mandatory human workflow gate remains unapproved",
+    "independentSupplement": {
+      "reviewer": "fix_test_resolution (independent of both document authors)",
+      "result": "approved",
+      "scope": ["docs/doctor.md", "docs/metadata-capability-support.md"],
+      "blockers": [],
+      "findings": [
+        "Doctor source-path and opt-in target-org flags match the command; JSON uses standard SfCommand return contract with no human logs in JSON mode.",
+        "Doctor schemaVersion 1.0, ordered check IDs, pass/warn/fail, remediation on non-pass and failure exit code 1 match implementation. Clean invocations with warnings/pass leave default success exit code.",
+        "Local probes perform project/config/API/git/access checks; target identity is queried only when target-org is provided. Provider exceptions are reduced to generic failed checks.",
+        "Doctor limitations correctly exclude plugin/provider version validation, canonical remote identity, dependency resolution and lifecycle readiness.",
+        "Capability Markdown exactly matches renderMetadataCapabilitySupport(buildMetadataCapabilityCatalog()) using compiled registry; source renderer includes the same absent=evidence-not-registered clarification.",
+        "Table describes independent repository evidence, explicitly disclaims inference of deploy/activate/target/runtime support and acknowledges incomplete catalog. No claim of live-org validation found."
+      ],
+      "validation": {
+        "tests": "7 doctor command/service tests passed with SF_DISABLE_LOG_FILE=true; no org calls",
+        "catalog": "read-only byte comparison against compiled render: true",
+        "notes": "Initial test process hit sandbox-denied Salesforce log path after 7 assertions passed; rerun disabled log file. No repository or documentation edits."
+      },
+      "limitations": ["This is a documentation-vs-code review, not live Salesforce API or org support certification."]
+    }
+  }
+}
