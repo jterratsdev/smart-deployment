@@ -1,0 +1,273 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "smart-deployment release report 1.1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "command": {
+      "type": "string"
+    },
+    "targetOrg": {
+      "type": "string"
+    },
+    "analysisMode": {
+      "type": "string",
+      "enum": ["deterministic", "ai_enriched"]
+    },
+    "enrichment": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["available", "unavailable", "partial", "skipped"]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["status"],
+      "additionalProperties": true
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["succeeded", "failed", "partial", "skipped"]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "succeeded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "needsReview": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["total", "succeeded", "failed", "skipped", "needsReview"],
+      "additionalProperties": true
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "core-metadata",
+              "agentforce-publish",
+              "agentforce-activate",
+              "ai-evaluations",
+              "community-publish",
+              "omnistudio-vlocity",
+              "validation"
+            ]
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "salesforce-metadata",
+              "agentforce",
+              "ai-evaluation",
+              "experience-cloud",
+              "omnistudio",
+              "validation"
+            ]
+          },
+          "operation": {
+            "type": "string",
+            "enum": ["deploy", "publish", "activate", "validate"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["succeeded", "failed", "skipped", "needs_review"]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": ["sf", "vlocity", "smart-deployment"]
+                },
+                "operationId": {
+                  "type": "string"
+                },
+                "exitCode": {
+                  "type": "integer"
+                },
+                "deploymentId": {
+                  "type": "string"
+                },
+                "artifact": {
+                  "type": "string"
+                }
+              },
+              "required": ["tool", "operationId"],
+              "additionalProperties": true
+            }
+          },
+          "remediation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["id", "route", "operation", "status"],
+        "additionalProperties": true
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "phaseId": {
+            "type": "string",
+            "enum": [
+              "core-metadata",
+              "agentforce-publish",
+              "agentforce-activate",
+              "ai-evaluations",
+              "community-publish",
+              "omnistudio-vlocity",
+              "validation"
+            ]
+          },
+          "metadataType": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "salesforce-metadata",
+              "agentforce",
+              "ai-evaluation",
+              "experience-cloud",
+              "omnistudio",
+              "validation"
+            ]
+          },
+          "operation": {
+            "type": "string",
+            "enum": ["deploy", "publish", "activate", "validate"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["succeeded", "failed", "skipped", "needs_review"]
+          },
+          "targetOrg": {
+            "type": "string"
+          },
+          "evidenceReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "remediation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["phaseId", "metadataType", "fullName", "route", "operation", "status"],
+        "additionalProperties": true
+      }
+    },
+    "reportWarnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "postconditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": ["OWD_PROPAGATION_PENDING", "OWD_PROPAGATION_SATISFIED"]
+          },
+          "status": {
+            "enum": ["timed-out", "observation-unavailable", "blocked-before-deploy", "satisfied"]
+          },
+          "objectName": {
+            "type": "string"
+          },
+          "expectedInternalSharingModel": {
+            "type": "string"
+          },
+          "observedInternalSharingModel": {
+            "type": "string"
+          },
+          "expectedExternalSharingModel": {
+            "type": "string"
+          },
+          "observedExternalSharingModel": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "waitedMs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "errorCategory": {
+            "enum": ["authentication", "network", "query", "entity-not-found", "invalid-response"]
+          },
+          "resumedPhase": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["code", "status", "objectName", "expectedInternalSharingModel", "attempts", "waitedMs"],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "command",
+    "analysisMode",
+    "enrichment",
+    "outcome",
+    "summary",
+    "phases",
+    "items",
+    "reportWarnings"
+  ],
+  "additionalProperties": true
+}

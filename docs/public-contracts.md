@@ -1,0 +1,32 @@
+# Public contract readiness
+
+The package is still a 1.x release. These artifacts do not declare a stable 2.0
+provider API or compatibility matrix.
+
+| Surface                     | Current contract                                                                         | Remaining work before 2.0                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Release report              | Version 1.1, `schemas/release-report-1.1.schema.json`; additive fields permitted         | Preserve representative 1.0 fixtures and test upgrade/rollback consumers                |
+| Capability evidence catalog | Version 1.0, generated from the registry                                                 | Universal admission rules and evidence-backed support classifications                   |
+| Doctor                      | Version 1.0 result with stable check IDs and statuses                                    | Provider/plugin versions, canonical remote and dependency readiness                     |
+| Analyze                     | Existing JSON result preserved across human locales                                      | Version the entire CLI result envelope and publish schema                               |
+| Provider planning           | Typed internal contract and central registry in `src/deployment/providers/`              | Detect/validate/execute/resume/rollback/report lifecycle contract and conformance suite |
+| Agentforce execution        | Per-execution published versions; failure phase, downstream skips and provider exit code | Durable publish receipts, context-bound resume and rollback/reconciliation guidance     |
+
+The release-report schema describes the nested report artifact, not the Salesforce
+CLI wrapper or raw deployment result. Tests validate real builder output and reject
+translated enums, incompatible versions and malformed nested records. Additive
+fields remain allowed for 1.x compatibility. The existing CLI does not provide the
+`schema:generate` or `snapshot:generate` commands; explicit schema and command
+regressions are used instead of claiming those tools ran successfully.
+
+Runtime declarations: `package.json` currently requires Node >=20. The metadata
+baseline is API 67.0. Synthetic API 66/67/68 fixtures test local parsing, evidence
+resolution and scheduling; they do not establish real-org deployment support.
+Salesforce CLI/provider version ranges and a multi-Node installation matrix remain
+unverified. Provider availability depends on installed CLI plugins and target org.
+
+Before a 2.0 candidate: freeze schemas for every automation-facing command, document
+all exit codes, exercise representative 1.x consumers, run clean installation and
+upgrade/rollback on each supported runtime, verify authorized disposable-org
+lifecycles, and publish migration/deprecation instructions for every breaking change.
+Do not change the package version or publish until those predecessor criteria pass.

@@ -42,6 +42,7 @@
   "files": [
     "lib",
     "messages",
+    "schemas",
     "npm-shrinkwrap.json",
     "oclif.lock",
     "oclif.manifest.json"
