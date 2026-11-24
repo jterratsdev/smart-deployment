@@ -19,6 +19,7 @@ export function renderMetadataCapabilitySupport(catalog: MetadataCapabilityCatal
     'Statuses describe repository evidence for each dimension independently. Proven parsing or ordering does not prove deployment, activation, target availability, or runtime behavior.',
     'Partial and absent capabilities require explicit validation. Unknown types remain unresolved; this table is not the complete Salesforce metadata catalog.',
     '',
+    '<!-- prettier-ignore -->',
     '| Type | API | Channel | Discovery | Parsing | Dependencies | Ordering | Lifecycle | Fixtures |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
