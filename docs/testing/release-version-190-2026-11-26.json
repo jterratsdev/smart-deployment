@@ -1,0 +1,88 @@
+{
+  "story": "SD-RELEASE-VERSION-190-20261126",
+  "baselineCommit": "5669601",
+  "implementationCommit": "39cfb76",
+  "problem": "CI and npm publication analyzer reject package1.8.1 because existing feat commits imply1.9.0 from tagv1.8.0",
+  "change": "Only package.json.version, npm-shrinkwrap.json.version and packages[empty].version changed to1.9.0",
+  "validation": {
+    "before": "yarn release:analyze exited1 with1.8.1 vs1.9.0 assertion",
+    "after": "yarn release:analyze passed; minor1.9.0",
+    "tests": {
+      "command": "node --test test/ci/analyze-release.test.mjs test/ci/release-contract.test.mjs",
+      "passed": 14,
+      "failed": 0
+    },
+    "contracts": "yarn release:contracts passed",
+    "dependencyIntegrity": "Semantic comparison to baseline confirms no other package/shrinkwrap values changed",
+    "packagePreview": "npm pack --dry-run --ignore-scripts with isolated temp cache:version1.9.0 and expected commands/schema included",
+    "manifest": "Ignored local oclif manifest regenerated to1.9.0",
+    "codeAnalyzer": "not-applicable to metadata-only change",
+    "postCommitAnalysis": "yarn release:analyze passed after implementation commit 39cfb76",
+    "documentationLinks": {
+      "command": "yarn link-check",
+      "exitCode": 1,
+      "broken": 159,
+      "scanned": 296,
+      "scope": "Existing documentation links; no Markdown or links changed in this metadata-only correction. Global link check remains failing."
+    }
+  },
+  "review": {
+    "task": "SD-RELEASE-VERSION-190-20261126",
+    "reviewer": "/root/resume_review",
+    "reviewedAt": "2026-11-27T04:26:07.029296+00:00",
+    "scope": "Independent read-only review of version metadata and existing release trigger; no source/dependency/CI/policy changes by reviewer",
+    "disposition": "approve",
+    "humanGateApproval": false,
+    "findings": [],
+    "checks": {
+      "versionAlignment": {
+        "package": "1.9.0",
+        "shrinkwrapRoot": "1.9.0",
+        "shrinkwrapPackageRoot": "1.9.0",
+        "generatedManifest": "1.9.0"
+      },
+      "diffIsolation": "Semantic comparison with HEAD: package.json differs only at version; npm-shrinkwrap differs only at root version and packages[empty].version. All dependency records, scripts, resolutions and overrides unchanged.",
+      "releaseAnalysis": {
+        "before": "Provided log shows1.8.1 rejected because expected next release1.9.0",
+        "after": "Independent node scripts/ci/analyze-release.mjs run passed using31commits sincev1.8.0; minor1.9.0",
+        "basis": "Existing feat commits include cd37450,7c6f3a5,38c19fb,f7e675c,2691961,bee4a6c,ca6ac1e. Existing .releaserc rules map feat to minor."
+      },
+      "releaseContracts": "Independent node scripts/ci/release-contract.mjs passed. Provided /tmp/sd190-tests.log records14tests passing,0failed; those tests were reviewed but not rerun by this reviewer.",
+      "publicationTrigger": "Unchanged .github/workflows/publish-npm.yml triggers on push to main touching package.json or npm-shrinkwrap.json. Release job analyzes version, builds, tests, audits and packs before npm run release. Existing .releaserc enables npmPublish:true and GitHub publication. Push therefore starts automatic publication workflow; actual publication depends on checks, runner and credentials succeeding."
+    },
+    "documentationEvidence": {
+      "summary": "Version correction aligns declared package/lock metadata with semantic release calculated from existing local history; it does not claim all roadmap issues complete.",
+      "paths": [
+        "package.json",
+        "npm-shrinkwrap.json",
+        ".releaserc.json",
+        ".github/workflows/publish-npm.yml",
+        "scripts/ci/analyze-release.mjs",
+        "scripts/ci/semantic-release-analysis.sh"
+      ],
+      "logs": [
+        "/tmp/sd190-before.log",
+        "/tmp/sd190-after.log",
+        "/tmp/sd190-tests.log",
+        "/tmp/sd190-contracts.log",
+        "/tmp/sd190-independent-analyzer.log",
+        "/tmp/sd190-independent-contracts.log"
+      ]
+    },
+    "risks": [
+      "Pushing this metadata change to main triggers the configured release workflow; no push/tag/publication was performed by reviewer.",
+      "Analysis is based on currently available local tag/history; remote release success, credentials and runner availability were not verified.",
+      "Version-only review does not certify all underlying feature/live-org acceptance criteria."
+    ],
+    "limitations": [
+      "Requested .setup-agents/profiles/architect/rule.md is absent; scoped hidden-file search found only developer/rule.md. Existing AGENTS/developer contract used for bounded metadata review.",
+      "Initial context command warned ignored oclif.manifest was1.8.1. Parent regenerated it; reviewer verified current manifest1.9.0 matches package. The configured prepack already regenerates manifest for packaging."
+    ]
+  },
+  "delivery": {
+    "pushed": false,
+    "published": false,
+    "warning": "A subsequent push to main triggers the existing npm publication workflow; publication is not performed by this local validation."
+  },
+  "scopeLimit": "Version number follows commit analysis; no claim of completing every1.9 roadmap criterion or of remote CI success before push."
+}

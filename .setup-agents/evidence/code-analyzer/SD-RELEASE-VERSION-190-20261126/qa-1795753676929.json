@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "storyId": "SD-RELEASE-VERSION-190-20261126",
+  "phase": "qa",
+  "role": "qa",
+  "command": [],
+  "configDigest": "616cebc3c260c1a429ef55cfc61938095e706ceb4f896605cd4a1806c198a4f9",
+  "headSha": "39cfb7615cfd80d09b3b1df5bcf609bac1ebe3ce",
+  "targets": [],
+  "targetsDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "expected": {
+    "1": 0,
+    "2": 0
+  },
+  "actual": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "violations": [],
+  "justifications": [],
+  "unjustified": [],
+  "status": "not-applicable",
+  "notVerified": [],
+  "engineRunCheck": "skipped",
+  "configManaged": true,
+  "configWeakened": false,
+  "createdAt": "2026-11-27T04:27:56.929Z",
+  "verifies": {
+    "developerEvidenceId": "setup-agents-evidence-1795753507047-3a2111",
+    "developerReportPath": "/Users/polux/dev/smart-deployment/.setup-agents/evidence/code-analyzer/SD-RELEASE-VERSION-190-20261126/developer-1795753507046.json",
+    "match": true
+  }
+}
