@@ -1,12 +1,12 @@
 {
   "name": "@jterrats/smart-deployment",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@jterrats/smart-deployment",
-      "version": "1.8.1",
+      "version": "1.9.0",
       "hasInstallScript": true,
       "license": "BSD-3-Clause",
       "dependencies": {
