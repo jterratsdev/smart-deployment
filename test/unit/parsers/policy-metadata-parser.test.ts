@@ -3,6 +3,31 @@ import { describe, it } from 'mocha';
 import { parsePolicyMetadata } from '../../../src/parsers/policy-metadata-parser.js';
 
 describe('Policy metadata parser', () => {
+  it('retains object dependencies for enabled and disabled topic settings', () => {
+    for (const value of ['true', 'false', '1', '0']) {
+      expect([
+        ...parsePolicyMetadata(
+          'TopicsForObjects',
+          'Parcel__c',
+          `<TopicsForObjects><entityApiName>Parcel__c</entityApiName><enableTopics>${value}</enableTopics></TopicsForObjects>`
+        ),
+      ]).to.deep.equal(['CustomObject:Parcel__c']);
+    }
+  });
+
+  it('rejects incomplete or mismatched topic settings and multiple roots', () => {
+    for (const xml of [
+      '<TopicsForObjects><entityApiName>Other</entityApiName><enableTopics>true</enableTopics></TopicsForObjects>',
+      '<TopicsForObjects><entityApiName>Account</entityApiName></TopicsForObjects>',
+      '<TopicsForObjects><entityApiName>Account</entityApiName><enableTopics>yes</enableTopics></TopicsForObjects>',
+      '<TopicsForObjects><entityApiName>Account</entityApiName><enableTopics>true</enableTopics><enableTopics>false</enableTopics></TopicsForObjects>',
+      '<TopicsForObjects/><TopicsForObjects/>',
+      '<Role/>',
+      '<TopicsForObjects>',
+    ])
+      expect(() => parsePolicyMetadata('TopicsForObjects', 'Account', xml)).to.throw();
+  });
+
   it('retains explicit role hierarchy dependencies', () => {
     expect([
       ...parsePolicyMetadata('Role', 'Operations', '<Role><parentRole>Executive</parentRole></Role>'),

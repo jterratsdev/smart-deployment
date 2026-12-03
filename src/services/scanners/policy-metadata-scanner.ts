@@ -7,6 +7,12 @@ import { scanMetadataFiles } from './scanner-runtime.js';
 const SCANNERS: Array<{ type: PolicyMetadataType; pattern: string; suffix: string; objectScoped: boolean }> = [
   { type: 'Role', pattern: '**/roles/*.role-meta.xml', suffix: '.role-meta.xml', objectScoped: false },
   {
+    type: 'TopicsForObjects',
+    pattern: '**/topicsForObjects/*.topicsForObjects-meta.xml',
+    suffix: '.topicsForObjects-meta.xml',
+    objectScoped: false,
+  },
+  {
     type: 'ValidationRule',
     pattern: '**/objects/*/validationRules/*.validationRule-meta.xml',
     suffix: '.validationRule-meta.xml',

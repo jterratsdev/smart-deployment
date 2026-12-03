@@ -97,6 +97,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | StandardValueSetTranslation | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | StaticResource | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | Territory2 | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| TopicsForObjects | 67.0 | metadata-api | proven | proven | proven | proven | not-applicable | proven |
 | Translations | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | ValidationRule | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | WebLink | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |

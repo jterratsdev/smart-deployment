@@ -55,6 +55,10 @@ discovering a report does not prove it is ready to deploy. Folder sharing princi
 as `ReportFolderShare` references, and nested folders depend on their parents. Source sharing
 settings are preserved.
 
+`TopicsForObjects` settings are included with their source object names. The scanner requires
+`entityApiName` to match the source identity and `enableTopics` to be a boolean. Both enabled
+and disabled settings retain an object dependency; the plugin preserves their values.
+
 Arithmetic summary formulas using `:SUM`, `RowCount`, numeric constants, parentheses and
 `+`, `-`, `*`, `/` retain dependencies on every summed report column. Unsupported syntax and
 row-level formulas retain unresolved `ReportFormula` references. This extracts dependencies;

@@ -33,6 +33,7 @@ export type MetadataType =
   | 'RecordType'
   | 'BusinessProcess'
   | 'ValidationRule'
+  | 'TopicsForObjects'
   | 'WorkflowRule'
   | 'MatchingRules'
   | 'DuplicateRule'

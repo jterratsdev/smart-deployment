@@ -54,6 +54,18 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('TopicsForObjects', 'TopicsForObjects', 'C1', '61.0', {
+    discovery: proven('policy-metadata-scanner.ts discovers object topic settings.'),
+    parsing: proven('Source identity, entityApiName and enableTopics are validated; configuration is preserved.'),
+    dependencies: proven(
+      'The configured object is retained as an explicit prerequisite, including disabled topic settings.'
+    ),
+    ordering: proven('Object dependencies constrain placement after local object definitions.'),
+    lifecycle: notApplicable(),
+    fixtures: proven(
+      'Policy parser and scanner tests cover object identity, boolean values, ignored and malformed source.'
+    ),
+  }),
   metadataDefinition('Dashboard', 'Dashboard', 'C1', '61.0', {
     discovery: proven('dashboard-scanner.ts discovers folder-qualified dashboard definitions.'),
     parsing: partial('Classic and grid report components retain explicit columns, users and navigation URLs.'),
