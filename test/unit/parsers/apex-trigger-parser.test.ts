@@ -4,6 +4,26 @@ import { parseApexTrigger } from '../../../src/parsers/apex-trigger-parser.js';
 import { ParsingError } from '../../../src/errors/parsing-error.js';
 
 describe('Apex Trigger Parser', () => {
+  it('distinguishes local receivers, chained members and literals from real handlers', () => {
+    const result = parseApexTrigger(
+      'Example.trigger',
+      `
+      trigger Example on Account (before insert) {
+        List<Account> records = Trigger.new;
+        for (Account record : records) { record.addError('FakeHandler.run()'); }
+        records[0].Contacts.size();
+        DateTime now = DateTime.now();
+        vendor.Handler.run(records);
+        RealHandler handler = new RealHandler();
+        handler.run();
+      }
+    `
+    );
+    expect(result.handlers.map((handler) => handler.className)).to.have.members(['Handler', 'RealHandler']);
+    expect(result.handlers.find((handler) => handler.className === 'Handler')?.namespace).to.equal('vendor');
+    expect(result.dependencies.map((dependency) => dependency.className)).not.to.include('DateTime');
+  });
+
   describe('Basic Parsing', () => {
     it('should parse a simple Apex trigger', () => {
       const code = `

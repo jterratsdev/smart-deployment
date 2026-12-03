@@ -151,7 +151,7 @@ export function collectVariableBindings(code: string): ApexVariableBinding[] {
   const scopes = blocks(masked);
   const parentheses = ranges(masked, '(', ')');
   const declarations =
-    /\b([A-Za-z]\w*(?:\.[A-Za-z]\w*)*)(?:\s*<[^;{}()]+>)?(?:\s*\[\s*\])*\s+([A-Za-z]\w*)\s*(?=[=;,:)}{])/g;
+    /\b([A-Za-z]\w*(?:\.[A-Za-z]\w*)*)(?:\s*<[^;{}()]+?>)?(?:\s*\[\s*\])*\s+([A-Za-z]\w*)\s*(?=[=;,:)}{])/g;
   const result: ApexVariableBinding[] = [];
   for (const match of masked.matchAll(declarations)) {
     if (NON_TYPES.has(match[1].toLowerCase())) continue;

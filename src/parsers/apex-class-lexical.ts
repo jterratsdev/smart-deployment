@@ -10,7 +10,7 @@ const TEST_METHOD_PATTERN = /\btestMethod\b/i;
  *
  * @ac US-013-AC-9: Remove comments before parsing
  */
-function removeComments(code: string): string {
+export function removeComments(code: string): string {
   let result = '';
   let inSingleLineComment = false;
   let inMultiLineComment = false;

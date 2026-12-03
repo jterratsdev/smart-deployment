@@ -8,6 +8,7 @@ import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 import { WaveValidator } from '../../../src/waves/wave-validator.js';
 import {
   parseApexClassComponent,
+  parseApexTriggerComponent,
   parseAuraComponent,
   parseLwcComponent,
   type ScannerContext,
@@ -31,6 +32,40 @@ describe('code-metadata-scanner', () => {
       errors,
     };
   }
+
+  it('resolves trigger object references and preserves qualified handler identities', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'trigger-identities-'));
+    tempDirectories.push(root);
+    await Promise.all([mkdir(path.join(root, 'classes')), mkdir(path.join(root, 'triggers'))]);
+    await writeFile(path.join(root, 'classes', 'Owner.cls'), 'public class Owner {}');
+    await mkdir(path.join(root, 'objects', 'Account'), { recursive: true });
+    await writeFile(path.join(root, 'objects', 'Account', 'Account.object-meta.xml'), '<CustomObject/>');
+    const trigger = path.join(root, 'triggers', 'Example.trigger');
+    await writeFile(
+      trigger,
+      `trigger Example on Account (before insert) {
+      Account account;
+      User user;
+      PermissionSet permission;
+      PermissionSetAssignment assignment;
+      Owner.Inner.run();
+      vendor.Handler.run();
+      pkg__Handler.run();
+    }`
+    );
+    const errors: string[] = [];
+    const component = await parseApexTriggerComponent(trigger, createContext(errors));
+    expect(errors).to.deep.equal([]);
+    expect([...component!.dependencies]).to.have.members([
+      'CustomObject:Account',
+      'CustomObject:User',
+      'CustomObject:PermissionSet',
+      'CustomObject:PermissionSetAssignment',
+      'ApexClass:Owner',
+      'ApexClass:vendor.Handler',
+      'ApexClass:pkg__Handler',
+    ]);
+  });
 
   afterEach(async () => {
     await Promise.all(

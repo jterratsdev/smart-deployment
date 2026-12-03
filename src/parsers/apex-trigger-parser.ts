@@ -2,6 +2,13 @@ import { getLogger } from '../utils/logger.js';
 import { ParsingError } from '../errors/parsing-error.js';
 import type { ApexTriggerMetadata, ApexTriggerEvent } from '../types/salesforce/apex.js';
 
+import {
+  extractStaticMethodCalls,
+  extractInstantiations,
+  extractVariableDeclarations,
+} from './apex-class-dependencies.js';
+import { removeComments } from './apex-class-lexical.js';
+
 const logger = getLogger('ApexTriggerParser');
 
 /**
@@ -36,134 +43,6 @@ export type TriggerParseResult = {
   dependencies: TriggerDependency[];
   metadata?: ApexTriggerMetadata;
 };
-
-/**
- * Standard Apex classes that should be ignored
- */
-const STANDARD_APEX_CLASSES = new Set([
-  'System',
-  'String',
-  'Integer',
-  'Boolean',
-  'Date',
-  'Datetime',
-  'Time',
-  'Decimal',
-  'Double',
-  'Long',
-  'Id',
-  'Blob',
-  'Object',
-  'List',
-  'Set',
-  'Map',
-  'SObject',
-  'Database',
-  'Schema',
-  'Test',
-  'Trigger',
-]);
-
-/**
- * Remove comments from Apex code
- */
-function removeComments(code: string): string {
-  let result = '';
-  let inSingleLineComment = false;
-  let inMultiLineComment = false;
-  let stringDelimiter: "'" | '"' | null = null;
-  let escapeNext = false;
-
-  for (let index = 0; index < code.length; index++) {
-    const current = code[index];
-    const next = code[index + 1];
-
-    if (inSingleLineComment) {
-      if (current === '\n') {
-        inSingleLineComment = false;
-        result += current;
-      }
-
-      continue;
-    }
-
-    if (inMultiLineComment) {
-      if (current === '*' && next === '/') {
-        inMultiLineComment = false;
-        index += 1;
-      } else if (current === '\n') {
-        result += '\n';
-      }
-
-      continue;
-    }
-
-    if (stringDelimiter) {
-      result += current;
-
-      if (escapeNext) {
-        escapeNext = false;
-      } else if (current === '\\') {
-        escapeNext = true;
-      } else if (current === stringDelimiter) {
-        stringDelimiter = null;
-      }
-
-      continue;
-    }
-
-    if (current === '"' || current === "'") {
-      stringDelimiter = current;
-      result += current;
-      continue;
-    }
-
-    if (current === '/' && next === '/') {
-      inSingleLineComment = true;
-      index += 1;
-      continue;
-    }
-
-    if (current === '/' && next === '*') {
-      inMultiLineComment = true;
-      index += 1;
-      continue;
-    }
-
-    result += current;
-  }
-
-  return result;
-}
-
-/**
- * Check if a class is a standard Apex class
- */
-function isStandardClass(className: string): boolean {
-  // Remove namespace if present
-  const cleanName = className.includes('.') ? className.split('.').pop()! : className;
-
-  return STANDARD_APEX_CLASSES.has(cleanName);
-}
-
-/**
- * Extract namespace from a fully qualified class name
- */
-function extractNamespace(className: string): { namespace?: string; cleanName: string; isManagedPackage: boolean } {
-  // Pattern: Namespace__ClassName or Namespace.ClassName
-  const namespacePattern = /^([a-zA-Z][a-zA-Z0-9_]*(?:__|\.))(.+)$/;
-  const match = className.match(namespacePattern);
-
-  if (match) {
-    const namespace = match[1].replace(/__|\.$/g, '');
-    const cleanName = match[2];
-    const isManagedPackage = match[1].includes('__');
-
-    return { namespace, cleanName, isManagedPackage };
-  }
-
-  return { cleanName: className, isManagedPackage: false };
-}
 
 /**
  * Extract trigger declaration (name, object, events)
@@ -207,90 +86,12 @@ function extractTriggerDeclaration(
  * @ac US-014-AC-5: Handle multiple handlers per trigger
  */
 function extractHandlers(code: string): TriggerDependency[] {
-  const handlers: TriggerDependency[] = [];
-  const seen = new Set<string>();
-
-  // Pattern 1: ClassName.methodName(...) - Static method calls
-  const staticMethodPattern = /([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)\s*\.\s*[a-zA-Z][a-zA-Z0-9_]*\s*\(/g;
-  const staticMatches = code.matchAll(staticMethodPattern);
-
-  for (const match of staticMatches) {
-    const className = match[1];
-
-    // Skip if already seen or is a standard class
-    if (seen.has(className) || isStandardClass(className)) {
-      continue;
-    }
-
-    const { namespace, cleanName, isManagedPackage } = extractNamespace(className);
-
-    seen.add(className);
-    handlers.push({
-      type: 'handler',
-      className: cleanName,
-      namespace,
-      isManagedPackage,
-    });
+  const handlers = new Map<string, TriggerDependency>();
+  for (const dependency of [...extractStaticMethodCalls(code), ...extractInstantiations(code)]) {
+    const key = `${dependency.namespace ?? ''}:${dependency.className}`;
+    handlers.set(key, { ...dependency, type: 'handler' });
   }
-
-  // Pattern 2: new ClassName() - Instantiations (for framework patterns)
-  const instantiationPattern = /new\s+([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)\s*\(/g;
-  const instantiationMatches = code.matchAll(instantiationPattern);
-
-  for (const match of instantiationMatches) {
-    const className = match[1];
-
-    // Skip if already seen or is a standard class
-    if (seen.has(className) || isStandardClass(className)) {
-      continue;
-    }
-
-    const { namespace, cleanName, isManagedPackage } = extractNamespace(className);
-
-    seen.add(className);
-    handlers.push({
-      type: 'handler',
-      className: cleanName,
-      namespace,
-      isManagedPackage,
-    });
-  }
-
-  return handlers;
-}
-
-/**
- * Extract variable declarations
- *
- * @ac US-014-AC-6: Extract variable declarations
- */
-function extractVariableDeclarations(code: string): TriggerDependency[] {
-  // Pattern: ClassName variableName = ...
-  const varPattern = /(?:^|[;\s{])\s*([A-Z][a-zA-Z0-9_]*(?:\.[A-Z][a-zA-Z0-9_]*)*)\s+[a-z][a-zA-Z0-9_]*\s*[=;]/gm;
-  const matches = code.matchAll(varPattern);
-  const dependencies: TriggerDependency[] = [];
-  const seen = new Set<string>();
-
-  for (const match of matches) {
-    const className = match[1];
-
-    // Skip if already seen or is a standard class
-    if (seen.has(className) || isStandardClass(className)) {
-      continue;
-    }
-
-    const { namespace, cleanName, isManagedPackage } = extractNamespace(className);
-
-    seen.add(className);
-    dependencies.push({
-      type: 'variable_declaration',
-      className: cleanName,
-      namespace,
-      isManagedPackage,
-    });
-  }
-
-  return dependencies;
+  return [...handlers.values()];
 }
 
 /**
@@ -327,12 +128,16 @@ export function parseApexTrigger(filePath: string, content: string): TriggerPars
 
     // Extract trigger declaration
     const { triggerName, sobjectType, events } = extractTriggerDeclaration(cleanCode, filePath);
+    const body = cleanCode.slice(cleanCode.indexOf('{'));
 
     // Extract handler class references
-    const handlers = extractHandlers(cleanCode);
+    const handlers = extractHandlers(body);
 
     // Extract variable declarations
-    const varDecls = extractVariableDeclarations(cleanCode);
+    const varDecls: TriggerDependency[] = extractVariableDeclarations(body).map((dependency) => ({
+      ...dependency,
+      type: 'variable_declaration',
+    }));
 
     // Combine all dependencies
     const dependencies = [...handlers, ...varDecls];

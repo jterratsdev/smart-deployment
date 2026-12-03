@@ -9,6 +9,85 @@ function references(code: string): string[] {
 }
 
 describe('Apex lexical dependency bindings', () => {
+  it('does not treat members after indexed receivers as static classes', () => {
+    const result = references(`public class Example {
+      void run(List<Opportunity> opps) {
+        opps[0].OpportunityLineItems.size();
+        opps [ 1 ] . OpportunityLineItems . size();
+        opps[0]?.OpportunityLineItems.size();
+        opps[0].Children[1].Grandchildren.size();
+        RealService.run();
+      }
+    }`);
+    expect(result).not.to.include.members(['OpportunityLineItems', 'Grandchildren']);
+    expect(result).to.include('RealService');
+  });
+
+  it('does not treat chained call or parenthesized result members as static classes', () => {
+    const result = references(`public class Example {
+      void run() {
+        Factory.create().Children.size();
+        Factory.create() . Children . size();
+        (Factory.create()).Children.size();
+        Factory.create()?.Children.size();
+        OtherFactory.create().Grandchildren.size();
+      }
+    }`);
+    expect(result).not.to.include.members(['Children', 'Grandchildren']);
+    expect(result).to.include.members(['Factory', 'OtherFactory']);
+  });
+
+  it('keeps actual namespaced calls with whitespace and calls inside index expressions', () => {
+    const result = references(`public class Example {
+      void run(List<Opportunity> opps) {
+        opps[IndexProvider.next()].OpportunityLineItems.size();
+        vendor . RealService . run();
+        vendor.OtherService.run();
+        UnknownService.run();
+      }
+    }`);
+    expect(result).not.to.include('OpportunityLineItems');
+    expect(result).to.include.members(['IndexProvider', 'vendor.RealService', 'vendor.OtherService', 'UnknownService']);
+  });
+
+  it('binds each generic parameter without consuming later parameter declarations', () => {
+    const result = references(`public class Example {
+      void assertEvents(List<String> expectedEvents, List<String> actualEvents,
+        Set<Schema.SObjectType> expectedTypes, Set<Schema.SObjectType> actualTypes) {
+        expectedEvents.size(); actualEvents.size(); expectedTypes.size(); actualTypes.size();
+      }
+    }`);
+    expect(result).to.deep.equal([]);
+  });
+
+  it('keeps nested generic parameters visible only in their declaring method', () => {
+    const firstMethod = `
+      void first(Map<String,List<Foo>> records, Map<String,Map<String,List<Foo>>> candidates,
+        List<Account> accountsToInsert) {
+        records.clear(); candidates.clear(); accountsToInsert.clear();
+        RealWorker.run();
+      }
+    `;
+    expect(references(`public class Example { ${firstMethod} }`)).not.to.include.members([
+      'records',
+      'candidates',
+      'accountsToInsert',
+    ]);
+    const result = parseApexClass(
+      'Example.cls',
+      `public class Example { ${firstMethod}
+      void second() { records.run(); candidates.run(); accountsToInsert.run(); }
+    }`
+    );
+    const calls = result.dependencies.filter((dependency) => dependency.type === 'static_method');
+    expect(calls.map((dependency) => dependency.className)).to.deep.equal([
+      'RealWorker',
+      'records',
+      'candidates',
+      'accountsToInsert',
+    ]);
+  });
+
   it('keeps DML and switch syntax out of declaration types', () => {
     const result = references(`public class Example {
       void run() {

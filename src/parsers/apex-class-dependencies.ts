@@ -13,8 +13,9 @@ import { collectVariableBindings, hasVisibleBinding, maskApexStrings } from './a
  *
  * @ac US-013-AC-3: Extract static method calls
  */
-function extractStaticMethodCalls(code: string): ApexDependency[] {
-  const staticCallPattern = /([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)\s*\.\s*[a-zA-Z][a-zA-Z0-9_]*\s*\(/g;
+export function extractStaticMethodCalls(code: string): ApexDependency[] {
+  const staticCallPattern =
+    /([a-zA-Z][a-zA-Z0-9_]*(?:\s*\.\s*[a-zA-Z][a-zA-Z0-9_]*)*)\s*\.\s*[a-zA-Z][a-zA-Z0-9_]*\s*\(/g;
   const withoutStrings = maskApexStrings(code);
   const bindings = collectVariableBindings(code);
   const matches = withoutStrings.matchAll(staticCallPattern);
@@ -22,7 +23,9 @@ function extractStaticMethodCalls(code: string): ApexDependency[] {
   const seen = new Set<string>();
 
   for (const match of matches) {
-    const className = match[1].replace(/\.class$/i, '');
+    // A match after a dot is a member of a preceding expression, not a class receiver.
+    if (withoutStrings.slice(0, match.index).trimEnd().endsWith('.')) continue;
+    const className = match[1].replace(/\s+/g, '').replace(/\.class$/i, '');
 
     const receiver = className.split('.')[0];
     if (
@@ -46,7 +49,7 @@ function extractStaticMethodCalls(code: string): ApexDependency[] {
  *
  * @ac US-013-AC-4: Extract object instantiations
  */
-function extractInstantiations(code: string): ApexDependency[] {
+export function extractInstantiations(code: string): ApexDependency[] {
   const newPattern = /new\s+([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)\s*(?:<[^>]+>)?\s*\(/g;
   const matches = maskApexStrings(code).matchAll(newPattern);
   const dependencies: ApexDependency[] = [];
@@ -71,7 +74,7 @@ function extractInstantiations(code: string): ApexDependency[] {
  *
  * @ac US-013-AC-5: Extract variable declarations
  */
-function extractVariableDeclarations(code: string): ApexDependency[] {
+export function extractVariableDeclarations(code: string): ApexDependency[] {
   const dependencies: ApexDependency[] = [];
   const seen = new Set<string>();
 

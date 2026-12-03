@@ -34,12 +34,6 @@ export type DirectoryScanner = {
   parse: (directoryPath: string, context: ScannerContext) => Promise<MetadataComponent | undefined>;
 };
 
-function toNodeIds(dependencies: Iterable<string>, defaultType: string): Set<string> {
-  return new Set(
-    [...dependencies].map((dependency) => (dependency.includes(':') ? dependency : `${defaultType}:${dependency}`))
-  );
-}
-
 export async function parseApexClassComponent(
   filePath: string,
   context: ScannerContext
@@ -83,15 +77,22 @@ export async function parseApexTriggerComponent(
   try {
     const content = await context.readFile(filePath, 'utf-8');
     const parsed = parseApexTrigger(filePath, content);
+    const dependencyDetails = await buildApexDependencyDetails(
+      filePath,
+      parsed.dependencies.map((dependency) => ({
+        ...dependency,
+        type: dependency.type === 'handler' ? 'static_method' : 'variable_declaration',
+        isStandard: false,
+      })),
+      context.fileExists
+    );
 
     return {
       name: parsed.triggerName,
       type: 'ApexTrigger' as const,
       filePath,
-      dependencies: toNodeIds(
-        parsed.dependencies.map((dependency) => dependency.className),
-        'ApexClass'
-      ),
+      dependencies: new Set(dependencyDetails.map((dependency) => dependency.nodeId)),
+      dependencyDetails,
       dependents: new Set<string>(),
       priorityBoost: 0,
     };

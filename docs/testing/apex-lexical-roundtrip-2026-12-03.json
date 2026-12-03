@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-03",
+  "scope": "Retained full org retrieve; Apex lexical and trigger dependency repairs",
+  "deploymentSucceeded": false,
+  "changes": [
+    "Do not treat members of indexed or chained receivers as static class references",
+    "Bind generic parameters independently and retain lexical scopes",
+    "Reuse Apex lexical extraction for trigger bodies",
+    "Preserve qualified trigger handlers and resolve local schema references",
+    "Classify User, PermissionSet and PermissionSetAssignment as object prerequisites rather than ignoring them"
+  ],
+  "validation": {
+    "focusedTests": 116,
+    "fullTests": 2291,
+    "pendingOptInLiveTests": 8,
+    "fullTestExitCode": 0,
+    "typescriptSourceAndTests": 0,
+    "eslintExitCode": 0,
+    "eslintWarnings": 80,
+    "independentReview": "No blockers in the changed slice; review did not rerun tests"
+  },
+  "fullRetrieveAnalysis": {
+    "before": {
+      "components": 4118,
+      "scanErrors": [],
+      "unresolvedEdges": 2306,
+      "unresolvedTargets": 590
+    },
+    "after": {
+      "components": 4118,
+      "scanErrors": [],
+      "unresolvedEdges": 2269,
+      "unresolvedTargets": 559
+    },
+    "removedFalseTarget": "ApexClass:OpportunityLineItems",
+    "remaining": "Unresolved platform types, schema/page identities, inherited nested types and other metadata references still prevent deployment. Unknown target observations are not proof of absence."
+  },
+  "evidence": [
+    "/tmp/sd-lexical-full-tests.log",
+    "/tmp/sd-lexical-suite.log",
+    "/tmp/sd-lexical-lint.log",
+    "/tmp/sd-platform-audit.json",
+    "/tmp/sd-unresolved-after-lexical.json"
+  ]
+}

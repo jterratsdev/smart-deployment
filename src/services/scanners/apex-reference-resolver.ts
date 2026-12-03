@@ -43,7 +43,9 @@ export async function resolveApexReferences(
   dependencies: readonly ApexDependency[],
   fileExists: (filePath: string) => Promise<boolean>
 ): Promise<string[]> {
-  const classes = path.dirname(filePath);
+  const classes = filePath.endsWith('.trigger')
+    ? path.join(path.dirname(path.dirname(filePath)), 'classes')
+    : path.dirname(filePath);
   return Promise.all(
     dependencies.map(async (dependency) => {
       const { namespace, className, isManagedPackage } = dependency;
