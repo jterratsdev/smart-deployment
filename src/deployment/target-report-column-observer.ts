@@ -33,7 +33,10 @@ export function createTargetReportColumnObserver(
       );
       if (matches.length > 1)
         return { ...unknown(), status: 'ambiguous', reason: 'Report column matches multiple schema fields.' };
-      if (matches.length !== 1 || matches[0].name.includes('__')) return unknown();
+      if (matches.length !== 1) return unknown();
+      const field = matches[0];
+      const isExactCustomField = field.name === column[2] && field.name.endsWith('__c');
+      if (field.name.includes('__') && !isExactCustomField) return unknown();
       boundReferences.push(`CustomField:${binding.schema.name}.${matches[0].name}`);
     }
     return {

@@ -2,6 +2,8 @@ import { expect } from 'chai';
 import { describe, it } from 'mocha';
 import { SfTargetReferenceProvider } from '../../../src/deployment/sf-target-reference-provider.js';
 import type { TargetReportDescription } from '../../../src/deployment/target-report-projection.js';
+import { buildExecutionProjection } from '../../../src/dependencies/reference-resolution.js';
+import type { DependencyGraph } from '../../../src/types/dependency.js';
 
 function report(): TargetReportDescription {
   return {
@@ -24,6 +26,7 @@ function report(): TargetReportDescription {
 
 function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambiguous = false) {
   return new SfTargetReferenceProvider({
+    now: () => '2026-12-03T00:00:00.000Z',
     connect: async () => ({
       identity: async () => ({ orgId: '00D123', principal: '005123' }),
       tabs: async () => [],
@@ -48,7 +51,7 @@ function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambig
               ...(ambiguous ? [{ name: 'OtherId', referenceTo: ['User'] }] : []),
             ],
           };
-        return { name, fields: [{ name: 'Id' }, { name: 'Username' }] };
+        return { name, fields: [{ name: 'Id' }, { name: 'Username' }, { name: 'DB_Region__c' }] };
       },
     }),
   });
@@ -56,6 +59,33 @@ function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambig
 const reference = 'ReportTypeColumn:Members:Network.NetworkMembers:Id';
 
 describe('Report junction projections', () => {
+  it('retains local custom fields behind joined report columns as execution prerequisites', async () => {
+    const alias = 'ReportTypeColumn:Members:Network.NetworkMembers:DB_Region__c';
+    const field = 'CustomField:User.DB_Region__c';
+    const result = await resolver(async () => report()).resolve([alias], 'org', '67.0');
+    expect(result.observations[0].status).to.equal('target-present');
+    expect(result.observations[0].boundReferences).to.include(field);
+    const graph: DependencyGraph = new Map([
+      ['ReportType:Members', new Set([alias])],
+      [field, new Set()],
+    ]);
+    const projection = buildExecutionProjection(graph, result, {
+      target: result.target!,
+      now: '2026-12-03T00:00:00.000Z',
+    });
+    expect([...projection.graph.get('ReportType:Members')!]).to.deep.equal([field]);
+    expect([...graph.get('ReportType:Members')!]).to.deep.equal([alias]);
+  });
+
+  it('does not invent missing custom fields on a bound report table', async () => {
+    const result = await resolver(async () => report()).resolve(
+      ['ReportTypeColumn:Members:Network.NetworkMembers:Missing__c'],
+      'org',
+      '67.0'
+    );
+    expect(result.observations[0].status).to.equal('target-unknown');
+  });
+
   it('resolves Opportunity Id through contact roles instead of using the contact-role Id', async () => {
     const provider = new SfTargetReferenceProvider({
       connect: async () => ({

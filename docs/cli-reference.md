@@ -43,6 +43,9 @@ projections retain the intermediate foreign key and the exposed object's field. 
 links to the exposed object remain ambiguous. Custom relationship paths and lookup traversals
 remain unresolved.
 
+Exact custom field names on a bound report table can resolve from the target schema. When the
+field is also included locally, the report still depends on deploying that local field definition.
+
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including
 after waits; resume verifies the persisted org/principal/API context. An unresolved prerequisite
