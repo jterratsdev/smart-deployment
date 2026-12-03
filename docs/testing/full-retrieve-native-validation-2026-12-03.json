@@ -1,0 +1,1246 @@
+{
+  "purpose": "Full retrieved source native validation diagnosis; not a successful plugin deployment",
+  "jobId": "0Afg700000MRdG4CAL",
+  "status": "Failed",
+  "done": true,
+  "success": false,
+  "checkOnly": true,
+  "durationSeconds": 760,
+  "createdDate": "2026-12-03T18:40:19.000Z",
+  "completedDate": "2026-12-03T18:52:59.000Z",
+  "numberComponentsTotal": 5990,
+  "numberComponentsAcceptedDuringValidation": 5852,
+  "numberComponentErrors": 138,
+  "numberTestsExecuted": 0,
+  "testLevelRequested": "RunLocalTests",
+  "failureGroups": {
+    "Required field is missing: activateRSS": 2,
+    "ReadWrite is not a valid sharing model for FlowOrchestrationLog": 1,
+    "Could not resolve standard field's name.": 2,
+    "Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList": 5,
+    "Cannot define both height and width. Choose one or the other.": 2,
+    "Error parsing file: 'Guest Community Case' is not a valid value for the enum 'QuickActionLabel'": 1,
+    "Error parsing file: 'New Community Case' is not a valid value for the enum 'QuickActionLabel'": 1,
+    "You can't edit tab settings for DandBCompany, as it's not a valid tab.": 28,
+    "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.": 52,
+    "You can't edit tab settings for SocialPersona, as it's not a valid tab.": 28,
+    "Required field is missing: certificateName": 1,
+    "Required field is missing: emailEncoding": 1,
+    "To access CustomerDataPlatformSettings through the API, please enable Data Cloud.": 1,
+    "cms_document content type cannot be updated.": 1,
+    "cms_image content type cannot be updated.": 1,
+    "news content type cannot be updated.": 1,
+    "An Apex Class must be specified when creating an Email Service.": 1,
+    "canShareAppsWithCommunities": 1,
+    "You can't customize this model until you enable Einstein Attribution.": 1,
+    "enablePardotAppV1Enabled": 1,
+    "isMEKForEncryptionRequired": 1,
+    "canExternalKeyManagement": 1,
+    "aiGatewayUsageMetric": 1,
+    "sceGlobalModelOptOut": 1,
+    "securityAgentBackgroundOp": 1,
+    "enableALMSimpleDeployPref": 1
+  },
+  "failures": [
+    {
+      "componentType": "InstalledPackage",
+      "fileName": "installedPackages/sf_chttr_apps.installedPackage",
+      "fullName": "sf_chttr_apps",
+      "problem": "Required field is missing: activateRSS",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "InstalledPackage",
+      "fileName": "installedPackages/sf_com_apps.installedPackage",
+      "fullName": "sf_com_apps",
+      "problem": "Required field is missing: activateRSS",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "CustomObject",
+      "fileName": "objects/FlowOrchestrationLog.object",
+      "fullName": "FlowOrchestrationLog",
+      "problem": "ReadWrite is not a valid sharing model for FlowOrchestrationLog",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 13,
+      "componentType": "CustomField",
+      "fileName": "objects/LearningItem.object",
+      "fullName": "LearningItem.LearningContentId",
+      "lineNumber": 12,
+      "problem": "Could not resolve standard field's name.",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 13,
+      "componentType": "CustomField",
+      "fileName": "objects/OutboundEngagementTemplate.object",
+      "fullName": "OutboundEngagementTemplate.TemplateName",
+      "lineNumber": 127,
+      "problem": "Could not resolve standard field's name.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "Layout",
+      "fileName": "layouts/Case-Case %28Marketing%29 Layout.layout",
+      "fullName": "Case-Case %28Marketing%29 Layout",
+      "problem": "Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "Layout",
+      "fileName": "layouts/Case-Case %28Sales%29 Layout.layout",
+      "fullName": "Case-Case %28Sales%29 Layout",
+      "problem": "Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "Layout",
+      "fileName": "layouts/Case-Case %28Support%29 Layout.layout",
+      "fullName": "Case-Case %28Support%29 Layout",
+      "problem": "Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "Layout",
+      "fileName": "layouts/Case-Case Layout.layout",
+      "fullName": "Case-Case Layout",
+      "problem": "Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "Layout",
+      "fileName": "layouts/Case-Soporte Externo.layout",
+      "fullName": "Case-Soporte Externo",
+      "problem": "Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 30,
+      "componentType": "Layout",
+      "fileName": "layouts/LiveChatTranscriptActive-Live Chat Transcript %28In Progress%29 Layout.layout",
+      "fullName": "LiveChatTranscriptActive-Live Chat Transcript %28In Progress%29 Layout",
+      "lineNumber": 3,
+      "problem": "Cannot define both height and width. Choose one or the other.",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 30,
+      "componentType": "Layout",
+      "fileName": "layouts/LiveChatTranscriptWaiting-Live Chat Transcript %28Waiting%29 Layout.layout",
+      "fullName": "LiveChatTranscriptWaiting-Live Chat Transcript %28Waiting%29 Layout",
+      "lineNumber": 3,
+      "problem": "Cannot define both height and width. Choose one or the other.",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 56,
+      "componentType": "QuickAction",
+      "fileName": "quickActions/GuestCommunityCase.quickAction",
+      "fullName": "GuestCommunityCase",
+      "lineNumber": 26,
+      "problem": "Error parsing file: 'Guest Community Case' is not a valid value for the enum 'QuickActionLabel'",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 54,
+      "componentType": "QuickAction",
+      "fileName": "quickActions/NewCommunityCase.quickAction",
+      "fullName": "NewCommunityCase",
+      "lineNumber": 26,
+      "problem": "Error parsing file: 'New Community Case' is not a valid value for the enum 'QuickActionLabel'",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Admin.profile",
+      "fullName": "Admin",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Admin.profile",
+      "fullName": "Admin",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Admin.profile",
+      "fullName": "Admin",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Analytics Cloud Integration User.profile",
+      "fullName": "Analytics Cloud Integration User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Analytics Cloud Security User.profile",
+      "fullName": "Analytics Cloud Security User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Authenticated Website.profile",
+      "fullName": "Authenticated Website",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Authenticated Website.profile",
+      "fullName": "Authenticated Website",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Authenticated Website.profile",
+      "fullName": "Authenticated Website",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/B2B Reordering Portal Buyer Profile.profile",
+      "fullName": "B2B Reordering Portal Buyer Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/CPQ Integration User.profile",
+      "fullName": "CPQ Integration User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Chatter External User.profile",
+      "fullName": "Chatter External User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Chatter Free User.profile",
+      "fullName": "Chatter Free User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Chatter Moderator User.profile",
+      "fullName": "Chatter Moderator User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/CloudKicksTheme Profile.profile",
+      "fullName": "CloudKicksTheme Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/ContractManager.profile",
+      "fullName": "ContractManager",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/ContractManager.profile",
+      "fullName": "ContractManager",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/ContractManager.profile",
+      "fullName": "ContractManager",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Cross Org Data Proxy User.profile",
+      "fullName": "Cross Org Data Proxy User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Custom%3A Marketing Profile.profile",
+      "fullName": "Custom%3A Marketing Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Custom%3A Sales Profile.profile",
+      "fullName": "Custom%3A Sales Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Custom%3A Support Profile.profile",
+      "fullName": "Custom%3A Support Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Login User.profile",
+      "fullName": "Customer Community Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Login User.profile",
+      "fullName": "Customer Community Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Login User.profile",
+      "fullName": "Customer Community Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Plus Login User.profile",
+      "fullName": "Customer Community Plus Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Plus Login User.profile",
+      "fullName": "Customer Community Plus Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Plus Login User.profile",
+      "fullName": "Customer Community Plus Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Plus User.profile",
+      "fullName": "Customer Community Plus User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Plus User.profile",
+      "fullName": "Customer Community Plus User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community Plus User.profile",
+      "fullName": "Customer Community Plus User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community User.profile",
+      "fullName": "Customer Community User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community User.profile",
+      "fullName": "Customer Community User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Community User.profile",
+      "fullName": "Customer Community User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Portal Manager Custom.profile",
+      "fullName": "Customer Portal Manager Custom",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Portal Manager Custom.profile",
+      "fullName": "Customer Portal Manager Custom",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Portal Manager Custom.profile",
+      "fullName": "Customer Portal Manager Custom",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Portal Manager Standard.profile",
+      "fullName": "Customer Portal Manager Standard",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Portal Manager Standard.profile",
+      "fullName": "Customer Portal Manager Standard",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Customer Portal Manager Standard.profile",
+      "fullName": "Customer Portal Manager Standard",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Data Entry - No API Access.profile",
+      "fullName": "Data Entry - No API Access",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Data Entry - No API Access.profile",
+      "fullName": "Data Entry - No API Access",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Data Entry - No API Access.profile",
+      "fullName": "Data Entry - No API Access",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/External Apps Login User.profile",
+      "fullName": "External Apps Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/External Identity User.profile",
+      "fullName": "External Identity User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/External Identity User.profile",
+      "fullName": "External Identity User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/External Identity User.profile",
+      "fullName": "External Identity User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Force%2Ecom - App Subscription User.profile",
+      "fullName": "Force%2Ecom - App Subscription User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Force%2Ecom - Free User.profile",
+      "fullName": "Force%2Ecom - Free User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Gold Partner User.profile",
+      "fullName": "Gold Partner User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Gold Partner User.profile",
+      "fullName": "Gold Partner User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Gold Partner User.profile",
+      "fullName": "Gold Partner User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Guest.profile",
+      "fullName": "Guest",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Guest License User.profile",
+      "fullName": "Guest License User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/High Volume Customer Portal User.profile",
+      "fullName": "High Volume Customer Portal User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/High Volume Customer Portal User.profile",
+      "fullName": "High Volume Customer Portal User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/High Volume Customer Portal User.profile",
+      "fullName": "High Volume Customer Portal User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/HighVolumePortal.profile",
+      "fullName": "HighVolumePortal",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/HighVolumePortal.profile",
+      "fullName": "HighVolumePortal",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/HighVolumePortal.profile",
+      "fullName": "HighVolumePortal",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Identity User.profile",
+      "fullName": "Identity User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Identity User.profile",
+      "fullName": "Identity User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Identity User.profile",
+      "fullName": "Identity User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/MarketingProfile.profile",
+      "fullName": "MarketingProfile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/MarketingProfile.profile",
+      "fullName": "MarketingProfile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/MarketingProfile.profile",
+      "fullName": "MarketingProfile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/My Cases Profile.profile",
+      "fullName": "My Cases Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Partner App Subscription User.profile",
+      "fullName": "Partner App Subscription User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Partner Community Login User.profile",
+      "fullName": "Partner Community Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Partner Community Login User.profile",
+      "fullName": "Partner Community Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Partner Community Login User.profile",
+      "fullName": "Partner Community Login User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Partner Community User.profile",
+      "fullName": "Partner Community User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Partner Community User.profile",
+      "fullName": "Partner Community User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Partner Community User.profile",
+      "fullName": "Partner Community User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/PlatformPortal.profile",
+      "fullName": "PlatformPortal",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/PlatformPortal.profile",
+      "fullName": "PlatformPortal",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/PlatformPortal.profile",
+      "fullName": "PlatformPortal",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Read Only.profile",
+      "fullName": "Read Only",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Read Only.profile",
+      "fullName": "Read Only",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Read Only.profile",
+      "fullName": "Read Only",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Read Only Clone.profile",
+      "fullName": "Read Only Clone",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Read Only Clone.profile",
+      "fullName": "Read Only Clone",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Read Only Clone.profile",
+      "fullName": "Read Only Clone",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Sales Profile.profile",
+      "fullName": "Sales Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Sales Profile.profile",
+      "fullName": "Sales Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Sales Profile.profile",
+      "fullName": "Sales Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Sales User.profile",
+      "fullName": "Sales User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Sales User.profile",
+      "fullName": "Sales User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Sales User.profile",
+      "fullName": "Sales User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Silver Partner User.profile",
+      "fullName": "Silver Partner User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Silver Partner User.profile",
+      "fullName": "Silver Partner User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Silver Partner User.profile",
+      "fullName": "Silver Partner User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/SolutionManager.profile",
+      "fullName": "SolutionManager",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/SolutionManager.profile",
+      "fullName": "SolutionManager",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/SolutionManager.profile",
+      "fullName": "SolutionManager",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Standard.profile",
+      "fullName": "Standard",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Standard.profile",
+      "fullName": "Standard",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Standard.profile",
+      "fullName": "Standard",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/StandardAul.profile",
+      "fullName": "StandardAul",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Support User.profile",
+      "fullName": "Support User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Support User.profile",
+      "fullName": "Support User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Support User.profile",
+      "fullName": "Support User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Work%2Ecom Only User.profile",
+      "fullName": "Work%2Ecom Only User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DandBCompany, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Work%2Ecom Only User.profile",
+      "fullName": "Work%2Ecom Only User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/Work%2Ecom Only User.profile",
+      "fullName": "Work%2Ecom Only User",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for SocialPersona, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/cinepolis poc Profile.profile",
+      "fullName": "cinepolis poc Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/intranet Profile.profile",
+      "fullName": "intranet Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/surveys Profile.profile",
+      "fullName": "surveys Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "columnNumber": 0,
+      "componentType": "Profile",
+      "fileName": "profiles/test Profile.profile",
+      "fullName": "test Profile",
+      "lineNumber": 0,
+      "problem": "You can't edit tab settings for DelegatedAccount, as it's not a valid tab.",
+      "problemType": "Warning"
+    },
+    {
+      "componentType": "IdentityProviderSettings",
+      "fileName": "settings/IdentityProvider.settings",
+      "fullName": "IdentityProvider",
+      "problem": "Required field is missing: certificateName",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "EmployeeUserSettings",
+      "fileName": "settings/EmployeeUser.settings",
+      "fullName": "EmployeeUser",
+      "problem": "Required field is missing: emailEncoding",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "CustomerDataPlatformSettings",
+      "fileName": "settings/CustomerDataPlatform.settings",
+      "fullName": "CustomerDataPlatform",
+      "problem": "To access CustomerDataPlatformSettings through the API, please enable Data Cloud.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "ManagedContentType",
+      "fileName": "managedContentTypes/cms_document.managedContentType",
+      "fullName": "cms_document",
+      "problem": "cms_document content type cannot be updated.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "ManagedContentType",
+      "fileName": "managedContentTypes/cms_image.managedContentType",
+      "fullName": "cms_image",
+      "problem": "cms_image content type cannot be updated.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "ManagedContentType",
+      "fileName": "managedContentTypes/news.managedContentType",
+      "fullName": "news",
+      "problem": "news content type cannot be updated.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "EmailServicesFunction",
+      "fileName": "emailservices/EmailToSalesforce.xml",
+      "fullName": "EmailToSalesforce",
+      "problem": "An Apex Class must be specified when creating an Email Service.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "AnalyticsSettings",
+      "fileName": "settings/Analytics.settings",
+      "fullName": "Analytics",
+      "problem": "canShareAppsWithCommunities",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "CampaignSettings",
+      "fileName": "settings/Campaign.settings",
+      "fullName": "Campaign",
+      "problem": "You can't customize this model until you enable Einstein Attribution.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "PardotSettings",
+      "fileName": "settings/Pardot.settings",
+      "fullName": "Pardot",
+      "problem": "enablePardotAppV1Enabled",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "PlatformEncryptionSettings",
+      "fileName": "settings/PlatformEncryption.settings",
+      "fullName": "PlatformEncryption",
+      "problem": "isMEKForEncryptionRequired",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "EncryptionKeySettings",
+      "fileName": "settings/EncryptionKey.settings",
+      "fullName": "EncryptionKey",
+      "problem": "canExternalKeyManagement",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "SecurityHubSettings",
+      "fileName": "settings/SecurityHub.settings",
+      "fullName": "SecurityHub",
+      "problem": "aiGatewayUsageMetric",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "SceGlobalModelOptOutSettings",
+      "fileName": "settings/SceGlobalModelOptOut.settings",
+      "fullName": "SceGlobalModelOptOut",
+      "problem": "sceGlobalModelOptOut",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "SecurityAgentSettings",
+      "fileName": "settings/SecurityAgent.settings",
+      "fullName": "SecurityAgent",
+      "problem": "securityAgentBackgroundOp",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "DevHubSettings",
+      "fileName": "settings/DevHub.settings",
+      "fullName": "DevHub",
+      "problem": "enableALMSimpleDeployPref",
+      "problemType": "Error"
+    }
+  ],
+  "nextWork": [
+    "Inspect and classify each rejected metadata entry before preparing compatibility changes; do not enable org features or alter sharing/security defaults merely to pass deployment.",
+    "Preserve the original retrieve and prepare any approved deployment compatibility changes separately with an explicit diff and exclusions report.",
+    "Continue plugin reference and packaging coverage work; a native validation result does not substitute for the required plugin deployment."
+  ],
+  "sourceReport": "/tmp/sd-full-native-report-final.json"
+}
