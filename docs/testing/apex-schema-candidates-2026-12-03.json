@@ -1,0 +1,137 @@
+{
+  "apiVersion": "67.0",
+  "observedAt": "2026-12-03T19:20:26.071Z",
+  "orgId": "00D0b000000CZtMEAW",
+  "principal": "0050b0000047X4FAAU",
+  "objectCount": 1431,
+  "candidates": [
+    {
+      "reference": "ApexClass:IDML",
+      "sources": ["ApexClass:fflib_SObjectUnitOfWorkTest"],
+      "name": "IDML",
+      "observedAsObject": false,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:Group",
+      "sources": ["ApexClass:fflib_MatcherDefinitionsTest"],
+      "name": "Group",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:AsyncApexJob",
+      "sources": ["ApexClass:UpdateContactAddresses", "ApexClass:LeadProcessor", "ApexClass:JT_RunAsTestExecutor"],
+      "name": "AsyncApexJob",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:Note",
+      "sources": ["ApexClass:UnitOfWorkTest"],
+      "name": "Note",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:UserRole",
+      "sources": ["ApexClass:TestFactory"],
+      "name": "UserRole",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:aura",
+      "sources": [
+        "ApexClass:LightningSelfRegisterController",
+        "ApexClass:LightningLoginFormController",
+        "ApexClass:LightningForgotPasswordController"
+      ],
+      "name": "aura",
+      "observedAsObject": false,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:ApexClass",
+      "sources": [
+        "ApexClass:JT_UsageFinder",
+        "ApexClass:JT_SystemSelector_Test",
+        "ApexClass:JT_RunAsTestEnqueuer",
+        "ApexClass:BatchLeadConvertTest"
+      ],
+      "name": "ApexClass",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:Organization",
+      "sources": [
+        "ApexClass:JT_SystemSelector_Test",
+        "ApexClass:JT_SettingsService",
+        "ApexClass:JT_ProductionSettingsController",
+        "ApexClass:JT_MetadataCreator",
+        "ApexClass:JT_ErrorLogger"
+      ],
+      "name": "Organization",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:ApexTestQueueItem",
+      "sources": ["ApexClass:JT_RunAsTestExecutor"],
+      "name": "ApexTestQueueItem",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:PermissionSetGroup",
+      "sources": ["ApexClass:JT_PersonaConfigController"],
+      "name": "PermissionSetGroup",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:CaseStatus",
+      "sources": ["ApexClass:GuestCaseOtpController"],
+      "name": "CaseStatus",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:OpportunityChangeEvent",
+      "sources": ["ApexTrigger:OpportunityChangeTrigger"],
+      "name": "OpportunityChangeEvent",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:BatchApexErrorEvent",
+      "sources": ["ApexTrigger:BatchApexErrorTrigger"],
+      "name": "BatchApexErrorEvent",
+      "observedAsObject": true,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:BankService_addAccount__Service",
+      "sources": ["Flow:Employee_Bank_Record"],
+      "name": "BankService_addAccount__Service",
+      "observedAsObject": false,
+      "localClassFilePresent": false
+    },
+    {
+      "reference": "ApexClass:BankService_updateAccount__Service",
+      "sources": ["Flow:Employee_Bank_Record"],
+      "name": "BankService_updateAccount__Service",
+      "observedAsObject": false,
+      "localClassFilePresent": false
+    }
+  ],
+  "scope": "Read-only target schema classification evidence. Presence as an SObject does not prove an ApexClass exists or authorize deleting a dependency.",
+  "requiredBindingRules": [
+    "Use exact schema identity for parsed Apex type candidates only, preserving local Apex definitions first.",
+    "Preserve unrelated Flow Apex actions and unknown namespace members.",
+    "Emit CustomObject prerequisites; retain target verification rather than removing edges.",
+    "A failed or missing catalog must preserve unresolved references.",
+    "Keep schema evidence scoped to the requested target and API; no persistent cross-org cache."
+  ]
+}
