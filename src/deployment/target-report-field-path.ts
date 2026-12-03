@@ -1,4 +1,4 @@
-import type { TargetDescribe } from './target-object-schema.js';
+import type { TargetDescribe, TargetObjectDescription } from './target-object-schema.js';
 
 export type ReportFieldBinding =
   | { status: 'target-present'; boundReferences: string[]; owners: string[] }
@@ -22,22 +22,7 @@ async function followFieldPath(
 ): Promise<ReportFieldBinding> {
   const schema = await describe(owner);
   if (schema?.name !== owner || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
-  if (fields.length === 1) {
-    const matches = schema.fields.filter((field) => field.name === fields[0]);
-    if (matches.length !== 1) return { status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
-    const field = matches[0];
-    if (
-      entityColumn !== `${owner}.${field.name}` &&
-      !(field.relationshipName && entityColumn === `${owner}.${field.relationshipName}`)
-    )
-      return { status: 'target-unknown' };
-    if (field.name.includes('__') && !field.name.endsWith('__c')) return { status: 'target-unknown' };
-    return {
-      status: 'target-present',
-      owners: [owner],
-      boundReferences: [`CustomObject:${owner}`, `CustomField:${owner}.${field.name}`],
-    };
-  }
+  if (fields.length === 1) return bindTerminalField(schema, fields[0], entityColumn);
   const links = schema.fields.filter((field) => field.relationshipName === fields[0]);
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   const link = links[0];
@@ -50,4 +35,25 @@ async function followFieldPath(
     owners: [owner, ...child.owners],
     boundReferences: [`CustomObject:${owner}`, `CustomField:${owner}.${link.name}`, ...child.boundReferences],
   };
+}
+
+function bindTerminalField(schema: TargetObjectDescription, name: string, entityColumn: string): ReportFieldBinding {
+  const matches = schema.fields.filter((field) => field.name === name);
+  if (matches.length !== 1) return { status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
+  const field = matches[0];
+  const isCompound = Boolean(field.compoundFieldName && entityColumn === `${schema.name}.${field.compoundFieldName}`);
+  if (
+    entityColumn !== `${schema.name}.${field.name}` &&
+    !(field.relationshipName && entityColumn === `${schema.name}.${field.relationshipName}`) &&
+    !isCompound
+  )
+    return { status: 'target-unknown' };
+  if (field.name.includes('__') && !field.name.endsWith('__c')) return { status: 'target-unknown' };
+  const references = [`CustomObject:${schema.name}`, `CustomField:${schema.name}.${field.name}`];
+  if (isCompound) {
+    const parents = schema.fields.filter((parent) => parent.name === field.compoundFieldName);
+    if (parents.length !== 1) return { status: parents.length > 1 ? 'ambiguous' : 'target-unknown' };
+    references.push(`CustomField:${schema.name}.${parents[0].name}`);
+  }
+  return { status: 'target-present', owners: [schema.name], boundReferences: [...new Set(references)] };
 }

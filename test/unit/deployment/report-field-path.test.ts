@@ -30,6 +30,41 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Analytics report field paths', () => {
+  it('binds compound field aliases only through the observed component and parent definitions', async () => {
+    const result = await bindReportFieldPath('Lead.FirstName', 'Lead.Name', async (name) => ({
+      name,
+      fields: [{ name: 'FirstName', compoundFieldName: 'Name' }, { name: 'Name' }],
+    }));
+    expect(result.status).to.equal('target-present');
+    if (result.status !== 'target-present') throw new Error('Expected compound binding');
+    expect(result.boundReferences).to.have.members([
+      'CustomObject:Lead',
+      'CustomField:Lead.FirstName',
+      'CustomField:Lead.Name',
+    ]);
+    const address = await bindReportFieldPath('Account.BillingCountry', 'Account.BillingAddress', async (name) => ({
+      name,
+      fields: [{ name: 'BillingCountry', compoundFieldName: 'BillingAddress' }, { name: 'BillingAddress' }],
+    }));
+    expect(address.status).to.equal('target-present');
+  });
+
+  it('does not infer compound membership from a familiar field name or missing/duplicate parents', async () => {
+    await Promise.all(
+      ['no-membership', 'missing-parent', 'duplicate-parent'].map(async (mode) => {
+        const result = await bindReportFieldPath('Lead.FirstName', 'Lead.Name', async (name) => ({
+          name,
+          fields: [
+            { name: 'FirstName', compoundFieldName: mode === 'no-membership' ? undefined : 'Name' },
+            ...(mode === 'missing-parent' ? [] : [{ name: 'Name' }]),
+            ...(mode === 'duplicate-parent' ? [{ name: 'Name' }] : []),
+          ],
+        }));
+        expect(result.status).to.equal(mode === 'duplicate-parent' ? 'ambiguous' : 'target-unknown');
+      })
+    );
+  });
+
   it('retains every intermediate field and the exact terminal field', async () => {
     const result = await bindReportFieldPath('Opportunity.Account.Region__c', 'Account.Region__c', describeObject);
     expect(result.status).to.equal('target-present');

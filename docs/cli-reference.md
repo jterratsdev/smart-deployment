@@ -64,6 +64,10 @@ intermediate lookup fields and local terminal fields remain execution prerequisi
 polymorphic and custom lookup paths remain unresolved, as do formulas. Generated `CustomEntity$…`
 schemas remain unresolved until their object and relationship bindings are supported.
 
+Compound aliases (such as `Lead.FirstName` represented by `Lead.Name`) require an explicit
+`compoundFieldName` match and a unique parent field in the target describe. Both local component
+and parent field definitions remain prerequisites; field-name conventions alone are insufficient.
+
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including
 after waits; resume verifies the persisted org/principal/API context. An unresolved prerequisite

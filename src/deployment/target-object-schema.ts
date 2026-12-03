@@ -1,6 +1,11 @@
 export type TargetObjectDescription = {
   name: string;
-  fields: Array<{ name: string; relationshipName?: string | null; referenceTo?: string[] | null }>;
+  fields: Array<{
+    name: string;
+    relationshipName?: string | null;
+    referenceTo?: string[] | null;
+    compoundFieldName?: string | null;
+  }>;
   childRelationships?: Array<{ relationshipName?: string | null; childSObject: string; field: string }>;
 };
 export type TargetDescribe = (name: string) => Promise<TargetObjectDescription | undefined>;
