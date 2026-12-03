@@ -13,6 +13,24 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('matches local Visualforce references to component identities without dropping external namespaces', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'vf-local-reference-'));
+    tempDirectories.push(root);
+    const pagePath = path.join(root, 'Login.page');
+    const componentPath = path.join(root, 'SiteLogin.component');
+    await writeFile(pagePath, '<apex:page><c:SiteLogin/><c:Missing/><pkg:SiteLogin/><site:previewAs/></apex:page>');
+    await writeFile(componentPath, '<apex:component><c:Missing/></apex:component>');
+    const page = await parseVisualforceComponent(pagePath);
+    const component = await parseVisualforceComponent(componentPath);
+    expect([...page!.dependencies]).to.have.members([
+      `${component!.type}:${component!.name}`,
+      'VisualforceComponent:Missing',
+      'VisualforceComponent:pkg:SiteLogin',
+      'VisualforceComponent:site:previewAs',
+    ]);
+    expect([...component!.dependencies]).to.have.members(['VisualforceComponent:Missing']);
+  });
+
   it('resolves a layout mini-view relationship as an owning-object field', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-related-field-'));
     tempDirectories.push(root);
@@ -192,7 +210,7 @@ describe('experience-metadata-scanner helpers', () => {
       'ApexClass:AccountController',
       'ApexClass:AccountExtension',
       'Account',
-      'VisualforceComponent:c:ReusablePanel',
+      'VisualforceComponent:ReusablePanel',
     ]);
   });
 });

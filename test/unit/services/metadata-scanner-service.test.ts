@@ -821,7 +821,7 @@ export default class AccountCard extends LightningElement {
       'ApexClass:AccountController',
       'ApexClass:AccountExtension',
       'Account',
-      'VisualforceComponent:c:ReusablePanel',
+      'VisualforceComponent:ReusablePanel',
     ]);
   });
 

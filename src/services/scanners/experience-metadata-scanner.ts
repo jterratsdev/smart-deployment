@@ -144,7 +144,7 @@ export async function parseVisualforceComponent(filePath: string): Promise<Metad
         deps.add(dependency.name);
         break;
       case 'vf_component':
-        deps.add(`VisualforceComponent:${dependency.name}`);
+        deps.add(`VisualforceComponent:${dependency.name.replace(/^c:/i, '')}`);
         break;
       default:
         break;
