@@ -3,6 +3,25 @@ import type { ApexDependency } from '../../parsers/apex-class-parser-model.js';
 import type { MetadataDependencyReference } from '../../types/metadata.js';
 import { isKnownStandardSObject } from './standard-sobject-identities.js';
 
+async function resolveStaticReceiver(
+  classes: string,
+  dependency: ApexDependency,
+  fileExists: (filePath: string) => Promise<boolean>
+): Promise<string | undefined> {
+  if (dependency.type !== 'static_method' || !dependency.namespace) return undefined;
+  const qualified = `${dependency.namespace}${dependency.isManagedPackage ? '__' : '.'}${dependency.className}`;
+  const segments = qualified.split('.');
+  const [owner, member] = segments;
+  if (!member) return undefined;
+  if (await fileExists(path.join(classes, `${owner}.cls`))) return `ApexClass:${owner}`;
+  if (owner.toLowerCase() === 'page' && segments.length === 2) return `VisualforcePage:${member}`;
+  const objectFile = path.join(path.dirname(classes), 'objects', owner, `${owner}.object-meta.xml`);
+  if (!isKnownStandardSObject(owner) && !(await fileExists(objectFile))) return undefined;
+  if (member.toLowerCase() === 'fields' && segments.length === 3) return `CustomField:${owner}.${segments[2]}`;
+  if (segments.length !== 2) return undefined;
+  return member.toLowerCase() === 'sobjecttype' ? `CustomObject:${owner}` : `CustomField:${owner}.${member}`;
+}
+
 export async function buildApexDependencyDetails(
   filePath: string,
   dependencies: readonly ApexDependency[],
@@ -50,6 +69,8 @@ export async function resolveApexReferences(
     dependencies.map(async (dependency) => {
       const { namespace, className, isManagedPackage } = dependency;
       if (namespace && ['c', 'mdt'].includes(className)) return `CustomObject:${namespace}__${className}`;
+      const receiver = await resolveStaticReceiver(classes, dependency, fileExists);
+      if (receiver) return receiver;
       if (namespace) {
         if (!isManagedPackage && (await fileExists(path.join(classes, `${namespace}.cls`))))
           return `ApexClass:${namespace}`;

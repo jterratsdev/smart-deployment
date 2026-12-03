@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-03",
+  "scope": "Exact Apex platform types and schema/page dependency identities",
+  "deploymentSucceeded": false,
+  "validation": {
+    "fullTests": 2326,
+    "pendingOptInLiveTests": 8,
+    "fullTestExitCode": 0,
+    "finalFocusedTests": 151,
+    "note": "Full suite started before final constructor whitespace/case adjustment; focused suite rerun after that adjustment passed. Source and test TypeScript compilation passed; changed-file lint passed.",
+    "independentReview": "Two findings corrected with regression tests; no remaining blockers in changed slice."
+  },
+  "analysis": {
+    "components": 4118,
+    "scanErrors": [],
+    "beforeUnresolvedTargets": 559,
+    "afterUnresolvedTargets": 518,
+    "remainingApexTargets": [
+      "ApexClass:AggregateResult",
+      "ApexClass:ApexClass",
+      "ApexClass:ApexTestQueueItem",
+      "ApexClass:AsyncApexJob",
+      "ApexClass:BankService_addAccount__Service",
+      "ApexClass:BankService_updateAccount__Service",
+      "ApexClass:BatchApexErrorEvent",
+      "ApexClass:CaseStatus",
+      "ApexClass:EventBus.ChangeEventHeader",
+      "ApexClass:Group",
+      "ApexClass:IDML",
+      "ApexClass:Note",
+      "ApexClass:OpportunityChangeEvent",
+      "ApexClass:Order_Event__e",
+      "ApexClass:Organization",
+      "ApexClass:PermissionSetGroup",
+      "ApexClass:UserRole",
+      "ApexClass:acct2",
+      "ApexClass:aura",
+      "ApexClass:messages",
+      "ApexClass:subjects"
+    ]
+  },
+  "limitations": [
+    "Full retrieve still has unresolved dependencies; deployment has not succeeded.",
+    "Unrecognized nested schema receiver chains remain unresolved rather than being truncated to an incorrect field.",
+    "Target unknown observations are not proof that the metadata is absent."
+  ],
+  "sources": [
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-namespace-system.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-namespace-schema.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-namespace-auth.html",
+    "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-xml-dom.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-connectapi-navigationmenu-static-methods.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-connectapi-output-navigation-menu-item.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-class-system-uuid.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-class-system-eventbus.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-methods-system-database.html",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-install-handler.html",
+    "https://developer.salesforce.com/blogs/2021/10/mastering-apex-collections",
+    "https://developer.salesforce.com/docs/platform/apex-ref/references/apex-ref/apex-classes-exception-methods.html"
+  ],
+  "evidence": [
+    "/tmp/sd-platform-schema-green.log",
+    "/tmp/sd-platform-schema-full-tests.log",
+    "/tmp/sd-unresolved-after-platform.json"
+  ]
+}

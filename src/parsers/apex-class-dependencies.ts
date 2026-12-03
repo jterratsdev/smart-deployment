@@ -24,7 +24,8 @@ export function extractStaticMethodCalls(code: string): ApexDependency[] {
 
   for (const match of matches) {
     // A match after a dot is a member of a preceding expression, not a class receiver.
-    if (withoutStrings.slice(0, match.index).trimEnd().endsWith('.')) continue;
+    const prefix = withoutStrings.slice(0, match.index).trimEnd();
+    if (prefix.endsWith('.') || /\bnew$/i.test(prefix)) continue;
     const className = match[1].replace(/\s+/g, '').replace(/\.class$/i, '');
 
     const receiver = className.split('.')[0];
@@ -50,13 +51,13 @@ export function extractStaticMethodCalls(code: string): ApexDependency[] {
  * @ac US-013-AC-4: Extract object instantiations
  */
 export function extractInstantiations(code: string): ApexDependency[] {
-  const newPattern = /new\s+([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)*)\s*(?:<[^>]+>)?\s*\(/g;
+  const newPattern = /\bnew\s+([a-zA-Z][a-zA-Z0-9_]*(?:\s*\.\s*[a-zA-Z][a-zA-Z0-9_]*)*)\s*(?:<[^>]+>)?\s*\(/gi;
   const matches = maskApexStrings(code).matchAll(newPattern);
   const dependencies: ApexDependency[] = [];
   const seen = new Set<string>();
 
   for (const match of matches) {
-    const className = match[1];
+    const className = match[1].replace(/\s+/g, '');
 
     if (seen.has(className) || isStandardClass(className) || className.endsWith('__c')) {
       continue;

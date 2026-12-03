@@ -59,11 +59,48 @@ const STANDARD_APEX_CLASSES = new Set([
   'Type',
 ]);
 const STANDARD_APEX_CLASSES_LOWERCASE = new Set([...STANDARD_APEX_CLASSES].map((name) => name.toLowerCase()));
+// Exact implicit System types verified against the Apex Reference Guide; no namespace-wide fallback.
+const IMPLICIT_SYSTEM_TYPES = new Set([
+  'accesslevel',
+  'continuation',
+  'installhandler',
+  'jsontoken',
+  'network',
+  'queueablecontext',
+  'restcontext',
+  'schedulable',
+  'security',
+  'sobjectaccessdecision',
+  'staticresourcecalloutmock',
+  'url',
+  'uuid',
+  'webservicecallout',
+  'eventbus',
+  'installcontext',
+  'iterator',
+  'savepoint',
+  'illegalargumentexception',
+  'jsonexception',
+  'noaccessexception',
+  'securityexception',
+]);
 // Schema imports these platform types implicitly; match the complete name to preserve custom namespaces.
 // https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-schema-namespace-using.html
-const IMPLICIT_SCHEMA_TYPES = new Set(['sobjecttype', 'sobjectfield', 'describesobjectresult', 'describefieldresult']);
-// Exact documented Cache types; unknown members in this namespace remain dependencies.
+const IMPLICIT_SCHEMA_TYPES = new Set([
+  'sobjecttype',
+  'sobjectfield',
+  'describesobjectresult',
+  'describefieldresult',
+  'childrelationship',
+]);
+// Exact documented qualified platform types; unknown members in this namespace remain dependencies.
 const QUALIFIED_PLATFORM_TYPES = new Set([
+  'auth.authconfiguration',
+  'dom.document',
+  'dom.xmlnode',
+  'connectapi.navigationmenu',
+  'connectapi.navigationmenuitem',
+  'connectapi.navigationmenuitemcollection',
   'cache.org',
   'cache.session',
   'cache.partition',
@@ -77,7 +114,13 @@ const QUALIFIED_PLATFORM_TYPES = new Set([
  * @ac US-013-AC-7: Ignore standard classes (System.*, etc.)
  */
 export function isStandardClass(className: string): boolean {
-  if (IMPLICIT_SCHEMA_TYPES.has(className.toLowerCase()) || QUALIFIED_PLATFORM_TYPES.has(className.toLowerCase())) {
+  const normalized = className.toLowerCase();
+  if (
+    IMPLICIT_SYSTEM_TYPES.has(normalized) ||
+    IMPLICIT_SCHEMA_TYPES.has(normalized) ||
+    QUALIFIED_PLATFORM_TYPES.has(normalized) ||
+    /^restcontext\.(?:request|response)(?:\.[a-z][a-z0-9_]*)*$/.test(normalized)
+  ) {
     return true;
   }
   const [rootName] = className.split('.');

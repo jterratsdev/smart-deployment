@@ -15,6 +15,58 @@ describe('Apex reference resolution', () => {
     isStandard: false,
     type: 'instantiation',
   });
+  it('resolves describe receivers to schema prerequisites and page receivers to pages', async () => {
+    const refs = await resolveApexReferences(
+      '/src/classes/Caller.cls',
+      [
+        { ...dependency('SObjectType', 'Account'), type: 'static_method' },
+        { ...dependency('OwnerId', 'Contact'), type: 'static_method' },
+        { ...dependency('c.Asset_Class__c', 'Fund', true), type: 'static_method' },
+        { ...dependency('ChangePassword', 'Page'), type: 'static_method' },
+        { ...dependency('SObjectType', 'vendor'), type: 'static_method' },
+      ],
+      async (file) =>
+        [
+          '/src/objects/Account/Account.object-meta.xml',
+          '/src/objects/Contact/Contact.object-meta.xml',
+          '/src/objects/Fund__c/Fund__c.object-meta.xml',
+        ].includes(file)
+    );
+    expect(refs).to.deep.equal([
+      'CustomObject:Account',
+      'CustomField:Contact.OwnerId',
+      'CustomField:Fund__c.Asset_Class__c',
+      'VisualforcePage:ChangePassword',
+      'ApexClass:vendor.SObjectType',
+    ]);
+  });
+
+  it('keeps local class owners ahead of similarly named schema and page receivers', async () => {
+    const refs = await resolveApexReferences(
+      '/src/classes/Caller.cls',
+      [
+        { ...dependency('OwnerId', 'Contact'), type: 'static_method' },
+        { ...dependency('Service', 'Page'), type: 'static_method' },
+      ],
+      async (file) =>
+        ['/src/classes/Contact.cls', '/src/classes/Page.cls', '/src/objects/Contact/Contact.object-meta.xml'].includes(
+          file
+        )
+    );
+    expect(refs).to.deep.equal(['ApexClass:Contact', 'ApexClass:Page']);
+  });
+  it('resolves explicit field tokens without truncating unsupported nested receivers', async () => {
+    const refs = await resolveApexReferences(
+      '/src/classes/Caller.cls',
+      [
+        { ...dependency('Fields.Name', 'Account'), type: 'static_method' },
+        { ...dependency('FieldSets.MySet', 'Account'), type: 'static_method' },
+      ],
+      async (file) => file === '/src/objects/Account/Account.object-meta.xml'
+    );
+    expect(refs).to.deep.equal(['CustomField:Account.Name', 'ApexClass:Account.FieldSets.MySet']);
+  });
+
   it('binds nested classes to a source owner while preserving unavailable and managed qualifiers', async () => {
     const refs = await resolveApexReferences(
       '/src/classes/Caller.cls',
