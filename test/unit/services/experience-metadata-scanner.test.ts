@@ -13,6 +13,34 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('binds explicit related-list lookup and custom columns to the child object', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-child-fields-'));
+    tempDirectories.push(root);
+    const file = path.join(root, 'Book__c-Details.layout-meta.xml');
+    await writeFile(
+      file,
+      `<Layout>
+      <relatedLists><relatedList>pkg__Review__c.pkg__Book__c</relatedList>
+        <fields>pkg__Rating__c</fields><fields>NAME</fields>
+        <fields>Author__c.NAME</fields>
+      </relatedLists>
+      <relatedLists><relatedList>RelatedContactList</relatedList><fields>Other__c</fields></relatedLists>
+      <relatedLists><relatedList>Orders__x.customerID__c</relatedList></relatedLists>
+    </Layout>`
+    );
+    const component = await parseLayoutComponent(file);
+    expect([...component!.dependencies]).to.have.members([
+      'CustomObject:Book__c',
+      'CustomField:pkg__Review__c.pkg__Book__c',
+      'CustomField:pkg__Review__c.pkg__Rating__c',
+      'CustomField:Orders__x.customerID__c',
+      'NAME',
+      'Author__c.NAME',
+      'RelatedContactList',
+      'Other__c',
+    ]);
+  });
+
   it('retains custom controller objects and unresolved email merge identities as schema dependencies', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'experience-object-identity-'));
     tempDirectories.push(root);

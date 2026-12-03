@@ -1,0 +1,252 @@
+{
+  "source": "Full staged retrieve; unchanged XML",
+  "count": 41,
+  "bindings": [
+    {
+      "layout": "Account-Account %28Marketing%29 Layout",
+      "raw": "Prueba_Academia__c.Account__c",
+      "resolved": "CustomField:Prueba_Academia__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Marketing%29 Layout",
+      "raw": "Energy_Audit__c.Account__c",
+      "resolved": "CustomField:Energy_Audit__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Marketing%29 Layout",
+      "raw": "Orders__x.customerID__c",
+      "resolved": "CustomField:Orders__x.customerID__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Marketing%29 Layout",
+      "raw": "Tower__c.State__c",
+      "resolved": "CustomField:Tower__c.State__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Marketing%29 Layout",
+      "raw": "My_Custom_Object__c.Account__c",
+      "resolved": "CustomField:My_Custom_Object__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Sales%29 Layout",
+      "raw": "Prueba_Academia__c.Account__c",
+      "resolved": "CustomField:Prueba_Academia__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Sales%29 Layout",
+      "raw": "Energy_Audit__c.Account__c",
+      "resolved": "CustomField:Energy_Audit__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Sales%29 Layout",
+      "raw": "Orders__x.customerID__c",
+      "resolved": "CustomField:Orders__x.customerID__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Sales%29 Layout",
+      "raw": "Tower__c.State__c",
+      "resolved": "CustomField:Tower__c.State__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Sales%29 Layout",
+      "raw": "My_Custom_Object__c.Account__c",
+      "resolved": "CustomField:My_Custom_Object__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Support%29 Layout",
+      "raw": "Prueba_Academia__c.Account__c",
+      "resolved": "CustomField:Prueba_Academia__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Support%29 Layout",
+      "raw": "Energy_Audit__c.Account__c",
+      "resolved": "CustomField:Energy_Audit__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Support%29 Layout",
+      "raw": "Orders__x.customerID__c",
+      "resolved": "CustomField:Orders__x.customerID__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Support%29 Layout",
+      "raw": "Tower__c.State__c",
+      "resolved": "CustomField:Tower__c.State__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account %28Support%29 Layout",
+      "raw": "My_Custom_Object__c.Account__c",
+      "resolved": "CustomField:My_Custom_Object__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account Layout",
+      "raw": "Prueba_Academia__c.Account__c",
+      "resolved": "CustomField:Prueba_Academia__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account Layout",
+      "raw": "Energy_Audit__c.Account__c",
+      "resolved": "CustomField:Energy_Audit__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account Layout",
+      "raw": "Orders__x.customerID__c",
+      "resolved": "CustomField:Orders__x.customerID__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account Layout",
+      "raw": "Tower__c.State__c",
+      "resolved": "CustomField:Tower__c.State__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Account-Account Layout",
+      "raw": "My_Custom_Object__c.Account__c",
+      "resolved": "CustomField:My_Custom_Object__c.Account__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Author__c-Author Layout",
+      "raw": "Book__c.Author__c",
+      "resolved": "CustomField:Book__c.Author__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Battle_Station__c-Battle Station Layout",
+      "raw": "Resource__c.Battle_Station__c",
+      "resolved": "CustomField:Resource__c.Battle_Station__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Battle_Station__c-Battle Station Layout",
+      "raw": "Supply__c.Battle_Station__c",
+      "resolved": "CustomField:Supply__c.Battle_Station__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Book__c-Book Layout",
+      "raw": "Recommendation__c.Book__c",
+      "resolved": "CustomField:Recommendation__c.Book__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Book__c-Book Layout",
+      "raw": "Rating__c",
+      "resolved": "CustomField:Recommendation__c.Rating__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Book__c-Book Layout",
+      "raw": "Review__c",
+      "resolved": "CustomField:Recommendation__c.Review__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Broker__c-Broker Layout",
+      "raw": "Property__c.Broker__c",
+      "resolved": "CustomField:Property__c.Broker__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Broker__c-Broker Layout",
+      "raw": "Price__c",
+      "resolved": "CustomField:Property__c.Price__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Contact-Contact %28Marketing%29 Layout",
+      "raw": "Offer__c.Contact__c",
+      "resolved": "CustomField:Offer__c.Contact__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Contact-Contact %28Sales%29 Layout",
+      "raw": "Offer__c.Contact__c",
+      "resolved": "CustomField:Offer__c.Contact__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Contact-Contact %28Support%29 Layout",
+      "raw": "Offer__c.Contact__c",
+      "resolved": "CustomField:Offer__c.Contact__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Contact-Contact Layout",
+      "raw": "Bear__c.Supervisor__c",
+      "resolved": "CustomField:Bear__c.Supervisor__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Contact-Contact Layout",
+      "raw": "Age__c",
+      "resolved": "CustomField:Bear__c.Age__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Contact-Contact Layout",
+      "raw": "Sex__c",
+      "resolved": "CustomField:Bear__c.Sex__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Orders__x-Orders Layout",
+      "raw": "OrderDetails__x.orderID__c",
+      "resolved": "CustomField:OrderDetails__x.orderID__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Property__c-Property Layout",
+      "raw": "Favorite__c.Property__c",
+      "resolved": "CustomField:Favorite__c.Property__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Property__c-Property Layout",
+      "raw": "Offer__c.Property__c",
+      "resolved": "CustomField:Offer__c.Property__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Property__c-Property Layout",
+      "raw": "User__c",
+      "resolved": "CustomField:Favorite__c.User__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Sector__c-Sector Layout",
+      "raw": "Fund__c.Sector__c",
+      "resolved": "CustomField:Fund__c.Sector__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Session__c-Session Layout",
+      "raw": "Session_Speaker__c.Session__c",
+      "resolved": "CustomField:Session_Speaker__c.Session__c",
+      "localFieldExists": true
+    },
+    {
+      "layout": "Speaker__c-Speaker Layout",
+      "raw": "Session_Speaker__c.Speaker__c",
+      "resolved": "CustomField:Session_Speaker__c.Speaker__c",
+      "localFieldExists": true
+    }
+  ]
+}

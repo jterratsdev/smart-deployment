@@ -6,6 +6,7 @@ import { parseLayout } from '../../parsers/layout-parser.js';
 import { parseVisualforce } from '../../parsers/visualforce-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { flexiPageComponentReference } from './flexipage-reference-resolver.js';
+import { layoutFieldReference, layoutRelatedListReference } from './layout-reference-resolver.js';
 
 function addAll(target: Set<string>, values: Iterable<string>, defaultType?: string): void {
   for (const value of values) {
@@ -26,14 +27,9 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
   const optionalDependencies = new Set<string>();
   deps.add(`CustomObject:${parsed.object}`);
   for (const reference of parsed.fieldReferences) {
-    // A related-list column does not belong to the layout's owning object.
-    deps.add(
-      reference.scope === 'owner'
-        ? `CustomField:${reference.field.includes('.') ? reference.field : `${parsed.object}.${reference.field}`}`
-        : reference.field
-    );
+    deps.add(layoutFieldReference(parsed.object, reference));
   }
-  addAll(deps, parsed.relatedLists);
+  addAll(deps, parsed.relatedLists.map(layoutRelatedListReference));
   addAll(deps, parsed.customButtons);
   addAll(deps, parsed.visualforcePages, 'VisualforcePage');
   addAll(deps, parsed.quickActions, 'QuickAction');
