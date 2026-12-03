@@ -62,6 +62,9 @@ const STANDARD_APEX_CLASSES = new Set([
   'Type',
 ]);
 const STANDARD_APEX_CLASSES_LOWERCASE = new Set([...STANDARD_APEX_CLASSES].map((name) => name.toLowerCase()));
+// Schema imports these platform types implicitly; match the complete name to preserve custom namespaces.
+// https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-schema-namespace-using.html
+const IMPLICIT_SCHEMA_TYPES = new Set(['sobjecttype', 'sobjectfield', 'describesobjectresult', 'describefieldresult']);
 // Exact documented Cache types; unknown members in this namespace remain dependencies.
 const QUALIFIED_PLATFORM_TYPES = new Set([
   'cache.org',
@@ -77,7 +80,9 @@ const QUALIFIED_PLATFORM_TYPES = new Set([
  * @ac US-013-AC-7: Ignore standard classes (System.*, etc.)
  */
 export function isStandardClass(className: string): boolean {
-  if (QUALIFIED_PLATFORM_TYPES.has(className.toLowerCase())) return true;
+  if (IMPLICIT_SCHEMA_TYPES.has(className.toLowerCase()) || QUALIFIED_PLATFORM_TYPES.has(className.toLowerCase())) {
+    return true;
+  }
   const [rootName] = className.split('.');
   const cleanName = className.includes('.') ? className.split('.').pop()! : className;
 

@@ -55,5 +55,43 @@
     "setupHealth": "Generated files 3.23.7 versus installed setup-agents 3.23.9; gate instructs human to run sf setup-agents local --force",
     "workflow": "Returned to developer; not completed",
     "evidenceId": "setup-agents-evidence-1796272485817-0c5643"
+  },
+  "schemaTypeCorrection": {
+    "types": ["SObjectType", "SObjectField", "DescribeSObjectResult", "DescribeFieldResult"],
+    "behavior": "Exact case-insensitive full-name matching; preserve custom namespace-qualified and similar class names",
+    "red": "40 passing, 2 failing",
+    "green": "54 passing in focused parser and lexical-binding suite",
+    "build": "yarn build passed; compile and lint executed",
+    "fullSuite": "yarn test passed; all 3 scripts executed in 55.7 seconds",
+    "retrieveScan": {
+      "components": 4118,
+      "errors": [],
+      "falseSchemaEdges": [],
+      "fflibDependencies": [
+        {
+          "from": "ApexClass:fflib_SecurityUtils",
+          "to": "ApexClass:fflib_SObjectDescribe",
+          "type": "hard",
+          "source": "parser",
+          "reason": "Apex static_method reference",
+          "executionConstraint": "same-transaction-allowed"
+        }
+      ]
+    },
+    "independentReview": "/root/review_code: no blocking findings; generic-only fixture coverage remains a minor gap",
+    "deployment": "Not retried after this correction; no full deployment success claimed"
+  },
+  "setupRefresh": {
+    "status": "pass",
+    "check": "setup-health reports Generated setup is full and current after user local --force"
+  },
+  "remainingAudit": {
+    "blockingAdvisories": 8,
+    "proposedVersions": {
+      "minimatch": "11.0.8",
+      "websocket-driver": "0.8.2",
+      "ws": "8.23.0"
+    },
+    "status": "Scope clarification requested; package and locks unchanged"
   }
 }

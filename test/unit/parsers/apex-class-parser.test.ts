@@ -12,6 +12,80 @@ describe('Apex Class Parser', () => {
     expect(result.dependencies.map((dependency) => dependency.className)).to.include('UnknownWorker');
     expect(result.dependencies.map((dependency) => dependency.className)).not.to.include.members(['this', 'super']);
   });
+  describe('implicit Schema types', () => {
+    it('does not require platform tokens or describe results as custom classes', () => {
+      const result = parseApexClass(
+        'SecurityChecks.cls',
+        `
+        public class SecurityChecks {
+          public static void check(SObjectType objectType, List<SObjectField> fields, SObjectField field,
+            DescribeSObjectResult objectDescribe, DescribeFieldResult fieldDescribe) {
+            Schema.SObjectType qualifiedType;
+            Schema.SObjectField qualifiedField;
+            Schema.DescribeSObjectResult qualifiedObjectDescribe;
+            Schema.DescribeFieldResult qualifiedFieldDescribe;
+          }
+        }
+      `
+      );
+      expect(result.dependencies).to.deep.equal([]);
+    });
+
+    it('recognizes implicit Schema types case insensitively', () => {
+      const result = parseApexClass(
+        'SecurityChecks.cls',
+        `
+        public class SecurityChecks {
+          public void check(sobjecttype token, SOBJECTFIELD field,
+            describesobjectresult objectDescribe, DESCRIBEFIELDRESULT fieldDescribe) {}
+        }
+      `
+      );
+      expect(result.dependencies).to.deep.equal([]);
+    });
+
+    it('preserves custom classes with similar or namespace-qualified names', () => {
+      const result = parseApexClass(
+        'SecurityChecks.cls',
+        `
+        public class SecurityChecks {
+          public void check(SObjectTypeHelper helper, DescribeFieldResultAdapter adapter,
+            vendor.SObjectType customToken, vendor.DescribeFieldResult customDescribe) {}
+        }
+      `
+      );
+      expect(result.dependencies).to.deep.include.members([
+        {
+          type: 'variable_declaration',
+          className: 'SObjectTypeHelper',
+          namespace: undefined,
+          isStandard: false,
+          isManagedPackage: false,
+        },
+        {
+          type: 'variable_declaration',
+          className: 'DescribeFieldResultAdapter',
+          namespace: undefined,
+          isStandard: false,
+          isManagedPackage: false,
+        },
+        {
+          type: 'variable_declaration',
+          className: 'SObjectType',
+          namespace: 'vendor',
+          isStandard: false,
+          isManagedPackage: false,
+        },
+        {
+          type: 'variable_declaration',
+          className: 'DescribeFieldResult',
+          namespace: 'vendor',
+          isStandard: false,
+          isManagedPackage: false,
+        },
+      ]);
+    });
+  });
   describe('Basic Parsing', () => {
     it('should parse a simple Apex class', () => {
       const code = `
