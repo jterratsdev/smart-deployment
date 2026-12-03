@@ -15,7 +15,7 @@
 import { readFile } from 'node:fs/promises';
 import { XMLParser } from 'fast-xml-parser';
 import type { LayoutMetadata } from '../types/salesforce/layout.js';
-import { analyzeLayoutActions } from './layout-action-analysis.js';
+import { analyzeLayoutActions, type LayoutButtonReference } from './layout-action-analysis.js';
 import { analyzeLayoutReferences } from './layout-reference-analysis.js';
 import type { LayoutFieldReference } from './layout-reference-analysis.js';
 import { assembleLayoutResult } from './layout-result-assembly.js';
@@ -31,6 +31,7 @@ export type LayoutParseResult = {
   object: string;
   /** Custom buttons referenced in the layout */
   customButtons: string[];
+  buttonReferences: LayoutButtonReference[];
   /** Visualforce pages referenced in the layout */
   visualforcePages: string[];
   /** Fields displayed in the layout */

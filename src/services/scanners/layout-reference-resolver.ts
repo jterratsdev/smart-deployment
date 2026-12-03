@@ -1,4 +1,5 @@
 import type { LayoutFieldReference } from '../../parsers/layout-reference-analysis.js';
+import type { LayoutButtonReference } from '../../parsers/layout-action-analysis.js';
 
 // These special layout metadata names are not sObject API names.
 const namedLayoutOwners = new Map([
@@ -16,6 +17,24 @@ export function layoutOwnerReference(layoutObject: string): string {
 function relatedListField(list: string): { owner: string; field: string } | undefined {
   const match = /^([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*__c)$/.exec(list);
   return match ? { owner: match[1], field: match[2] } : undefined;
+}
+
+export function layoutWebLinkReference(objectName: string, link: string): string {
+  if (link.includes(':')) return link;
+  return `WebLink:${link.includes('.') ? link : `${objectName}.${link}`}`;
+}
+
+export function layoutButtonReference(owner: string, reference: LayoutButtonReference): string {
+  if (reference.button.includes(':') || reference.button.includes('.') || reference.scope === 'owner') {
+    return layoutWebLinkReference(owner, reference.button);
+  }
+  if (reference.scope === 'related-list') {
+    const relationship = relatedListField(reference.relatedList);
+    return relationship
+      ? layoutWebLinkReference(relationship.owner, reference.button)
+      : `LayoutRelatedListButton:${owner}:${reference.relatedList}:${reference.button}`;
+  }
+  return `LayoutButton:${owner}:${reference.context}:${reference.button}`;
 }
 
 export function layoutRelatedListReference(owner: string, list: string): string | undefined {

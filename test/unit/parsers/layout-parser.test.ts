@@ -20,6 +20,77 @@ describe('Layout Parser', () => {
   });
 
   describe('parseLayout', () => {
+    it('retains button ownership and deduplicates only within the same context', async () => {
+      const filePath = join(testDir, 'Account-Button Scope.layout-meta.xml');
+      await writeFile(
+        filePath,
+        `<Layout>
+        <customButtons>Prueba_Url</customButtons>
+        <customButtons>Prueba_Url</customButtons>
+        <customButtons>Contact.Qualified</customButtons>
+        <relatedLists><relatedList>Child__c.Account__c</relatedList>
+          <customButtons>Prueba_Url</customButtons><customButtons>Prueba_Url</customButtons>
+        </relatedLists>
+        <platformActionList><actionListContext>Record</actionListContext>
+          <platformActionListItems><actionType>CustomButton</actionType><actionName>Prueba_Url</actionName></platformActionListItems>
+          <platformActionListItems><actionType>QuickAction</actionType><actionName>Ignored</actionName></platformActionListItems>
+        </platformActionList>
+      </Layout>`
+      );
+      const result = await parseLayout(filePath, 'Account-Button Scope');
+      expect(result.buttonReferences).to.deep.equal([
+        { button: 'Prueba_Url', scope: 'owner' },
+        { button: 'Contact.Qualified', scope: 'owner' },
+        { button: 'Prueba_Url', scope: 'related-list', relatedList: 'Child__c.Account__c' },
+      ]);
+      expect(result.customButtons).to.deep.equal(['Prueba_Url', 'Contact.Qualified']);
+      expect(result.dependencies.customButtons).to.deep.equal(result.customButtons);
+      expect(result.optionalDependencies.customButtons).to.deep.equal(result.customButtons);
+    });
+
+    it('scopes platform buttons only when their action context identifies the owner', async () => {
+      await Promise.all(
+        ['Record', 'RecordEdit', 'RelatedList', 'Global', '', 'Unknown'].map(async (context) => {
+          const filePath = join(testDir, `Contact-Button ${context}.layout-meta.xml`);
+          await writeFile(
+            filePath,
+            `<Layout><platformActionList>
+          ${context ? `<actionListContext>${context}</actionListContext>` : ''}
+          <relatedSourceEntity>Child__c.Contact__c</relatedSourceEntity>
+          <platformActionListItems><actionType>CustomButton</actionType><actionName>Google_Info</actionName></platformActionListItems>
+        </platformActionList></Layout>`
+          );
+          const result = await parseLayout(filePath, `Contact-Button ${context}`);
+          const expected =
+            context === 'Record' || context === 'RecordEdit'
+              ? { button: 'Google_Info', scope: 'owner' }
+              : context === 'RelatedList'
+              ? { button: 'Google_Info', scope: 'related-list', relatedList: 'Child__c.Contact__c' }
+              : { button: 'Google_Info', scope: 'unresolved', context };
+          expect(result.buttonReferences).to.deep.equal([expected]);
+        })
+      );
+    });
+
+    it('keeps a related-list platform button unresolved when its source entity is empty or absent', async () => {
+      await Promise.all(
+        ['', '<relatedSourceEntity/>'].map(async (source, index) => {
+          const filePath = join(testDir, `Account-Missing List ${index}.layout-meta.xml`);
+          await writeFile(
+            filePath,
+            `<Layout><platformActionList><actionListContext>RelatedList</actionListContext>
+          ${source}
+          <platformActionListItems><actionType>CustomButton</actionType><actionName>Raw.Button</actionName></platformActionListItems>
+        </platformActionList></Layout>`
+          );
+          const result = await parseLayout(filePath, 'Account-Missing List');
+          expect(result.buttonReferences).to.deep.equal([
+            { button: 'Raw.Button', scope: 'unresolved', context: 'RelatedList' },
+          ]);
+        })
+      );
+    });
+
     it('preserves related-list field ownership separately from owner fields', async () => {
       const filePath = join(testDir, 'Account-Field Scope.layout-meta.xml');
       await writeFile(

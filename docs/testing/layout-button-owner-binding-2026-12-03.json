@@ -1,0 +1,20 @@
+{
+  "scope": "Full retained retrieve, target-aware plugin analysis",
+  "components": 4167,
+  "unresolvedTargetsBefore": 118,
+  "unresolvedTargetsAfter": 116,
+  "resolved": ["WebLink:Contact.Google_Info", "WebLink:Account.Prueba_Url"],
+  "behavior": "Preserve owner, related-list and unresolved button contexts before binding WebLink dependencies. Keep qualified references and legacy parser button arrays.",
+  "validation": {
+    "regression": "New scanner tests failed before implementation and passed after implementation",
+    "focused": "58 passing",
+    "fullSuite": "2381 passing, 8 pending",
+    "build": "Source and test compilation passed",
+    "lint": "Changed files passed without errors or warnings"
+  },
+  "limitations": [
+    "Unknown platform contexts and unbound related-list button owners remain unresolved",
+    "Full deployment remains incomplete; this analysis does not validate native metadata or Apex tests",
+    "No org writes or push"
+  ]
+}

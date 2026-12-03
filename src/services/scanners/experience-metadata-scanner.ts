@@ -6,7 +6,13 @@ import { parseLayout } from '../../parsers/layout-parser.js';
 import { parseVisualforce } from '../../parsers/visualforce-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { flexiPageComponentReference } from './flexipage-reference-resolver.js';
-import { layoutFieldReference, layoutOwnerReference, layoutRelatedListReference } from './layout-reference-resolver.js';
+import {
+  layoutButtonReference,
+  layoutFieldReference,
+  layoutOwnerReference,
+  layoutRelatedListReference,
+  layoutWebLinkReference,
+} from './layout-reference-resolver.js';
 
 function addAll(target: Set<string>, values: Iterable<string>, defaultType?: string): void {
   for (const value of values) {
@@ -14,15 +20,11 @@ function addAll(target: Set<string>, values: Iterable<string>, defaultType?: str
   }
 }
 
-function layoutWebLinkReference(objectName: string, link: string): string {
-  if (link.includes(':')) return link;
-  return `WebLink:${link.includes('.') ? link : `${objectName}.${link}`}`;
-}
-
 export async function parseLayoutComponent(filePath: string): Promise<MetadataComponent | undefined> {
   const layoutName = path.basename(filePath, '.layout-meta.xml');
   const parsed = await parseLayout(filePath, layoutName);
   const owner = layoutOwnerReference(parsed.object);
+  const buttons = parsed.buttonReferences.map((reference) => layoutButtonReference(owner, reference));
 
   const deps = new Set<string>();
   const optionalDependencies = new Set<string>();
@@ -35,7 +37,7 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
     const dependency = layoutRelatedListReference(owner, list);
     if (dependency) deps.add(dependency);
   }
-  addAll(deps, parsed.customButtons);
+  addAll(deps, buttons);
   addAll(deps, parsed.visualforcePages, 'VisualforcePage');
   addAll(deps, parsed.quickActions, 'QuickAction');
   addAll(deps, parsed.canvasApps);
@@ -43,7 +45,7 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
     deps,
     parsed.customLinks.map((link) => layoutWebLinkReference(owner, link))
   );
-  addAll(optionalDependencies, parsed.optionalDependencies.customButtons);
+  addAll(optionalDependencies, buttons);
   addAll(optionalDependencies, parsed.optionalDependencies.visualforcePages, 'VisualforcePage');
   addAll(optionalDependencies, parsed.optionalDependencies.quickActions, 'QuickAction');
   addAll(optionalDependencies, parsed.optionalDependencies.canvasApps);

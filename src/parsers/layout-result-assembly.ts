@@ -17,6 +17,7 @@ export function assembleLayoutResult(
     name: layoutName,
     object: objectName,
     customButtons: actionAnalysis.customButtons,
+    buttonReferences: actionAnalysis.buttonReferences,
     visualforcePages: referenceAnalysis.visualforcePages,
     fields: referenceAnalysis.fields,
     fieldReferences: referenceAnalysis.fieldReferences,

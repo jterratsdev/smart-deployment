@@ -13,6 +13,52 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('binds layout and related-list buttons without merging their owners', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-button-owners-'));
+    tempDirectories.push(root);
+    const file = path.join(root, 'Account-Details.layout-meta.xml');
+    await writeFile(
+      file,
+      `<Layout>
+      <customButtons>Help</customButtons><customButtons>Contact.Qualified</customButtons>
+      <relatedLists><relatedList>Child__c.Parent__c</relatedList><customButtons>Help</customButtons></relatedLists>
+      <relatedLists><relatedList>RelatedContactList</relatedList><customButtons>Help</customButtons></relatedLists>
+      <platformActionList><actionListContext>Record</actionListContext><platformActionListItems>
+        <actionType>CustomButton</actionType><actionName>Google_Info</actionName>
+      </platformActionListItems></platformActionList>
+    </Layout>`
+    );
+    const component = await parseLayoutComponent(file);
+    const buttons = [
+      'WebLink:Account.Help',
+      'WebLink:Contact.Qualified',
+      'WebLink:Child__c.Help',
+      'LayoutRelatedListButton:Account:RelatedContactList:Help',
+      'WebLink:Account.Google_Info',
+    ];
+    expect([...component!.dependencies]).to.have.members([
+      'CustomObject:Account',
+      'CustomField:Child__c.Parent__c',
+      ...buttons,
+    ]);
+    expect([...component!.optionalDependencies!]).to.have.members(buttons);
+  });
+
+  it('keeps a button in an unknown action context unresolved', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-button-context-'));
+    tempDirectories.push(root);
+    const file = path.join(root, 'Account-Details.layout-meta.xml');
+    await writeFile(
+      file,
+      `<Layout><platformActionList>
+      <actionListContext>Global</actionListContext><platformActionListItems>
+        <actionType>CustomButton</actionType><actionName>Help</actionName>
+      </platformActionListItems></platformActionList></Layout>`
+    );
+    const component = await parseLayoutComponent(file);
+    expect([...component!.dependencies]).to.have.members(['CustomObject:Account', 'LayoutButton:Account:Global:Help']);
+  });
+
   for (const [namedLayout, owner] of [
     ['UserAlt', 'User'],
     ['CommunityMemberLayout', 'User'],
