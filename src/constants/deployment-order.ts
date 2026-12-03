@@ -59,6 +59,8 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   ReportType: 71, // Report schemas follow their object and field prerequisites
   ReportFolder: 70,
   Report: 72,
+  DashboardFolder: 72,
+  Dashboard: 73,
   RecordType: 13, // Record types depend on objects/fields
   BusinessProcess: 14, // Business processes depend on record types
   ValidationRule: 15, // Validation rules depend on fields

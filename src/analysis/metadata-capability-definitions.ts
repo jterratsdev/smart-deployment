@@ -54,6 +54,26 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('Dashboard', 'Dashboard', 'C1', '61.0', {
+    discovery: proven('dashboard-scanner.ts discovers folder-qualified dashboard definitions.'),
+    parsing: partial('Classic and grid report components retain explicit columns, users and navigation URLs.'),
+    dependencies: partial(
+      'Report and folder edges are retained; users, report columns and navigation remain unresolved.'
+    ),
+    ordering: partial(
+      'Local report and folder prerequisites constrain placement; unresolved references block execution.'
+    ),
+    lifecycle: notApplicable(),
+    fixtures: proven('Dashboard inventory tests cover identities, prerequisites, ignores and malformed source.'),
+  }),
+  metadataDefinition('DashboardFolder', 'DashboardFolder', 'C1', '61.0', {
+    discovery: proven('dashboard-scanner.ts discovers explicit dashboard folder descriptors.'),
+    parsing: partial('Parent folders and explicit sharing principals are retained.'),
+    dependencies: partial('Parent folder edges are retained; sharing principals remain unresolved.'),
+    ordering: partial('Parent folders constrain placement; sharing readiness remains unresolved.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Dashboard inventory tests cover nested folders and principal references.'),
+  }),
   metadataDefinition('Report', 'Report', 'C1', '61.0', {
     discovery: proven('report-scanner.ts discovers folder-qualified report definitions.'),
     parsing: partial('Report schemas, columns and explicit formulas are retained as source facts.'),

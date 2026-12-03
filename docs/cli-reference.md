@@ -55,6 +55,13 @@ discovering a report does not prove it is ready to deploy. Folder sharing princi
 as `ReportFolderShare` references, and nested folders depend on their parents. Source sharing
 settings are preserved.
 
+The scanner also includes folder-qualified `Dashboard` and `DashboardFolder` components.
+Classic and grid report components retain report dependencies and explicit column references.
+Dashboard owners and running users (`DashboardUser`), columns (`DashboardReportColumn`),
+navigation URLs (`DashboardNavigation`), and sharing principals (`DashboardFolderShare`)
+remain unresolved until verified; discovering these files does not make them deployment-ready.
+Nested folders retain parent dependencies, and the source definitions remain unchanged.
+
 User folder-share references resolve only when an exact, unique active username is observed in
 the target. Missing, inactive or ambiguous users and other sharing principal types remain
 unresolved. The check does not create users or change folder access.

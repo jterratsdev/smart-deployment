@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
-import * as path from 'node:path';
 import { parseReport } from '../../parsers/report-parser.js';
 import { parseReportFolderShares } from '../../parsers/report-folder-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { scanMetadataFiles } from './scanner-runtime.js';
+import { folderMetadataName } from './folder-metadata-name.js';
 
 export async function scanReports(
   packagePath: string,
@@ -27,13 +27,7 @@ export async function scanReports(
 }
 
 function componentName(packagePath: string, filePath: string, suffix: string): string {
-  const segments = path.relative(packagePath, filePath).split(path.sep);
-  const index = segments.indexOf('reports');
-  if (index < 0 || !filePath.endsWith(suffix)) throw new Error('Expected report source directory and suffix');
-  return segments
-    .slice(index + 1)
-    .join('/')
-    .slice(0, -suffix.length);
+  return folderMetadataName(packagePath, filePath, 'reports', suffix);
 }
 
 async function parseReportComponent(packagePath: string, filePath: string): Promise<MetadataComponent> {

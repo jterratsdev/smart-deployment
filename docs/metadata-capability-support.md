@@ -37,6 +37,8 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | CustomSetting | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | CustomSite | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | CustomTab | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
+| Dashboard | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
+| DashboardFolder | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | DataCategoryGroup | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | DataPackageKitDefinition | 67.0 | metadata-api | proven | partial | absent | proven | partial | proven |
 | DataPackageKitObject | 67.0 | metadata-api | proven | proven | proven | proven | partial | proven |

@@ -74,7 +74,7 @@ describe('Metadata Type Definitions', () => {
     const metadataTypes = Object.keys(DEPLOYMENT_ORDER);
 
     expect(metadataTypes.length).to.be.at.least(50);
-    expect(metadataTypes.length).to.equal(89); // Current count
+    expect(metadataTypes.length).to.equal(91); // Current count
 
     // Verify some key types exist
     expect(metadataTypes).to.include('CustomObject');

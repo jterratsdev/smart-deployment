@@ -28,6 +28,8 @@ export type MetadataType =
   | 'ReportType'
   | 'Report'
   | 'ReportFolder'
+  | 'Dashboard'
+  | 'DashboardFolder'
   | 'RecordType'
   | 'BusinessProcess'
   | 'ValidationRule'

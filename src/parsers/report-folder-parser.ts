@@ -6,10 +6,17 @@ type FolderDefinition = {
 };
 
 export function parseReportFolderShares(xml: string): Array<{ principal: string; type: string }> {
-  if (XMLValidator.validate(xml) !== true) throw new Error('Invalid ReportFolder XML');
+  return parseMetadataFolderShares(xml, 'ReportFolder');
+}
+
+export function parseMetadataFolderShares(
+  xml: string,
+  root: 'ReportFolder' | 'DashboardFolder'
+): Array<{ principal: string; type: string }> {
+  if (XMLValidator.validate(xml) !== true) throw new Error(`Invalid ${root} XML`);
   const definition = extractSingleXmlRoot<FolderDefinition>(
     new XMLParser({ parseTagValue: false }).parse(xml) as Record<string, unknown>,
-    'ReportFolder'
+    root
   );
   return normalizeArray(definition.folderShares).map((share) => {
     if (
@@ -18,7 +25,7 @@ export function parseReportFolderShares(xml: string): Array<{ principal: string;
       typeof share.sharedToType !== 'string' ||
       !share.sharedToType.trim()
     ) {
-      throw new Error('ReportFolder share requires principal and type');
+      throw new Error(`${root} share requires principal and type`);
     }
     return { principal: share.sharedTo, type: share.sharedToType };
   });

@@ -10,6 +10,7 @@ import { scanUiDefinitions } from './ui-definition-scanner.js';
 import { scanPolicyMetadata } from './policy-metadata-scanner.js';
 import { scanObjectTranslations } from './object-translation-scanner.js';
 import { scanReports } from './report-scanner.js';
+import { scanDashboards } from './dashboard-scanner.js';
 
 type SimpleFileScanner = {
   type: MetadataType;
@@ -141,6 +142,7 @@ export async function scanAdditionalMetadata(
   const policyComponents = await scanPolicyMetadata(packagePath, errors, shouldIgnore);
   const translations = await scanObjectTranslations(packagePath, errors, shouldIgnore);
   const reports = await scanReports(packagePath, errors, shouldIgnore);
+  const dashboards = await scanDashboards(packagePath, errors, shouldIgnore);
   return [
     ...fileComponents.flat(),
     ...bundleComponents.flat(),
@@ -148,6 +150,7 @@ export async function scanAdditionalMetadata(
     ...policyComponents,
     ...translations,
     ...reports,
+    ...dashboards,
   ];
 }
 
