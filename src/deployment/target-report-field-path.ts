@@ -110,9 +110,11 @@ function bindTerminalField(schema: TargetObjectDescription, name: string, entity
     !isCompound
   )
     return { status: 'target-unknown' };
-  if (field.name.includes('__') && !field.name.endsWith('__c')) return { status: 'target-unknown' };
+  const isCustomComponent = field.name.endsWith('__s') && field.compoundFieldName?.endsWith('__c');
+  if (field.name.includes('__') && !field.name.endsWith('__c') && !isCustomComponent)
+    return { status: 'target-unknown' };
   const references = [`CustomObject:${schema.name}`, `CustomField:${schema.name}.${field.name}`];
-  if (isCompound) {
+  if (field.compoundFieldName) {
     const parents = schema.fields.filter((parent) => parent.name === field.compoundFieldName);
     if (parents.length !== 1) return { status: parents.length > 1 ? 'ambiguous' : 'target-unknown' };
     references.push(`CustomField:${schema.name}.${parents[0].name}`);

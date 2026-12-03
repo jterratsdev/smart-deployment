@@ -93,6 +93,9 @@ the terminal field remain prerequisites. Ambiguous child joins are not inferred.
 Compound aliases (such as `Lead.FirstName` represented by `Lead.Name`) require an explicit
 `compoundFieldName` match and a unique parent field in the target describe. Both local component
 and parent field definitions remain prerequisites; field-name conventions alone are insufficient.
+Direct component columns also retain their observed compound parent. Custom `__s` components,
+including latitude and longitude, require an explicit `compoundFieldName` pointing to a unique
+custom parent field; the suffix alone does not prove membership.
 
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including
