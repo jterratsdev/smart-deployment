@@ -199,7 +199,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (query.kind === 'ReportSchema' || query.kind === 'ReportColumn')
         return observeReportSchema(query.reference, this.evidence(target, 'REST:ReportSchema'));
-      if (query.kind === 'ReportFolderShare')
+      if (query.kind === 'ReportFolderShare' || query.kind === 'DashboardFolderShare')
         return observeFolderShare(query.reference, this.evidence(target, 'SOQL:User by exact Username'));
       if (isTargetMetadataType(query.kind))
         return observeMetadata(

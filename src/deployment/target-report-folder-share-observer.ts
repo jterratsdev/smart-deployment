@@ -14,7 +14,7 @@ export function createTargetReportFolderShareObserver(
       status: 'target-unknown',
       reason: 'Folder sharing principal was not verified as a unique active target user.',
     };
-    const encoded = /^ReportFolderShare:User:(.+)$/.exec(reference)?.[1];
+    const encoded = /^(?:ReportFolderShare|DashboardFolderShare):User:(.+)$/.exec(reference)?.[1];
     if (!encoded || !lookup) return unknown;
     let username: string;
     try {

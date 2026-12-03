@@ -69,7 +69,9 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
   metadataDefinition('DashboardFolder', 'DashboardFolder', 'C1', '61.0', {
     discovery: proven('dashboard-scanner.ts discovers explicit dashboard folder descriptors.'),
     parsing: partial('Parent folders and explicit sharing principals are retained.'),
-    dependencies: partial('Parent folder edges are retained; sharing principals remain unresolved.'),
+    dependencies: partial(
+      'Parent folder edges are retained; exact active User principals resolve from target lookup. Other sharing principal types remain unresolved.'
+    ),
     ordering: partial('Parent folders constrain placement; sharing readiness remains unresolved.'),
     lifecycle: notApplicable(),
     fixtures: proven('Dashboard inventory tests cover nested folders and principal references.'),

@@ -2328,7 +2328,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Parent folder edges are retained; sharing principals remain unresolved."
+              "detail": "Parent folder edges are retained; exact active User principals resolve from target lookup. Other sharing principal types remain unresolved."
             }
           ]
         },

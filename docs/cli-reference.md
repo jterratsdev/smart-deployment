@@ -59,7 +59,9 @@ The scanner also includes folder-qualified `Dashboard` and `DashboardFolder` com
 Classic and grid report components retain report dependencies and explicit column references.
 Dashboard owners and running users (`DashboardUser`), columns (`DashboardReportColumn`),
 navigation URLs (`DashboardNavigation`), and sharing principals (`DashboardFolderShare`)
-remain unresolved until verified; discovering these files does not make them deployment-ready.
+require verification; discovering these files does not make them deployment-ready. Dashboard
+folder User principals use the exact active-user check below; other sharing types, dashboard
+execution users, columns and navigation remain unresolved.
 Nested folders retain parent dependencies, and the source definitions remain unchanged.
 
 User folder-share references resolve only when an exact, unique active username is observed in

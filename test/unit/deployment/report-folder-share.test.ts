@@ -17,6 +17,38 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Report folder sharing principals', () => {
+  it('verifies dashboard folder users with the same exact identity checks without resolving dashboard execution users', async () => {
+    const names: string[] = [];
+    const resolver = new SfTargetReferenceProvider({
+      connect: async () => ({
+        identity: async () => ({ orgId: '00D123', principal: '005123' }),
+        describe: async (name) => ({ name, fields: [] }),
+        tabs: async () => [],
+        matchingRules: async () => ({ records: [], done: true }),
+        folderUser: async (name) => {
+          names.push(name);
+          return [{ Username: name, IsActive: name !== 'inactive' }];
+        },
+      }),
+    });
+    const dashboard = `DashboardFolderShare:User:${encodeURIComponent(username)}`;
+    const unresolved = [
+      'DashboardFolderShare:User:inactive',
+      'DashboardFolderShare:Group:Staff',
+      'DashboardFolderShare:User:%XX',
+      'DashboardFolderShare:User:%20',
+      `DashboardUser:${encodeURIComponent(username)}`,
+    ];
+    const result = await resolver.resolve([reference, dashboard, ...unresolved], 'one', '67.0');
+    for (const ref of [reference, dashboard]) {
+      expect(result.observations.find((item) => item.reference === ref)?.status).to.equal('target-present');
+    }
+    for (const ref of unresolved) {
+      expect(result.observations.find((item) => item.reference === ref)?.status).to.equal('target-unknown');
+    }
+    expect(names).to.have.members([username, 'inactive']);
+  });
+
   it('passes the literal username to the lookup and reuses positive evidence only within the observer', async () => {
     const names: string[] = [];
     const observe = createTargetReportFolderShareObserver(async (name) => {
@@ -40,9 +72,14 @@ describe('Report folder sharing principals', () => {
           };
           return mode === 'missing' ? [] : mode === 'ambiguous' ? [record, record] : [record];
         });
-        expect((await observe(reference, evidence)).status, mode).to.equal(
-          mode === 'ambiguous' ? 'ambiguous' : 'target-unknown'
+        const results = await Promise.all(
+          [reference, reference.replace('ReportFolderShare:', 'DashboardFolderShare:')].map((ref) =>
+            observe(ref, evidence)
+          )
         );
+        for (const result of results) {
+          expect(result.status, mode).to.equal(mode === 'ambiguous' ? 'ambiguous' : 'target-unknown');
+        }
       })
     );
   });
