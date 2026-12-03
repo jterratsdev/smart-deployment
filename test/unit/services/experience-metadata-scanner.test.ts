@@ -13,6 +13,24 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('qualifies layout web links with the owner while preserving explicit identities', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-weblink-'));
+    tempDirectories.push(root);
+    const file = path.join(root, 'Account-Details.layout-meta.xml');
+    await writeFile(
+      file,
+      `<Layout><layoutSections><layoutColumns>
+      <layoutItems><customLink>Billing</customLink></layoutItems>
+      <layoutItems><customLink>Account.Qualified</customLink></layoutItems>
+      <layoutItems><customLink>pkg__Help</customLink></layoutItems>
+    </layoutColumns></layoutSections></Layout>`
+    );
+    const component = await parseLayoutComponent(file);
+    const links = ['WebLink:Account.Billing', 'WebLink:Account.Qualified', 'WebLink:Account.pkg__Help'];
+    expect([...component!.dependencies]).to.have.members(['CustomObject:Account', ...links]);
+    expect([...component!.optionalDependencies!]).to.have.members(links);
+  });
+
   it('matches local Visualforce references to component identities without dropping external namespaces', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'vf-local-reference-'));
     tempDirectories.push(root);
@@ -188,12 +206,12 @@ describe('experience-metadata-scanner helpers', () => {
       'CustomField:Contact.Email',
       'VisualforcePage:AccountDashboard',
       'QuickAction:SendEmail',
-      'WebLink:HelpLink',
+      'WebLink:Account.HelpLink',
     ]);
     expect([...(layout!.optionalDependencies ?? [])]).to.include.members([
       'VisualforcePage:AccountDashboard',
       'QuickAction:SendEmail',
-      'WebLink:HelpLink',
+      'WebLink:Account.HelpLink',
     ]);
 
     expect([...flexipage!.dependencies]).to.include.members([

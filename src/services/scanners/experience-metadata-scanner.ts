@@ -13,6 +13,11 @@ function addAll(target: Set<string>, values: Iterable<string>, defaultType?: str
   }
 }
 
+function layoutWebLinkReference(objectName: string, link: string): string {
+  if (link.includes(':')) return link;
+  return `WebLink:${link.includes('.') ? link : `${objectName}.${link}`}`;
+}
+
 export async function parseLayoutComponent(filePath: string): Promise<MetadataComponent | undefined> {
   const layoutName = path.basename(filePath, '.layout-meta.xml');
   const parsed = await parseLayout(filePath, layoutName);
@@ -33,12 +38,18 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
   addAll(deps, parsed.visualforcePages, 'VisualforcePage');
   addAll(deps, parsed.quickActions, 'QuickAction');
   addAll(deps, parsed.canvasApps);
-  addAll(deps, parsed.customLinks, 'WebLink');
+  addAll(
+    deps,
+    parsed.customLinks.map((link) => layoutWebLinkReference(parsed.object, link))
+  );
   addAll(optionalDependencies, parsed.optionalDependencies.customButtons);
   addAll(optionalDependencies, parsed.optionalDependencies.visualforcePages, 'VisualforcePage');
   addAll(optionalDependencies, parsed.optionalDependencies.quickActions, 'QuickAction');
   addAll(optionalDependencies, parsed.optionalDependencies.canvasApps);
-  addAll(optionalDependencies, parsed.optionalDependencies.customLinks, 'WebLink');
+  addAll(
+    optionalDependencies,
+    parsed.optionalDependencies.customLinks.map((link) => layoutWebLinkReference(parsed.object, link))
+  );
 
   return {
     name: layoutName,

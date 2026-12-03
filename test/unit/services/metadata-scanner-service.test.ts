@@ -793,12 +793,12 @@ export default class AccountCard extends LightningElement {
       'CustomField:Contact.Email',
       'VisualforcePage:AccountDashboard',
       'QuickAction:SendEmail',
-      'WebLink:HelpLink',
+      'WebLink:Account.HelpLink',
     ]);
     expect([...(layout!.optionalDependencies ?? [])]).to.include.members([
       'VisualforcePage:AccountDashboard',
       'QuickAction:SendEmail',
-      'WebLink:HelpLink',
+      'WebLink:Account.HelpLink',
     ]);
 
     // This fixture has no bundle definitions: casing cannot establish ownership.
