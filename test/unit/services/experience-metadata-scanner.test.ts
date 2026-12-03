@@ -13,6 +13,50 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  for (const namedLayout of ['UserAlt', 'CommunityMemberLayout']) {
+    it(`binds ${namedLayout} fields and links to User without renaming the layout`, async () => {
+      const root = await mkdtemp(path.join(os.tmpdir(), 'layout-named-owner-'));
+      tempDirectories.push(root);
+      const name = `${namedLayout}-Profile`;
+      const file = path.join(root, `${name}.layout-meta.xml`);
+      await writeFile(
+        file,
+        `<Layout><layoutSections><layoutColumns>
+        <layoutItems><field>Alias</field></layoutItems>
+        <layoutItems><field>Custom__c</field></layoutItems>
+        <layoutItems><field>Contact.Email</field></layoutItems>
+        <layoutItems><customLink>Help</customLink></layoutItems>
+      </layoutColumns></layoutSections></Layout>`
+      );
+      const layout = await parseLayoutComponent(file);
+      expect(layout!.name).to.equal(name);
+      expect([...layout!.dependencies]).to.have.members([
+        'CustomObject:User',
+        'CustomField:User.Alias',
+        'CustomField:User.Custom__c',
+        'CustomField:Contact.Email',
+        'WebLink:User.Help',
+      ]);
+      expect([...layout!.optionalDependencies!]).to.have.members(['WebLink:User.Help']);
+    });
+  }
+
+  it('preserves unknown layout owners and custom objects resembling named layouts', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-unknown-owner-'));
+    tempDirectories.push(root);
+    await Promise.all(
+      ['UserAlt__c', 'OtherNamedLayout'].map(async (owner) => {
+        const file = path.join(root, `${owner}-Details.layout-meta.xml`);
+        await writeFile(
+          file,
+          '<Layout><layoutSections><layoutColumns><layoutItems><field>Name</field></layoutItems></layoutColumns></layoutSections></Layout>'
+        );
+        const layout = await parseLayoutComponent(file);
+        expect([...layout!.dependencies]).to.have.members([`CustomObject:${owner}`, `CustomField:${owner}.Name`]);
+      })
+    );
+  });
+
   it('binds explicit related-list lookup and custom columns to the child object', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-child-fields-'));
     tempDirectories.push(root);

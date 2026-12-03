@@ -1,0 +1,80 @@
+{
+  "apiVersion": "67.0",
+  "documentation": "https://developer.salesforce.com/docs/platform/api/guide/sforce-api-calls-describelayout.html",
+  "evidence": [
+    {
+      "owner": "User",
+      "namedLayoutInfos": [
+        {
+          "name": "UserAlt",
+          "urls": {
+            "layout": "/services/data/v67.0/sobjects/User/describe/namedLayouts/UserAlt"
+          }
+        },
+        {
+          "name": "CommunityMemberLayout",
+          "urls": {
+            "layout": "/services/data/v67.0/sobjects/User/describe/namedLayouts/CommunityMemberLayout"
+          }
+        }
+      ]
+    },
+    {
+      "owner": "Case",
+      "namedLayoutInfos": []
+    },
+    {
+      "owner": "LiveChatTranscript",
+      "namedLayoutInfos": []
+    }
+  ],
+  "implementedOwners": {
+    "UserAlt": "User",
+    "CommunityMemberLayout": "User"
+  },
+  "fullRetrieveAnalysis": {
+    "components": 4149,
+    "missingBefore": 203,
+    "missingAfter": 176,
+    "resolvedReferences": [
+      "CustomField:CommunityMemberLayout.Account_Type__c",
+      "CustomField:CommunityMemberLayout.Alias",
+      "CustomField:CommunityMemberLayout.CommunityNickname",
+      "CustomField:CommunityMemberLayout.ContactId",
+      "CustomField:CommunityMemberLayout.DefaultGroupNotificationFrequency",
+      "CustomField:CommunityMemberLayout.DigestFrequency",
+      "CustomField:CommunityMemberLayout.Email",
+      "CustomField:CommunityMemberLayout.EmailEncodingKey",
+      "CustomField:CommunityMemberLayout.LanguageLocaleKey",
+      "CustomField:CommunityMemberLayout.LocaleSidKey",
+      "CustomField:CommunityMemberLayout.Name",
+      "CustomField:CommunityMemberLayout.Phone_UUID__c",
+      "CustomField:CommunityMemberLayout.ProfileId",
+      "CustomField:CommunityMemberLayout.TimeZoneSidKey",
+      "CustomField:CommunityMemberLayout.Username",
+      "CustomField:UserAlt.AboutMe",
+      "CustomField:UserAlt.Account_Type__c",
+      "CustomField:UserAlt.Address",
+      "CustomField:UserAlt.CompanyName",
+      "CustomField:UserAlt.Email",
+      "CustomField:UserAlt.ManagerId",
+      "CustomField:UserAlt.MobilePhone",
+      "CustomField:UserAlt.Name",
+      "CustomField:UserAlt.Phone",
+      "CustomField:UserAlt.Title",
+      "CustomObject:CommunityMemberLayout",
+      "CustomObject:UserAlt"
+    ]
+  },
+  "verification": [
+    "Regression reproduced for both named layouts before fix",
+    "48 focused tests passed",
+    "Source and test compilation passed",
+    "Unknown owners and resembling custom object names preserved"
+  ],
+  "limitations": [
+    "CaseClose and LiveChatTranscript variants remain pending; namedLayoutInfos returned empty for their underlying objects",
+    "No XML modification and no org metadata writes",
+    "Full deployment remains incomplete"
+  ]
+}

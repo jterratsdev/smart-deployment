@@ -1,5 +1,15 @@
 import type { LayoutFieldReference } from '../../parsers/layout-reference-analysis.js';
 
+// Named layouts belong to User; their metadata names are not sObject API names.
+const namedLayoutOwners = new Map([
+  ['UserAlt', 'User'],
+  ['CommunityMemberLayout', 'User'],
+]);
+
+export function layoutOwnerReference(layoutObject: string): string {
+  return namedLayoutOwners.get(layoutObject) ?? layoutObject;
+}
+
 function relatedListField(list: string): { owner: string; field: string } | undefined {
   const match = /^([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*__c)$/.exec(list);
   return match ? { owner: match[1], field: match[2] } : undefined;
