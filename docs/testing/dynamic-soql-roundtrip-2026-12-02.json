@@ -37,7 +37,23 @@
       "Nested relationship fields and function expressions remain partially analyzed with low confidence; child relationship targets are not inferred."
     ]
   },
-  "deployment": "No deployment was retried after the correction. Earlier attempt failed before sending waves. Live correction verification used only reads.",
+  "deployment": "Retried after explicit gate approval. Dynamic SOQL guard passed; deployment stopped at dependency-plan guard before wave execution. No metadata deployed.",
   "evidenceRoot": "/tmp/smart-deployment-org-isrhmjsu",
-  "docs": "No CLI flags or persisted contract shape changed. This JSON records behavior and limitations."
+  "docs": "No CLI flags or persisted contract shape changed. This JSON records behavior and limitations.",
+  "retry": {
+    "command": "sf smart-deployment start --source-path /tmp/smart-deployment-org-isrhmjsu --target-org jaime.terrats@gmail.com --report-dir /tmp/smart-deployment-org-isrhmjsu/reports/deploy-fixed --json",
+    "exitCode": 1,
+    "message": "Unresolved dependency ApexClass:SObjectType required by ApexClass:fflib_SecurityUtils",
+    "failureStage": "prepareExecutionRemediation, before deployment runner",
+    "log": "/tmp/smart-deployment-org-isrhmjsu/logs/plugin-deploy-fixed-result.json",
+    "nextStep": "Investigate Apex built-in type classification; full deployment remains blocked."
+  },
+  "releaseGate": {
+    "passed": false,
+    "blockingChecks": ["required-checks", "npm-audit", "setup-health"],
+    "audit": "7 critical/high findings reported in minimatch, websocket-driver and ws",
+    "setupHealth": "Generated files 3.23.7 versus installed setup-agents 3.23.9; gate instructs human to run sf setup-agents local --force",
+    "workflow": "Returned to developer; not completed",
+    "evidenceId": "setup-agents-evidence-1796272485817-0c5643"
+  }
 }
