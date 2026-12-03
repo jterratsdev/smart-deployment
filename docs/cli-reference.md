@@ -64,13 +64,16 @@ With a target org, standard and custom report type names can resolve through exa
 schema identities. This does not satisfy local `ReportType` dependencies. Exact Analytics column
 keys can resolve when their qualified field paths and terminal identities match object describes;
 intermediate lookup fields and local terminal fields remain execution prerequisites. Ambiguous
-paths, custom lookup paths and general polymorphic paths remain unresolved, as do formulas. The exact
+paths, unverified custom lookup aliases and general polymorphic paths remain unresolved, as do formulas. The exact
 `Owner.Name` alias can resolve when `OwnerId` has precisely User and Group targets and both Name
 fields are verified; all three object definitions and both destination fields remain prerequisites.
 Single-object generated schemas (`CustomEntity$Object__c`) require exact Analytics identity,
 a unique primary identity column bound to that object's Id, and a matching object describe.
-Their local object and field definitions remain prerequisites. Generated schemas that traverse
-relationships remain unresolved.
+Their local object and field definitions remain prerequisites. A generated schema with one
+`@Object__c.Lookup__c` join additionally requires that exact field to reference a single described
+destination. Analytics paths using the custom field API name must identify that same path;
+both objects and the lookup remain prerequisites. Arbitrary relationship aliases and multiple
+generated joins remain unresolved.
 
 Retrieved custom report root columns (`Object$Field`) can match Analytics `Object.Field` keys
 only when the custom report identity and its root object match. The resulting field path still

@@ -126,7 +126,7 @@ describe('Analytics report schema evidence', () => {
     });
     const invalid = await resolver.resolve(
       [
-        'ReportSchema:CustomEntity%24Property__c%40Property__c.Broker__c',
+        'ReportSchema:CustomEntity%24Property__c%40Other__c.Broker__c',
         'ReportSchema:../Opportunity',
         'ReportSchema:%ZZ',
       ],

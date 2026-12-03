@@ -1,6 +1,6 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
 import type { TargetDescribe } from './target-object-schema.js';
-import { bindReportFieldPath } from './target-report-field-path.js';
+import { bindReportFieldPath, type ReportFieldBinding } from './target-report-field-path.js';
 import { bindReportTable } from './target-report-relationship.js';
 import { matchesReportJoins } from './target-report-projection.js';
 
@@ -19,6 +19,7 @@ export type TargetReportSchemaDescription = {
 };
 type TargetReportColumn = { entityColumnName?: string; fullyQualifiedName?: string; isLookup?: boolean };
 export type TargetReportSchemaDescribe = (name: string) => Promise<TargetReportSchemaDescription>;
+const GENERATED_REPORT_TYPE = /^CustomEntity\$([A-Za-z][\w]*__c)(?:@\1\.([A-Za-z][\w]*__c))?$/;
 
 export function createTargetReportSchemaObserver(
   describe?: TargetReportSchemaDescribe,
@@ -36,7 +37,7 @@ export function createTargetReportSchemaObserver(
     const encodedName = /^ReportSchema:([^:]+)$/.exec(reference)?.[1] ?? column?.[1];
     if (!encodedName || !describe) return unknown;
     const name = decodeURIComponent(encodedName);
-    if (!/^(?:[A-Za-z][\w]*|CustomEntity\$[A-Za-z][\w]*__c)$/.test(name)) return unknown;
+    if (!/^[A-Za-z][\w]*$/.test(name) && !GENERATED_REPORT_TYPE.test(name)) return unknown;
     let request = cache.get(name);
     if (!request) {
       request = describe(name).catch(() => undefined);
@@ -49,20 +50,16 @@ export function createTargetReportSchemaObserver(
       !Array.isArray(schema.reportTypeMetadata?.categories)
     )
       return unknown;
-    const root = /^CustomEntity\$([A-Za-z][\w]*__c)$/.exec(name)?.[1];
-    const rootReferences: string[] = [];
-    if (root) {
-      if (!describeObject) return unknown;
-      const identity = `${root}.Id`;
-      const path = verifiedRootFieldPath({ entityColumnName: identity, isLookup: false }, schema);
-      const binding = await bindReportFieldPath(path, identity, describeObject);
-      if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
-      rootReferences.push(...binding.boundReferences);
-    }
+    const root = await bindGeneratedReportSchema(name, schema, describeObject);
+    if (root.status !== 'target-present') return { ...unknown, status: root.status };
+    const rootReferences = root.boundReferences;
     const source = `/services/data/v${evidence.apiVersion}/analytics/reportTypes/${encodeURIComponent(name)}`;
     const schemaEvidence = {
       ...evidence,
-      source: root ? `${source}; /services/data/v${evidence.apiVersion}/sobjects/${root}/describe` : source,
+      source: [
+        source,
+        ...root.owners.map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`),
+      ].join('; '),
     };
     if (column) {
       if (!describeObject) return unknown;
@@ -81,10 +78,29 @@ export function createTargetReportSchemaObserver(
       reference,
       status: 'target-present',
       reason: 'Exact Analytics report schema observed; local ReportType and column prerequisites remain separate.',
-      ...(root ? { boundReferences: rootReferences } : {}),
+      ...(rootReferences.length ? { boundReferences: rootReferences } : {}),
       evidence: schemaEvidence,
     };
   };
+}
+
+async function bindGeneratedReportSchema(
+  name: string,
+  schema: TargetReportSchemaDescription,
+  describe?: TargetDescribe
+): Promise<ReportFieldBinding> {
+  const generated = GENERATED_REPORT_TYPE.exec(name);
+  if (!generated) return { status: 'target-present', boundReferences: [], owners: [] };
+  if (!describe) return { status: 'target-unknown' };
+  const identity = `${generated[1]}.Id`;
+  const path = verifiedRootFieldPath({ entityColumnName: identity, isLookup: false }, schema);
+  const root = await bindReportFieldPath(path, identity, describe);
+  if (root.status !== 'target-present' || !generated[2]) return root;
+  const joinPath = `${generated[1]}.${generated[2]}.Id`;
+  const join = await bindReportFieldPath(joinPath, joinPath, describe);
+  return join.status === 'target-present'
+    ? { ...join, boundReferences: [...new Set([...root.boundReferences, ...join.boundReferences])] }
+    : join;
 }
 
 async function observeColumn(

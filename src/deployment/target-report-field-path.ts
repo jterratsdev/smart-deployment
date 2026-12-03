@@ -23,15 +23,24 @@ async function followFieldPath(
   const schema = await describe(owner);
   if (schema?.name !== owner || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
   if (fields.length === 1) return bindTerminalField(schema, fields[0], entityColumn);
-  const links = schema.fields.filter((field) => field.relationshipName === fields[0]);
+  const links = schema.fields.filter(
+    (field) => field.relationshipName === fields[0] || (field.name === fields[0] && field.name.endsWith('__c'))
+  );
   if (links.length === 0) return bindUnnamedChildField(schema, fields, entityColumn, describe);
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   const link = links[0];
   if (fields.join('.') === 'Owner.Name' && entityColumn === 'Owner.Name' && link.name === 'OwnerId')
     return bindOwnerName(owner, link.referenceTo, describe);
-  if (link.name.includes('__') || link.referenceTo?.length !== 1 || !/^[A-Za-z][\w]*$/.test(link.referenceTo[0]))
+  const isCustomFieldPath =
+    link.name.endsWith('__c') && link.name === fields[0] && entityColumn === `${owner}.${fields.join('.')}`;
+  if (
+    (link.name.includes('__') && !isCustomFieldPath) ||
+    link.referenceTo?.length !== 1 ||
+    !/^[A-Za-z][\w]*$/.test(link.referenceTo[0])
+  )
     return { status: 'target-unknown' };
-  const child = await followFieldPath(link.referenceTo[0], fields.slice(1), entityColumn, describe);
+  const terminalEntity = isCustomFieldPath ? `${link.referenceTo[0]}.${fields.slice(1).join('.')}` : entityColumn;
+  const child = await followFieldPath(link.referenceTo[0], fields.slice(1), terminalEntity, describe);
   if (child.status !== 'target-present') return child;
   return {
     status: 'target-present',
