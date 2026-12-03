@@ -30,6 +30,49 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Analytics report field paths', () => {
+  it('binds Owner.Name to both proven standard owner destinations without choosing one', async () => {
+    const result = await bindReportFieldPath('Case.Owner.Name', 'Owner.Name', async (name) => ({
+      name,
+      fields:
+        name === 'Case'
+          ? [{ name: 'OwnerId', relationshipName: 'Owner', referenceTo: ['Group', 'User'] }]
+          : [{ name: 'Name' }],
+    }));
+    expect(result.status).to.equal('target-present');
+    if (result.status !== 'target-present') throw new Error('Expected owner binding');
+    expect(result.boundReferences).to.have.members([
+      'CustomObject:Case',
+      'CustomField:Case.OwnerId',
+      'CustomObject:User',
+      'CustomField:User.Name',
+      'CustomObject:Group',
+      'CustomField:Group.Name',
+    ]);
+  });
+
+  it('does not prove Owner.Name with an unavailable branch, unexpected target or duplicate field', async () => {
+    await Promise.all(
+      ['unavailable', 'other-target', 'duplicate', 'custom-link'].map(async (mode) => {
+        const result = await bindReportFieldPath('Case.Owner.Name', 'Owner.Name', async (name) => {
+          if (name === 'Case')
+            return {
+              name,
+              fields: [
+                {
+                  name: mode === 'custom-link' ? 'Owner__c' : 'OwnerId',
+                  relationshipName: 'Owner',
+                  referenceTo: mode === 'other-target' ? ['User', 'Contact'] : ['User', 'Group'],
+                },
+              ],
+            };
+          if (mode === 'unavailable' && name === 'Group') return undefined;
+          return { name, fields: mode === 'duplicate' ? [{ name: 'Name' }, { name: 'Name' }] : [{ name: 'Name' }] };
+        });
+        expect(result.status, mode).to.equal(mode === 'duplicate' ? 'ambiguous' : 'target-unknown');
+      })
+    );
+  });
+
   it('binds compound field aliases only through the observed component and parent definitions', async () => {
     const result = await bindReportFieldPath('Lead.FirstName', 'Lead.Name', async (name) => ({
       name,

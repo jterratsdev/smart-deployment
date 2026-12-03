@@ -60,9 +60,12 @@ unresolved. The check does not create users or change folder access.
 With a target org, standard and custom report type names can resolve through exact Analytics
 schema identities. This does not satisfy local `ReportType` dependencies. Exact Analytics column
 keys can resolve when their qualified field paths and terminal identities match object describes;
-intermediate lookup fields and local terminal fields remain execution prerequisites. Ambiguous,
-polymorphic and custom lookup paths remain unresolved, as do formulas. Generated `CustomEntity$…`
-schemas remain unresolved until their object and relationship bindings are supported.
+intermediate lookup fields and local terminal fields remain execution prerequisites. Ambiguous
+paths, custom lookup paths and general polymorphic paths remain unresolved, as do formulas. The exact
+`Owner.Name` alias can resolve when `OwnerId` has precisely User and Group targets and both Name
+fields are verified; all three object definitions and both destination fields remain prerequisites.
+Generated `CustomEntity$…` schemas remain unresolved until their object and relationship bindings
+are supported.
 
 Compound aliases (such as `Lead.FirstName` represented by `Lead.Name`) require an explicit
 `compoundFieldName` match and a unique parent field in the target describe. Both local component

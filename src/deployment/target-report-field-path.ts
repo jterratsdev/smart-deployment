@@ -26,6 +26,8 @@ async function followFieldPath(
   const links = schema.fields.filter((field) => field.relationshipName === fields[0]);
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   const link = links[0];
+  if (fields.join('.') === 'Owner.Name' && entityColumn === 'Owner.Name' && link.name === 'OwnerId')
+    return bindOwnerName(owner, link.referenceTo, describe);
   if (link.name.includes('__') || link.referenceTo?.length !== 1 || !/^[A-Za-z][\w]*$/.test(link.referenceTo[0]))
     return { status: 'target-unknown' };
   const child = await followFieldPath(link.referenceTo[0], fields.slice(1), entityColumn, describe);
@@ -34,6 +36,29 @@ async function followFieldPath(
     status: 'target-present',
     owners: [owner, ...child.owners],
     boundReferences: [`CustomObject:${owner}`, `CustomField:${owner}.${link.name}`, ...child.boundReferences],
+  };
+}
+
+async function bindOwnerName(
+  owner: string,
+  targets: string[] | null | undefined,
+  describe: TargetDescribe
+): Promise<ReportFieldBinding> {
+  if (targets?.length !== 2 || !targets.includes('User') || !targets.includes('Group'))
+    return { status: 'target-unknown' };
+  const bindings = await Promise.all(
+    targets.map((target) => followFieldPath(target, ['Name'], `${target}.Name`, describe))
+  );
+  if (bindings.some((binding) => binding.status === 'ambiguous')) return { status: 'ambiguous' };
+  if (bindings.some((binding) => binding.status !== 'target-present')) return { status: 'target-unknown' };
+  return {
+    status: 'target-present',
+    owners: [owner, ...targets],
+    boundReferences: [
+      `CustomObject:${owner}`,
+      `CustomField:${owner}.OwnerId`,
+      ...bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.boundReferences : [])),
+    ],
   };
 }
 
