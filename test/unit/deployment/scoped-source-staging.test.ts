@@ -106,8 +106,10 @@ describe('Scoped source staging', () => {
   for (const [type, directory, extension] of [
     ['LightningComponentBundle', 'lwc', 'js'],
     ['AuraDefinitionBundle', 'aura', 'cmp'],
+    ['AuraDefinitionBundle', 'aura', 'intf'],
+    ['AuraDefinitionBundle', 'aura', 'evt'],
   ] as const) {
-    it(`copies only the selected ${type} bundle including its supporting files`, async () => {
+    it(`copies only the selected ${type} ${extension} bundle including its supporting files`, async () => {
       const main = await source(`${directory}/selected/selected.${extension}`);
       const support = await source(`${directory}/selected/nested/support.js`);
       const sibling = await source(`${directory}/excluded/excluded.${extension}`);

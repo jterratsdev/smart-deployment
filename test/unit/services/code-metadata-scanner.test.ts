@@ -76,6 +76,8 @@ describe('code-metadata-scanner', () => {
   for (const [extension, parse] of [
     ['cmp', parseAuraComponent],
     ['app', parseAuraComponent],
+    ['intf', parseAuraComponent],
+    ['evt', parseAuraComponent],
     ['js', parseLwcComponent],
     ['ts', parseLwcComponent],
   ] as const) {
@@ -98,6 +100,47 @@ describe('code-metadata-scanner', () => {
       expect(errors).to.deep.equal([]);
     });
   }
+
+  it('inventories Aura interfaces and events and retains their dependency chain', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'aura-interface-chain-'));
+    tempDirectories.push(root);
+    const sources = [
+      ['panel', 'intf', '<aura:interface><aura:registerEvent name="render" type="c:renderPanel"/></aura:interface>'],
+      ['renderPanel', 'evt', '<aura:event type="COMPONENT"/>'],
+      [
+        'consumer',
+        'cmp',
+        '<aura:component implements="c:panel"><aura:handler event="pkg:externalEvent" action="{!c.handle}"/></aura:component>',
+      ],
+    ];
+    await Promise.all(
+      sources.map(async ([name, extension, content]) => {
+        await mkdir(path.join(root, name));
+        await writeFile(path.join(root, name, `${name}.${extension}`), content);
+      })
+    );
+    const errors: string[] = [];
+    const components = await Promise.all(
+      sources.map(([name]) => parseAuraComponent(path.join(root, name), createContext(errors)))
+    );
+    expect(errors).to.deep.equal([]);
+    expect(components.every(Boolean)).to.equal(true);
+    expect([...components[0]!.dependencies]).to.have.members(['AuraDefinitionBundle:renderPanel']);
+    expect([...components[1]!.dependencies]).to.deep.equal([]);
+    expect([...components[2]!.dependencies]).to.have.members(['AuraDefinitionBundle:panel', 'pkg:externalEvent']);
+    const builder = new DependencyGraphBuilder();
+    components.forEach((component) => builder.addComponent(component!));
+    const analysis = builder.build();
+    expect(analysis.graph.get('AuraDefinitionBundle:panel')!.has('AuraDefinitionBundle:renderPanel')).to.equal(true);
+    expect(analysis.components.get('AuraDefinitionBundle:renderPanel')!.filePath).to.equal(
+      path.join(root, 'renderPanel', 'renderPanel.evt')
+    );
+    const ignored = createContext([]);
+    ignored.shouldIgnore = (file) => file.endsWith('.intf');
+    expect(await parseAuraComponent(path.join(root, 'panel'), ignored)).to.equal(undefined);
+    const consumer = await parseAuraComponent(path.join(root, 'consumer'), ignored);
+    expect([...consumer!.dependencies]).to.include('AuraDefinitionBundle:panel');
+  });
 
   it('does not use TypeScript as fallback when an existing JavaScript primary source is ignored', async () => {
     const directory = path.join('/project', 'Example');

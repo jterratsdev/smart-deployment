@@ -1,0 +1,116 @@
+{
+  "source": "Full staged retrieve; target-aware analysis; API 67.0",
+  "documentation": "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-auradefinitionbundle.html",
+  "componentsBefore": 4149,
+  "componentsAfter": 4167,
+  "unresolvedBefore": 127,
+  "unresolvedAfter": 128,
+  "resolvedReferences": ["AuraDefinitionBundle:panel"],
+  "newlyExposedReferences": ["force:navigateToSObject", "ltng:selectSObject"],
+  "addedBundles": [
+    {
+      "name": "setStartUrl",
+      "source": "setStartUrl.evt",
+      "dependencies": []
+    },
+    {
+      "name": "setExpId",
+      "source": "setExpId.evt",
+      "dependencies": []
+    },
+    {
+      "name": "renderPanel",
+      "source": "renderPanel.evt",
+      "dependencies": []
+    },
+    {
+      "name": "panel",
+      "source": "panel.intf",
+      "dependencies": [
+        "AuraDefinitionBundle:renderPanel",
+        "AuraDefinitionBundle:editPanel",
+        "AuraDefinitionBundle:getSettings"
+      ]
+    },
+    {
+      "name": "onlinePresenceChanged",
+      "source": "onlinePresenceChanged.evt",
+      "dependencies": []
+    },
+    {
+      "name": "getSettings",
+      "source": "getSettings.evt",
+      "dependencies": []
+    },
+    {
+      "name": "editPanel",
+      "source": "editPanel.evt",
+      "dependencies": []
+    },
+    {
+      "name": "dialPadClick",
+      "source": "dialPadClick.evt",
+      "dependencies": []
+    },
+    {
+      "name": "addItemEvent",
+      "source": "addItemEvent.evt",
+      "dependencies": []
+    },
+    {
+      "name": "ValueChange",
+      "source": "ValueChange.evt",
+      "dependencies": []
+    },
+    {
+      "name": "TestEvent1",
+      "source": "TestEvent1.evt",
+      "dependencies": []
+    },
+    {
+      "name": "RangeChange",
+      "source": "RangeChange.evt",
+      "dependencies": []
+    },
+    {
+      "name": "PropertyPageChange",
+      "source": "PropertyPageChange.evt",
+      "dependencies": []
+    },
+    {
+      "name": "PaginatorEvent",
+      "source": "PaginatorEvent.evt",
+      "dependencies": []
+    },
+    {
+      "name": "MortgageChange",
+      "source": "MortgageChange.evt",
+      "dependencies": []
+    },
+    {
+      "name": "FundFilterChange",
+      "source": "FundFilterChange.evt",
+      "dependencies": []
+    },
+    {
+      "name": "EinsteinVisionEvent",
+      "source": "EinsteinVisionEvent.evt",
+      "dependencies": []
+    },
+    {
+      "name": "EinsteinVisionDatasetEvent",
+      "source": "EinsteinVisionDatasetEvent.evt",
+      "dependencies": []
+    }
+  ],
+  "validation": {
+    "focused": "71 passing including scanner, parser and source staging",
+    "build": "source and test compilation passed",
+    "lint": "no errors; pre-existing no-await-in-loop warning in bundle selector"
+  },
+  "limitations": [
+    "Full deployment remains incomplete",
+    "Newly exposed platform event references remain unresolved; not discarded",
+    "No org metadata writes or push"
+  ]
+}

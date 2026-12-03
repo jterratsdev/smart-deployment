@@ -152,7 +152,7 @@ export async function parseAuraComponent(
   context: ScannerContext
 ): Promise<MetadataComponent | undefined> {
   const componentName = path.basename(directoryPath);
-  const cmpFile = await selectBundleSource(directoryPath, ['cmp', 'app'], context);
+  const cmpFile = await selectBundleSource(directoryPath, ['cmp', 'app', 'intf', 'evt'], context);
   if (!cmpFile) {
     return undefined;
   }
@@ -172,6 +172,7 @@ export async function parseAuraComponent(
       dependencies.add(auraReference(implementedInterface))
     );
     parsed.childComponents.forEach((childComponent) => dependencies.add(auraReference(childComponent)));
+    parsed.events.forEach((event) => dependencies.add(auraReference(event)));
 
     return {
       name: componentName,
