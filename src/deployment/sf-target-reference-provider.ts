@@ -8,6 +8,7 @@ import type {
   ReferenceResolutionReport,
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
+import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 
 import {
   createTargetMetadataObserver,
@@ -24,6 +25,7 @@ export type TargetReferenceConnection = {
   describe(objectName: string): Promise<ObjectDescription>;
   tabs(): Promise<Array<{ name: string }>>;
   tabDefinitions?(): Promise<TabDefinitionResult>;
+  quickActions?: TargetQuickActionLister;
   matchingRules(): Promise<{ records: MatchingRuleRecord[]; done: boolean }>;
 };
 type ProviderOptions = {
@@ -42,6 +44,10 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
     listMetadata: async (type) => connection.metadata.list([{ type }], apiVersion),
     describe: async (objectName) => connection.describe(objectName),
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
+    quickActions: async (owner) =>
+      connection.request<Array<{ name: string }>>(
+        `/services/data/v${apiVersion}/${owner ? `sobjects/${owner}/` : ''}quickActions`
+      ),
     tabDefinitions: async (): Promise<TabDefinitionResult> => {
       const result = await connection.tooling.query<{ Name: string }>('SELECT Name FROM TabDefinition');
       return { records: result.records, done: result.done };
@@ -144,6 +150,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     target: ReferenceTargetContext
   ): Promise<ReferenceResolution[]> {
     const observeMetadata = createTargetMetadataObserver(connection.listMetadata?.bind(connection));
+    const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const descriptions = new Map<string, Promise<ObjectDescription | undefined>>();
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
@@ -174,6 +181,8 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
           this.evidence(target, `MetadataAPI:listMetadata:${query.kind}`)
         );
       if (query.kind === 'CustomTab') return this.tabObservation(query, await tabs, target, await tabDefinitions);
+      if (query.kind === 'QuickAction')
+        return observeQuickAction(query.reference, query.name, this.evidence(target, 'REST:QuickAction'));
       if (query.kind === 'MatchingRule') return this.ruleObservation(query, await rules, target);
       return unknown(query.reference, 'No target resolver is registered for this reference kind.');
     });

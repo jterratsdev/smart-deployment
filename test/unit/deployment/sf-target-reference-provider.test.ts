@@ -23,6 +23,76 @@ function provider(overrides: Partial<TargetReferenceConnection> = {}): SfTargetR
 }
 
 describe('Salesforce target reference provider', () => {
+  it('does not assume standard actions exist without positive inventory evidence', async () => {
+    const result = await provider().resolve(['QuickAction:FeedItem.TextPost'], 'alias', '67.0');
+    expect(result.observations[0].status).to.equal('target-unknown');
+  });
+  it('resolves exact global and object actions with per-call inventory reuse', async () => {
+    const calls: Array<string | undefined> = [];
+    const resolver = provider({
+      quickActions: async (owner) => {
+        calls.push(owner);
+        return owner === 'EmailMessage'
+          ? [{ name: 'EmailMessage._Reply' }, { name: 'EmailMessage._Forward' }]
+          : owner
+          ? []
+          : [{ name: 'FeedItem.TextPost' }];
+      },
+    });
+    const result = await resolver.resolve(
+      [
+        'QuickAction:FeedItem.TextPost',
+        'QuickAction:EmailMessage._Reply',
+        'QuickAction:EmailMessage._Forward',
+        'QuickAction:Case.Missing',
+        'QuickAction:TextPost',
+      ],
+      'alias',
+      '67.0'
+    );
+    expect(result.observations.filter((o) => o.status === 'target-present').map((o) => o.reference)).to.have.members([
+      'QuickAction:FeedItem.TextPost',
+      'QuickAction:EmailMessage._Reply',
+      'QuickAction:EmailMessage._Forward',
+    ]);
+    expect(calls).to.have.members([undefined, 'EmailMessage', 'Case']);
+    expect(result.observations.find((o) => o.reference === 'QuickAction:EmailMessage._Reply')!.evidence).to.include({
+      source: '/services/data/v67.0/sobjects/EmailMessage/quickActions',
+      orgId: '00D123',
+      principal: '005123',
+      completeness: 'positive-only',
+    });
+  });
+
+  it('preserves unknown actions on failure, rejects unsafe names, and does not cache across targets', async () => {
+    let calls = 0;
+    const resolver = provider({
+      quickActions: async () => {
+        calls++;
+        if (calls === 1) return [{ name: 'SendEmail' }];
+        throw new Error('unavailable');
+      },
+    });
+    expect((await resolver.resolve(['QuickAction:SendEmail'], 'one', '67.0')).observations[0].status).to.equal(
+      'target-present'
+    );
+    expect((await resolver.resolve(['QuickAction:SendEmail'], 'two', '67.0')).observations[0].status).to.equal(
+      'target-unknown'
+    );
+    expect((await resolver.resolve(['QuickAction:../unsafe'], 'two', '67.0')).observations[0].status).to.equal(
+      'target-unknown'
+    );
+    expect(calls).to.equal(2);
+  });
+
+  it('keeps duplicate action identities ambiguous', async () => {
+    const result = await provider({ quickActions: async () => [{ name: 'SendEmail' }, { name: 'SendEmail' }] }).resolve(
+      ['QuickAction:SendEmail'],
+      'alias',
+      '67.0'
+    );
+    expect(result.observations[0].status).to.equal('ambiguous');
+  });
   it('keeps duplicate tab definitions ambiguous and skips tab lookup for unrelated references', async () => {
     let calls = 0;
     const resolver = provider({

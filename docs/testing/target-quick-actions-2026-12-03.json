@@ -1,0 +1,167 @@
+{
+  "target": {
+    "orgId": "00D0b000000CZtMEAW",
+    "principal": "0050b0000047X4FAAU",
+    "apiVersion": "67.0"
+  },
+  "observations": [
+    {
+      "reference": "QuickAction:Case.CaseComment",
+      "status": "target-unknown",
+      "reason": "Action was not observed; visibility does not prove absence.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "REST:QuickAction",
+        "observedAt": "2026-12-03T19:40:54.751Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:Case.ChangeStatus",
+      "status": "target-unknown",
+      "reason": "Action was not observed; visibility does not prove absence.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "REST:QuickAction",
+        "observedAt": "2026-12-03T19:40:54.752Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:EmailMessage._Forward",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/sobjects/EmailMessage/quickActions",
+        "observedAt": "2026-12-03T19:40:54.752Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:EmailMessage._Reply",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/sobjects/EmailMessage/quickActions",
+        "observedAt": "2026-12-03T19:40:54.752Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:EmailMessage._ReplyAll",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/sobjects/EmailMessage/quickActions",
+        "observedAt": "2026-12-03T19:40:54.752Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:FeedItem.ContentPost",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/quickActions",
+        "observedAt": "2026-12-03T19:40:54.752Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:FeedItem.LinkPost",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/quickActions",
+        "observedAt": "2026-12-03T19:40:54.752Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:FeedItem.MobileSmartActions",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/quickActions",
+        "observedAt": "2026-12-03T19:40:54.752Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:FeedItem.PollPost",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/quickActions",
+        "observedAt": "2026-12-03T19:40:55.265Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:FeedItem.QuestionPost",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/quickActions",
+        "observedAt": "2026-12-03T19:40:55.265Z",
+        "completeness": "positive-only"
+      }
+    },
+    {
+      "reference": "QuickAction:FeedItem.TextPost",
+      "status": "target-present",
+      "reason": "Exact action identity observed; record-level availability is a separate check.",
+      "evidence": {
+        "orgId": "00D0b000000CZtMEAW",
+        "principal": "0050b0000047X4FAAU",
+        "apiVersion": "67.0",
+        "resolver": "salesforce-target-api",
+        "source": "/services/data/v67.0/quickActions",
+        "observedAt": "2026-12-03T19:40:55.265Z",
+        "completeness": "positive-only"
+      }
+    }
+  ],
+  "resolvedTargets": 9,
+  "resolvedEdges": 123,
+  "scope": "Read-only action identity verification; does not prove record-level availability or full deployment success.",
+  "layoutDiagnostic": "REST layout descriptions were inspected for Account and Case. Related-list and column identities differ from retrieved Metadata API XML; no layout references were declared resolved from approximate matches."
+}
