@@ -5983,7 +5983,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Folder and custom ReportType edges are local; ReportSchema, ReportColumn and ReportFormula references require resolution."
+              "detail": "Folder and custom ReportType edges stay local; exact Analytics schema identities can resolve. Generated schemas, columns and formulas still require binding."
             }
           ]
         },

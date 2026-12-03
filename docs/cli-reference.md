@@ -53,6 +53,11 @@ discovering a report does not prove it is ready to deploy. Folder sharing princi
 as `ReportFolderShare` references, and nested folders depend on their parents. Source sharing
 settings are preserved.
 
+With a target org, standard and custom report type names can resolve through exact Analytics
+schema identities. This does not satisfy local `ReportType` dependencies or report column and
+formula references. Generated `CustomEntity$…` schemas remain unresolved until their object and
+relationship bindings are supported.
+
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including
 after waits; resume verifies the persisted org/principal/API context. An unresolved prerequisite
