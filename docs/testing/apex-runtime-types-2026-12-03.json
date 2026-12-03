@@ -1,0 +1,15 @@
+{
+  "sources": {
+    "AggregateResult": "https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/langcon-apex-soql-agg-fns.html",
+    "EventBus.ChangeEventHeader": "https://developer.salesforce.com/docs/platform/change-data-capture/guide/cdc-trigger-intro.html"
+  },
+  "change": "Exact runtime types; no object identity registry changes. Runtime names excluded from deployable Apex dependencies; vendor names and unknown EventBus members preserved.",
+  "red": "2 failures",
+  "lint": "pass",
+  "verification": {
+    "focusedTests": 129,
+    "sourceCompilationExitCode": 0,
+    "changedFileLintExitCode": 0,
+    "deploymentSucceeded": false
+  }
+}

@@ -59,8 +59,9 @@ const STANDARD_APEX_CLASSES = new Set([
   'Type',
 ]);
 const STANDARD_APEX_CLASSES_LOWERCASE = new Set([...STANDARD_APEX_CLASSES].map((name) => name.toLowerCase()));
-// Exact implicit System types verified against the Apex Reference Guide; no namespace-wide fallback.
-const IMPLICIT_SYSTEM_TYPES = new Set([
+// Exact implicit runtime types verified against the Apex Reference Guide; no namespace-wide fallback.
+const IMPLICIT_RUNTIME_TYPES = new Set([
+  'aggregateresult',
   'accesslevel',
   'continuation',
   'installhandler',
@@ -95,6 +96,7 @@ const IMPLICIT_SCHEMA_TYPES = new Set([
 ]);
 // Exact documented qualified platform types; unknown members in this namespace remain dependencies.
 const QUALIFIED_PLATFORM_TYPES = new Set([
+  'eventbus.changeeventheader',
   'auth.authconfiguration',
   'dom.document',
   'dom.xmlnode',
@@ -116,7 +118,7 @@ const QUALIFIED_PLATFORM_TYPES = new Set([
 export function isStandardClass(className: string): boolean {
   const normalized = className.toLowerCase();
   if (
-    IMPLICIT_SYSTEM_TYPES.has(normalized) ||
+    IMPLICIT_RUNTIME_TYPES.has(normalized) ||
     IMPLICIT_SCHEMA_TYPES.has(normalized) ||
     QUALIFIED_PLATFORM_TYPES.has(normalized) ||
     /^restcontext\.(?:request|response)(?:\.[a-z][a-z0-9_]*)*$/.test(normalized)

@@ -4,6 +4,8 @@ import { isStandardClass } from '../../../src/parsers/apex-class-names.js';
 import { parseApexClass } from '../../../src/parsers/apex-class-parser.js';
 
 const platformTypes = [
+  'AggregateResult',
+  'EventBus.ChangeEventHeader',
   'AccessLevel',
   'Continuation',
   'InstallHandler',
@@ -95,6 +97,9 @@ describe('exact Apex platform types', () => {
       'Dom',
       'ConnectApi',
       'Auth.UnknownType',
+      'EventBus.UnknownType',
+      'AggregateResultHelper',
+      'ChangeEventHeader',
       'Dom.UnknownType',
       'ConnectApi.UnknownType',
       'RestContextHelper',
