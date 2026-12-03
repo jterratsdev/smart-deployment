@@ -8,6 +8,35 @@ import { scanAdditionalMetadata } from '../../../src/services/scanners/additiona
 describe('additional metadata scanner', () => {
   const tempDirectories: string[] = [];
 
+  it('discovers object translation containers with decomposed field prerequisites', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'object-translation-inventory-'));
+    tempDirectories.push(root);
+    const directory = path.join(root, 'objectTranslations', 'Invoice__c-es_MX');
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      path.join(directory, 'Invoice__c-es_MX.objectTranslation-meta.xml'),
+      '<CustomObjectTranslation><layouts><layout>Invoice Layout</layout></layouts></CustomObjectTranslation>'
+    );
+    await writeFile(
+      path.join(directory, 'Amount__c.fieldTranslation-meta.xml'),
+      '<CustomFieldTranslation><name>Amount__c</name></CustomFieldTranslation>'
+    );
+    const errors: string[] = [];
+    const components = await scanAdditionalMetadata(root, errors, () => false);
+    expect(components.map(({ type, name }) => `${type}:${name}`)).to.deep.equal(['ObjectTranslation:Invoice__c-es_MX']);
+    expect([...components[0].dependencies]).to.have.members([
+      'CustomObject:Invoice__c',
+      'Layout:Invoice__c-Invoice Layout',
+      'CustomField:Invoice__c.Amount__c',
+    ]);
+    expect(errors).to.deep.equal([]);
+    const filtered = await scanAdditionalMetadata(root, [], (file) => file.endsWith('.fieldTranslation-meta.xml'));
+    expect([...filtered[0].dependencies]).not.to.include('CustomField:Invoice__c.Amount__c');
+    expect(
+      await scanAdditionalMetadata(root, [], (file) => file.endsWith('.objectTranslation-meta.xml'))
+    ).to.deep.equal([]);
+  });
+
   it('discovers static resources from descriptors without treating payload files as components', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'static-resource-inventory-'));
     tempDirectories.push(root);

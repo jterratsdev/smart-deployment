@@ -7,6 +7,7 @@ import { getLogger } from '../../utils/logger.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
 import { scanUiDefinitions } from './ui-definition-scanner.js';
 import { scanPolicyMetadata } from './policy-metadata-scanner.js';
+import { scanObjectTranslations } from './object-translation-scanner.js';
 
 type SimpleFileScanner = {
   type: MetadataType;
@@ -125,7 +126,8 @@ export async function scanAdditionalMetadata(
 
   const uiComponents = await scanUiDefinitions(packagePath, errors, shouldIgnore);
   const policyComponents = await scanPolicyMetadata(packagePath, errors, shouldIgnore);
-  return [...fileComponents.flat(), ...bundleComponents.flat(), ...uiComponents, ...policyComponents];
+  const translations = await scanObjectTranslations(packagePath, errors, shouldIgnore);
+  return [...fileComponents.flat(), ...bundleComponents.flat(), ...uiComponents, ...policyComponents, ...translations];
 }
 
 async function scanSimpleFileMetadata(

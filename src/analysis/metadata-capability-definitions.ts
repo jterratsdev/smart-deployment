@@ -54,6 +54,16 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('CustomObjectTranslation', 'ObjectTranslation', 'C1', '61.0', {
+    discovery: proven('object-translation-scanner.ts discovers translation containers and decomposed fields.'),
+    parsing: partial('Explicit translated definition identities are parsed; translated text is preserved.'),
+    dependencies: partial(
+      'Object, custom fields and named definitions are bound; standard field aliases remain unresolved.'
+    ),
+    ordering: partial('Explicit prerequisites constrain translation placement after their definitions.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Parser and scanner regression fixtures cover decomposed field references and ignored sources.'),
+  }),
   metadataDefinition('Role', 'Role', 'C1', '61.0', {
     discovery: proven('policy-metadata-scanner.ts discovers Role source files.'),
     parsing: partial('Role root and explicit parentRole are parsed; remaining settings are passed through.'),

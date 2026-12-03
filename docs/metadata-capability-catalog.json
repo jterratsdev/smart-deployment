@@ -1790,6 +1790,91 @@
       "apiVersion": "67.0",
       "minimumApiVersion": "61.0",
       "deploymentChannel": "metadata-api",
+      "vendorType": "CustomObjectTranslation",
+      "canonicalType": "ObjectTranslation",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "object-translation-scanner.ts discovers translation containers and decomposed fields."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Explicit translated definition identities are parsed; translated text is preserved."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Object, custom fields and named definitions are bound; standard field aliases remain unresolved."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Explicit prerequisites constrain translation placement after their definitions."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Capability does not apply to this deployment channel."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Parser and scanner regression fixtures cover decomposed field references and ignored sources."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|CustomObjectTranslation"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
       "vendorType": "CustomPermission",
       "canonicalType": "CustomPermission",
       "internalAliases": [],
@@ -4845,91 +4930,6 @@
         }
       ],
       "catalogKey": "67.0|metadata-api|NetworkBranding"
-    },
-    {
-      "apiVersion": "67.0",
-      "minimumApiVersion": "61.0",
-      "deploymentChannel": "metadata-api",
-      "vendorType": "ObjectTranslation",
-      "canonicalType": "ObjectTranslation",
-      "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
-      "capabilities": {
-        "discovery": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type ObjectTranslation."
-            }
-          ]
-        },
-        "parsing": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type ObjectTranslation."
-            }
-          ]
-        },
-        "dependencies": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type ObjectTranslation."
-            }
-          ]
-        },
-        "ordering": {
-          "status": "proven",
-          "evidence": [
-            {
-              "sourceId": "smart-deployment-repository",
-              "detail": "ObjectTranslation is present in DEPLOYMENT_ORDER."
-            }
-          ]
-        },
-        "lifecycle": {
-          "status": "not-applicable",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
-            }
-          ]
-        },
-        "fixtures": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type ObjectTranslation."
-            }
-          ]
-        }
-      },
-      "evidenceSources": [
-        {
-          "id": "metadata-catalog-research",
-          "kind": "repository",
-          "locator": "docs/research/metadata-catalog",
-          "retrievedAt": "2026-07-23"
-        },
-        {
-          "id": "salesforce-metadata-coverage-67",
-          "kind": "vendor-documentation",
-          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
-          "retrievedAt": "2026-07-23"
-        },
-        {
-          "id": "smart-deployment-repository",
-          "kind": "repository",
-          "locator": "smart-deployment source and focused tests"
-        }
-      ],
-      "catalogKey": "67.0|metadata-api|ObjectTranslation"
     },
     {
       "apiVersion": "67.0",

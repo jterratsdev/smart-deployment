@@ -7,6 +7,26 @@ import { WaveManifestService } from '../../../src/deployment/wave-manifest-servi
 import type { MetadataComponent } from '../../../src/types/metadata.js';
 
 describe('WaveManifestService', () => {
+  it('emits the vendor type and complete locale identity for object translations', async () => {
+    const baseDir = await mkdtemp(path.join(os.tmpdir(), 'wave-translation-'));
+    const component: MetadataComponent = {
+      name: 'Invoice__c-es_MX',
+      type: 'ObjectTranslation',
+      filePath: 'unused',
+      dependencies: new Set(),
+      dependents: new Set(),
+      priorityBoost: 0,
+    };
+    const manifest = await new WaveManifestService().generateManifest({
+      baseDir,
+      waveNumber: 1,
+      components: ['ObjectTranslation:Invoice__c-es_MX'],
+      componentMap: new Map([['ObjectTranslation:Invoice__c-es_MX', component]]),
+    });
+    const xml = await readFile(manifest, 'utf8');
+    expect(xml).to.include('<name>CustomObjectTranslation</name>');
+    expect(xml).to.include('<members>Invoice__c-es_MX</members>');
+  });
   it('rejects unknown wave members instead of silently omitting them', async () => {
     const baseDir = await mkdtemp(path.join(os.tmpdir(), 'wave-unknown-'));
     let message = '';

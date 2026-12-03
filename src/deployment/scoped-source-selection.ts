@@ -52,6 +52,9 @@ export async function validateSourcePath(projectRoot: string, source: string): P
 
 async function componentFiles(projectRoot: string, source: string, component: MetadataComponent): Promise<string[]> {
   const info = await stat(source);
+  if (component.type === 'ObjectTranslation' && path.basename(path.dirname(source)) === component.name) {
+    return collectBundleFiles(projectRoot, path.dirname(source));
+  }
   if (component.type === 'StaticResource' && source.endsWith('.resource-meta.xml')) {
     const directory = source.slice(0, -'.resource-meta.xml'.length);
     try {

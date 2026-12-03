@@ -52,6 +52,15 @@ describe('Scoped source staging', () => {
     expect(await stage([])).to.deep.equal(['force-app', 'other-package', 'sfdx-project.json']);
   });
 
+  it('stages a decomposed object translation with its fields and without other locales', async () => {
+    const descriptor = await source('objectTranslations/Invoice__c-es/Invoice__c-es.objectTranslation-meta.xml');
+    await source('objectTranslations/Invoice__c-es/Amount__c.fieldTranslation-meta.xml');
+    await source('objectTranslations/Invoice__c-de/Invoice__c-de.objectTranslation-meta.xml');
+    const files = await stage([component('ObjectTranslation', 'Invoice__c-es', descriptor)]);
+    expect(files).to.include(base + 'objectTranslations/Invoice__c-es/Amount__c.fieldTranslation-meta.xml');
+    expect(files.some((file) => file.includes('Invoice__c-de'))).to.equal(false);
+  });
+
   it('preserves layout configuration and unresolved custom references through graph building and staging', async () => {
     const xml = `<Layout><relatedLists><relatedList>RelatedSolutionList</relatedList>
       <fields>SOLUTION.ISSUE</fields><fields>Missing__c</fields>

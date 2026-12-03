@@ -32,6 +32,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | CustomMetadata | 67.0 | metadata-api | proven | proven | proven | proven | not-applicable | proven |
 | CustomNotificationType | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | CustomObject | 67.0 | metadata-api | proven | proven | partial | proven | not-applicable | proven |
+| CustomObjectTranslation | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | CustomPermission | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | CustomSetting | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | CustomSite | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
@@ -68,7 +69,6 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | NamedCredential | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | Network | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | NetworkBranding | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
-| ObjectTranslation | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | OmniSupervisorConfig | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | OrderManagementSettings | 67.0 | metadata-api | partial | absent | absent | absent | absent | absent |
 | OrgSettings | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
