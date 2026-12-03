@@ -26,7 +26,7 @@ export async function parseProfileComponent(filePath: string): Promise<MetadataC
   addAll(deps, parsed.dependencies.applications, 'LightningApp');
   addAll(deps, parsed.dependencies.tabs, 'CustomTab');
   addAll(deps, parsed.dependencies.customPermissions, 'CustomPermission');
-  addAll(deps, parsed.dependencies.customMetadataTypes, 'CustomMetadata');
+  addAll(deps, parsed.dependencies.customMetadataTypes, 'CustomObject');
   addAll(deps, parsed.dependencies.flows, 'Flow');
   addAll(deps, parsed.dependencies.externalDataSources);
   addAll(deps, parsed.dependencies.customSettings);
@@ -59,7 +59,7 @@ export async function parsePermissionSetComponent(filePath: string): Promise<Met
   addAll(deps, parsed.dependencies.customPermissions, 'CustomPermission');
   addAll(deps, parsed.dependencies.applications, 'LightningApp');
   addAll(deps, parsed.dependencies.tabs, 'CustomTab');
-  addAll(deps, parsed.dependencies.customMetadataTypes, 'CustomMetadata');
+  addAll(deps, parsed.dependencies.customMetadataTypes, 'CustomObject');
   addAll(deps, parsed.dependencies.flows, 'Flow');
   addAll(deps, parsed.dependencies.externalDataSources);
   addAll(deps, parsed.dependencies.customSettings);

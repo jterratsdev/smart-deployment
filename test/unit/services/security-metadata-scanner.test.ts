@@ -16,6 +16,30 @@ describe('security-metadata-scanner', () => {
     tempDirectories.length = 0;
   });
 
+  for (const type of ['Profile', 'PermissionSet'] as const) {
+    it(`resolves ${type} custom metadata access to the type object, preserving namespaces`, async () => {
+      const root = await mkdtemp(path.join(os.tmpdir(), 'security-cmdt-'));
+      tempDirectories.push(root);
+      const suffix = type === 'Profile' ? 'profile' : 'permissionset';
+      const filePath = path.join(root, `Access.${suffix}-meta.xml`);
+      await writeFile(
+        filePath,
+        `<${type}>
+        <customMetadataTypeAccesses><name>Routing__mdt</name><enabled>true</enabled></customMetadataTypeAccesses>
+        <customMetadataTypeAccesses><name>pkg__Routing__mdt</name><enabled>true</enabled></customMetadataTypeAccesses>
+        <customMetadataTypeAccesses><name>Disabled__mdt</name><enabled>false</enabled></customMetadataTypeAccesses>
+      </${type}>`
+      );
+      const parse = type === 'Profile' ? parseProfileComponent : parsePermissionSetComponent;
+      const component = await parse(filePath);
+      expect([...component!.dependencies]).to.have.members([
+        'CustomObject:Routing__mdt',
+        'CustomObject:pkg__Routing__mdt',
+      ]);
+      expect([...(component!.optionalDependencies ?? [])]).to.be.empty;
+    });
+  }
+
   it('builds a Profile component with normalized hard and optional dependencies', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'security-profile-'));
     tempDirectories.push(root);
