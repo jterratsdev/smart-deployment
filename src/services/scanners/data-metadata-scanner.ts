@@ -9,7 +9,7 @@ import {
 import { buildDynamicQueryDependencyReferences } from '../../dependencies/dynamic-query-dependency-references.js';
 import { parseCustomObject } from '../../parsers/custom-object-parser.js';
 import type { MetadataComponent, MetadataDependencyReference } from '../../types/metadata.js';
-import { parseSalesforceMetadata } from '../../utils/xml.js';
+import { parseSalesforceMetadata, parseXml, validateXml } from '../../utils/xml.js';
 
 export async function parseCustomFieldComponent(filePath: string): Promise<MetadataComponent> {
   const objectName = path.basename(path.dirname(path.dirname(filePath)));
@@ -84,6 +84,28 @@ export async function parseCustomObjectComponent(objectDir: string): Promise<Met
   };
 }
 
+export async function parseCustomMetadataRecordComponent(filePath: string): Promise<MetadataComponent> {
+  const fullName = path.basename(filePath, '.md-meta.xml');
+  const identity = /^([A-Za-z]\w*)\.([A-Za-z]\w*)$/.exec(fullName);
+  if (!identity) throw new Error(`Invalid custom metadata record name: ${fullName}`);
+  const content = await fs.readFile(filePath, 'utf-8');
+  if (validateXml(content) !== true) throw new Error(`Invalid custom metadata record XML: ${fullName}`);
+  const root = parseXml<{ CustomMetadata?: unknown }>(content);
+  if (root.CustomMetadata === undefined) throw new Error(`Expected CustomMetadata root: ${fullName}`);
+  const record = await parseCustomMetadataRecord(fullName, content);
+  const typeName = identity[1].endsWith('__mdt') ? identity[1] : `${identity[1]}__mdt`;
+  const dependencyDetails = buildCustomMetadataRecordDependencyDetails(typeName, record, 'CustomObject');
+  return {
+    name: fullName,
+    type: 'CustomMetadataRecord',
+    filePath,
+    dependencies: new Set(dependencyDetails.map((dependency) => dependency.nodeId)),
+    dependencyDetails,
+    dependents: new Set<string>(),
+    priorityBoost: 0,
+  };
+}
+
 export async function parseCustomMetadataComponents(cmtDir: string): Promise<MetadataComponent[]> {
   const typeName = path.basename(cmtDir);
   const typeFile = path.join(cmtDir, `${typeName}.md-meta.xml`);
@@ -148,11 +170,12 @@ export async function parseCustomMetadataComponents(cmtDir: string): Promise<Met
 
 function buildCustomMetadataRecordDependencyDetails(
   typeName: string,
-  record: { dynamicQueryReferences: Parameters<typeof buildDynamicQueryDependencyReferences>[0] }
+  record: { dynamicQueryReferences: Parameters<typeof buildDynamicQueryDependencyReferences>[0] },
+  metadataType: 'CustomMetadata' | 'CustomObject' = 'CustomMetadata'
 ): MetadataDependencyReference[] {
   return [
     {
-      nodeId: `CustomMetadata:${typeName}`,
+      nodeId: `${metadataType}:${typeName}`,
       kind: 'hard',
       source: 'parser',
       reason: 'Declared custom metadata type dependency',

@@ -9,6 +9,67 @@ import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 describe('MetadataScannerService', () => {
   const tempDirectories: string[] = [];
 
+  it('scans flat CMDT records with canonical type prerequisites and dynamic query dependencies', async () => {
+    const projectRoot = await createProjectFixture();
+    const baseDir = path.join(projectRoot, 'force-app', 'main', 'default');
+    await mkdir(path.join(baseDir, 'customMetadata'), { recursive: true });
+    await mkdir(path.join(baseDir, 'objects', 'Routing__mdt'), { recursive: true });
+    await writeFile(
+      path.join(baseDir, 'objects', 'Routing__mdt', 'Routing__mdt.object-meta.xml'),
+      '<CustomObject><label>Routing</label></CustomObject>'
+    );
+    const recordPath = path.join(baseDir, 'customMetadata', 'Routing.Default.md-meta.xml');
+    await writeFile(
+      recordPath,
+      '<CustomMetadata><label>Default</label><values><field>Query__c</field><value>SELECT External_Id__c FROM Account</value></values></CustomMetadata>'
+    );
+    await writeFile(
+      path.join(baseDir, 'customMetadata', 'pkg__Routing.pkg__Default.md-meta.xml'),
+      '<CustomMetadata><label>Packaged</label></CustomMetadata>'
+    );
+    const result = await new MetadataScannerService().scan({ sourcePath: projectRoot });
+    const record = result.components.find((component) => component.name === 'Routing.Default');
+    expect(record?.type).to.equal('CustomMetadataRecord');
+    expect(record?.filePath).to.equal(recordPath);
+    expect([...record!.dependencies]).to.include.members([
+      'CustomObject:Routing__mdt',
+      'CustomField:Account.External_Id__c',
+    ]);
+    expect(result.dependencyResult.components.has('CustomMetadataRecord:Routing.Default')).to.equal(true);
+    expect(result.dependencyResult.graph.get('CustomMetadataRecord:Routing.Default')).to.include(
+      'CustomObject:Routing__mdt'
+    );
+    const packaged = result.components.find((component) => component.name === 'pkg__Routing.pkg__Default');
+    expect([...packaged!.dependencies]).to.include('CustomObject:pkg__Routing__mdt');
+  });
+
+  it('honors forceignore for flat CMDT files', async () => {
+    const projectRoot = await createProjectFixture();
+    const dir = path.join(projectRoot, 'force-app', 'main', 'default', 'customMetadata');
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(projectRoot, '.forceignore'), '**/Routing.Ignored.md-meta.xml\n');
+    await writeFile(path.join(dir, 'Routing.Ignored.md-meta.xml'), '<not-valid');
+    await writeFile(path.join(dir, 'Routing.Kept.md-meta.xml'), '<CustomMetadata><label>Kept</label></CustomMetadata>');
+    const result = await new MetadataScannerService().scan({ sourcePath: projectRoot });
+    expect(
+      result.components
+        .filter((component) => component.type === 'CustomMetadataRecord')
+        .map((component) => component.name)
+    ).to.deep.equal(['Routing.Kept']);
+    expect(result.errors).to.deep.equal([]);
+  });
+
+  it('reports malformed flat CMDT XML and unexpected roots instead of silently omitting them', async () => {
+    const projectRoot = await createProjectFixture();
+    const dir = path.join(projectRoot, 'force-app', 'main', 'default', 'customMetadata');
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, 'Routing.Broken.md-meta.xml'), '<CustomMetadata><label>Broken</CustomMetadata>');
+    await writeFile(path.join(dir, 'Routing.Wrong.md-meta.xml'), '<CustomObject><label>Wrong</label></CustomObject>');
+    const result = await new MetadataScannerService().scan({ sourcePath: projectRoot });
+    expect(result.components.filter((component) => component.type === 'CustomMetadataRecord')).to.deep.equal([]);
+    expect(result.errors).to.have.lengthOf(2);
+  });
+
   it('scans local CustomField files with canonical identity and preserves missing field references', async () => {
     const projectRoot = await createProjectFixture();
     const objectDir = path.join(projectRoot, 'force-app', 'main', 'default', 'objects', 'Account');

@@ -28,6 +28,7 @@ import { CODE_DIRECTORY_SCANNERS, CODE_FILE_SCANNERS } from './scanners/code-met
 import {
   parseCustomFieldComponent,
   parseCustomMetadataComponents,
+  parseCustomMetadataRecordComponent,
   parseCustomObjectComponent,
 } from './scanners/data-metadata-scanner.js';
 import {
@@ -278,6 +279,15 @@ export class MetadataScannerService {
       (directoryPath) => path.basename(directoryPath)
     );
 
+    const customMetadataRecords = await scanMetadataFiles(
+      packagePath,
+      '**/customMetadata/*.md-meta.xml',
+      errors,
+      'Custom Metadata Record',
+      this.shouldIgnorePath,
+      parseCustomMetadataRecordComponent
+    );
+
     const matchingRulesComponents = await scanMetadataFiles(
       packagePath,
       '**/matchingRules/*.matchingRule-meta.xml',
@@ -300,6 +310,7 @@ export class MetadataScannerService {
       ...objectComponents,
       ...fieldComponents,
       ...customMetadataComponents,
+      ...customMetadataRecords,
       ...matchingRulesComponents,
       ...duplicateRuleComponents,
     ];
