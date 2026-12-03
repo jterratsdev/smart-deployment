@@ -30,6 +30,44 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Analytics report field paths', () => {
+  it('requires a unique root identity before binding a non-lookup column without a qualified path', async () => {
+    await Promise.all(
+      ['valid', 'lookup', 'no-root', 'wrong-root', 'duplicate-root', 'wrong-path'].map(async (mode) => {
+        const observer = createTargetReportSchemaObserver(
+          async (name): Promise<TargetReportSchemaDescription> => ({
+            attributes: { reportType: name },
+            reportMetadata: { reportType: { type: name } },
+            reportTypeMetadata: {
+              objectRelationships: mode === 'no-root' ? [] : [{ primaryEntityField: 'ID' }],
+              categories: [
+                {
+                  columns: {
+                    ID: {
+                      fullyQualifiedName: 'Account.Id',
+                      entityColumnName: mode === 'wrong-root' ? 'Contact.Id' : 'Account.Id',
+                    },
+                    REGION: {
+                      entityColumnName: 'Account.Region__c',
+                      isLookup: mode === 'lookup',
+                      fullyQualifiedName: mode === 'wrong-path' ? 'Invalid.path' : undefined,
+                    },
+                  },
+                },
+                ...(mode === 'duplicate-root'
+                  ? [{ columns: { ID: { fullyQualifiedName: 'Account.Id', entityColumnName: 'Account.Id' } } }]
+                  : []),
+              ],
+            },
+          }),
+          describeObject
+        );
+        const result = await observer('ReportColumn:Accounts:REGION', evidence);
+        expect(result.status, mode).to.equal(mode === 'valid' ? 'target-present' : 'target-unknown');
+        if (mode === 'valid') expect(result.boundReferences).to.include('CustomField:Account.Region__c');
+      })
+    );
+  });
+
   it('binds retrieved custom report root columns only with matching root identity and field evidence', async () => {
     await Promise.all(
       ['valid', 'wrong-type', 'wrong-root', 'missing-detail', 'joined', 'duplicate', 'wrong-field'].map(

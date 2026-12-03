@@ -6,13 +6,15 @@ export type TargetReportSchemaDescription = {
   attributes?: { reportType?: string };
   reportMetadata?: { reportType?: { type?: string } };
   reportTypeMetadata?: {
+    objectRelationships?: Array<{ primaryEntityField?: string }>;
     apiCustomReportTypeDetail?: {
       apiName: string;
       objects: Array<{ entityApiName: string; joinType: string }>;
     };
-    categories?: Array<{ columns: Record<string, { entityColumnName?: string; fullyQualifiedName?: string }> }>;
+    categories?: Array<{ columns: Record<string, TargetReportColumn> }>;
   };
 };
+type TargetReportColumn = { entityColumnName?: string; fullyQualifiedName?: string; isLookup?: boolean };
 export type TargetReportSchemaDescribe = (name: string) => Promise<TargetReportSchemaDescription>;
 
 export function createTargetReportSchemaObserver(
@@ -77,7 +79,8 @@ async function observeColumn(
   };
   if (matches.length !== 1) return { ...unknown, status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
   const column = matches[0][1];
-  const binding = await bindReportFieldPath(column.fullyQualifiedName, column.entityColumnName, describe);
+  const path = column.fullyQualifiedName ?? verifiedRootFieldPath(column, schema);
+  const binding = await bindReportFieldPath(path, column.entityColumnName, describe);
   if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
   return {
     reference,
@@ -92,6 +95,21 @@ async function observeColumn(
       ].join('; '),
     },
   };
+}
+
+function verifiedRootFieldPath(column: TargetReportColumn, schema: TargetReportSchemaDescription): string | undefined {
+  if (column.isLookup !== false) return undefined;
+  const field = /^([A-Za-z][\w]*)\.([A-Za-z][\w]*)$/.exec(column.entityColumnName ?? '');
+  const roots = schema.reportTypeMetadata?.objectRelationships;
+  if (!field || roots?.length !== 1 || !roots[0].primaryEntityField) return undefined;
+  const identities = schema.reportTypeMetadata!.categories!.flatMap((category) =>
+    Object.entries(category.columns).filter(([key]) => key === roots[0].primaryEntityField)
+  );
+  if (identities.length !== 1) return undefined;
+  const identity = identities[0][1];
+  return identity.entityColumnName === `${field[1]}.Id` && identity.fullyQualifiedName === identity.entityColumnName
+    ? column.entityColumnName
+    : undefined;
 }
 
 function reportColumnKey(key: string, schema: TargetReportSchemaDescription): string {

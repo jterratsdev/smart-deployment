@@ -72,6 +72,11 @@ only when the custom report identity and its root object match. The resulting fi
 requires object describe evidence and preserves local field dependencies. Joined table tokens
 are not inferred from this root mapping.
 
+When Analytics omits a qualified path for a non-lookup field, its canonical entity field can
+resolve only if the report's unique primary identity column proves the same root object.
+The field must still exist in the object describe. Missing mappings and conflicting paths
+remain unresolved.
+
 Compound aliases (such as `Lead.FirstName` represented by `Lead.Name`) require an explicit
 `compoundFieldName` match and a unique parent field in the target describe. Both local component
 and parent field definitions remain prerequisites; field-name conventions alone are insufficient.
