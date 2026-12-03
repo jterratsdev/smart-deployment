@@ -1,0 +1,54 @@
+{
+  "apiVersion": "67.0",
+  "components": 4167,
+  "unresolvedBefore": 128,
+  "unresolvedAfter": 125,
+  "resolvedReferences": [
+    {
+      "reference": "force:navigateToSObject",
+      "consumers": ["AuraDefinitionBundle:PropertyTile", "AuraDefinitionBundle:FundTile"]
+    },
+    {
+      "reference": "forceCommunity:availableForAllPageTypes",
+      "consumers": [
+        "AuraDefinitionBundle:selfRegister",
+        "AuraDefinitionBundle:loginForm",
+        "AuraDefinitionBundle:forgotPassword",
+        "AuraDefinitionBundle:CinepolisNavMenu",
+        "AuraDefinitionBundle:CinepolisHeader",
+        "AuraDefinitionBundle:CinepolisCarrousel",
+        "AuraDefinitionBundle:CinepolisBanner"
+      ]
+    },
+    {
+      "reference": "ltng:selectSObject",
+      "consumers": [
+        "AuraDefinitionBundle:SmartPriceCalculator",
+        "AuraDefinitionBundle:SimilarProperties",
+        "AuraDefinitionBundle:RecordMap",
+        "AuraDefinitionBundle:PropertyTile",
+        "AuraDefinitionBundle:PropertySummary",
+        "AuraDefinitionBundle:PropertyDaysOnMarketChart",
+        "AuraDefinitionBundle:MapCard",
+        "AuraDefinitionBundle:FundTile",
+        "AuraDefinitionBundle:DaysOnMarketEstimator"
+      ]
+    }
+  ],
+  "sources": [
+    "https://developer.salesforce.com/docs/platform/lightning-component-reference/guide/force-navigate-to-sobject.html",
+    "https://developer.salesforce.com/docs/platform/lightning-component-reference/guide/ltng-select-sobject.html",
+    "https://developer.salesforce.com/docs/platform/communities-dev/guide/components-config-for-builder.html"
+  ],
+  "validation": {
+    "red": "Two contract regressions failed before registration",
+    "focused": "23 tests passed",
+    "build": "Source and test compilation passed",
+    "lint": "Changed files clean"
+  },
+  "limitations": [
+    "Exact names only; no namespace-wide exemption",
+    "Runtime container, feature and record compatibility remain separate checks",
+    "Full deployment incomplete; no org metadata writes or push"
+  ]
+}

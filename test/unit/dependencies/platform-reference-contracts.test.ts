@@ -11,6 +11,9 @@ const supported = [
   'flexipage:availableForAllPageTypes',
   'flexipage:availableForRecordHome',
   'ltng:require',
+  'force:navigateToSObject',
+  'ltng:selectSObject',
+  'forceCommunity:availableForAllPageTypes',
   'flexipage:tab',
   'flexipage:tabset',
   'flexipage:richText',
@@ -25,6 +28,9 @@ describe('Exact Aura platform contracts', () => {
       'force:unknownInterface',
       'flexipage:unknownInterface',
       'ltng:unknown',
+      'forceCommunity:unknownInterface',
+      'forceCommunity:seoAssistant',
+      'AuraDefinitionBundle:selectSObject',
       'runtime_sales_activities:activityPanel',
       'lst:dynamicRelatedList',
       'forceChatter:publisher',
@@ -76,7 +82,13 @@ describe('Exact Aura platform contracts', () => {
   }
 
   it('keeps exact names and the tested API coverage boundary', () => {
-    expect(resolvePlatformReferences(['force:hasrecordid', 'Force:hasRecordId'], '68.0', now).observations).to.be.empty;
+    expect(
+      resolvePlatformReferences(
+        ['force:hasrecordid', 'Force:hasRecordId', 'force:navigateToSobject', 'ltng:selectsObject'],
+        '68.0',
+        now
+      ).observations
+    ).to.be.empty;
     expect(resolvePlatformReferences(supported, '60.0', now).observations).to.be.empty;
     expect(resolvePlatformReferences(supported, '61.0', now).observations).to.have.length(supported.length);
   });

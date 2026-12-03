@@ -47,6 +47,25 @@ const contracts: readonly PlatformReferenceContract[] = [
     source: `${documentationRoot}ltng-require.html`,
     reason: 'Documented Aura resource-loader component; referenced static resources remain separate prerequisites.',
   },
+  {
+    reference: 'force:navigateToSObject',
+    resolver: 'salesforce-platform-contract',
+    source: `${documentationRoot}force-navigate-to-sobject.html`,
+    reason: 'Documented platform navigation event; runtime container and record compatibility remain separate checks.',
+  },
+  {
+    reference: 'ltng:selectSObject',
+    resolver: 'salesforce-platform-contract',
+    source: `${documentationRoot}ltng-select-sobject.html`,
+    reason: 'Documented platform record-selection event; not a deployable event bundle.',
+  },
+  {
+    reference: 'forceCommunity:availableForAllPageTypes',
+    resolver: 'salesforce-platform-contract',
+    source: 'https://developer.salesforce.com/docs/platform/communities-dev/guide/components-config-for-builder.html',
+    reason:
+      'Documented Experience Builder marker interface; site features and component compatibility remain separate checks.',
+  },
   ...['flexipage:tab', 'flexipage:tabset', 'flexipage:richText', 'force:detailPanel', 'force:relatedListContainer'].map(
     (reference): PlatformReferenceContract => ({
       reference,
