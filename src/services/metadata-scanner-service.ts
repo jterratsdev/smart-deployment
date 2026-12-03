@@ -49,6 +49,7 @@ import {
   scanMetadataFiles,
   scanRegisteredDirectoryMetadata,
   scanRegisteredFileMetadata,
+  excludeLocalApexClassNames,
 } from './scanners/scanner-runtime.js';
 import {
   parsePermissionSetComponent,
@@ -65,6 +66,7 @@ export type ScanOptions = {
   sourcePath?: string;
   includeIgnored?: boolean;
   maxDepth?: number;
+  loadSchemaObjectNames?: (apiVersion: string) => Promise<ReadonlySet<string>>;
 };
 
 export type ScanResult = {
@@ -126,12 +128,26 @@ export class MetadataScannerService {
       });
     }
 
+    let schemaObjectNames: ReadonlySet<string> = new Set();
+    if (options.loadSchemaObjectNames) {
+      try {
+        schemaObjectNames = await excludeLocalApexClassNames(
+          projectInfo.projectRoot,
+          projectInfo.packageDirectories,
+          await options.loadSchemaObjectNames(projectInfo.apiVersion)
+        );
+      } catch {
+        warnings.push('Target schema catalog unavailable; Apex type references remain unresolved.');
+      }
+    }
+
     // Scan and parse metadata
     const scannedComponents = await this.scanMetadata(
       projectInfo.projectRoot,
       projectInfo.packageDirectories,
       errors,
-      warnings
+      warnings,
+      schemaObjectNames
     );
     const components = resolveFlexiPageComponentReferences(scannedComponents);
 
@@ -170,7 +186,8 @@ export class MetadataScannerService {
     projectRoot: string,
     packageDirs: string[],
     errors: string[],
-    warnings: string[]
+    warnings: string[],
+    schemaObjectNames: ReadonlySet<string>
   ): Promise<MetadataComponent[]> {
     const scannedPackages = await Promise.all(
       packageDirs.map(async (packageDir) => {
@@ -181,7 +198,7 @@ export class MetadataScannerService {
           return [];
         }
 
-        return this.scanPackageDirectory(packagePath, errors, warnings);
+        return this.scanPackageDirectory(packagePath, errors, warnings, schemaObjectNames);
       })
     );
 
@@ -194,11 +211,12 @@ export class MetadataScannerService {
   private async scanPackageDirectory(
     packagePath: string,
     errors: string[],
-    warnings: string[]
+    warnings: string[],
+    schemaObjectNames: ReadonlySet<string>
   ): Promise<MetadataComponent[]> {
     void warnings;
     const componentGroups = await Promise.all([
-      this.scanRegisteredFileMetadata(packagePath, errors),
+      this.scanRegisteredFileMetadata(packagePath, errors, schemaObjectNames),
       this.scanRegisteredDirectoryMetadata(packagePath, errors),
       this.scanAutomationMetadata(packagePath, errors),
       this.scanDataMetadata(packagePath, errors),
@@ -478,8 +496,18 @@ export class MetadataScannerService {
     return scanAdditionalMetadata(packagePath, errors, this.shouldIgnorePath);
   }
 
-  private async scanRegisteredFileMetadata(packagePath: string, errors: string[]): Promise<MetadataComponent[]> {
-    return scanRegisteredFileMetadata(packagePath, errors, this.shouldIgnorePath, CODE_FILE_SCANNERS);
+  private async scanRegisteredFileMetadata(
+    packagePath: string,
+    errors: string[],
+    schemaObjectNames: ReadonlySet<string>
+  ): Promise<MetadataComponent[]> {
+    return scanRegisteredFileMetadata(
+      packagePath,
+      errors,
+      this.shouldIgnorePath,
+      CODE_FILE_SCANNERS,
+      schemaObjectNames
+    );
   }
 
   private async scanRegisteredDirectoryMetadata(packagePath: string, errors: string[]): Promise<MetadataComponent[]> {

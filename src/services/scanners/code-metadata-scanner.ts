@@ -16,6 +16,7 @@ export type ScannerContext = {
   shouldIgnore: (filePath: string) => boolean;
   readFile: typeof fs.readFile;
   errors: string[];
+  schemaObjectNames?: ReadonlySet<string>;
 };
 
 type ApexMetadataComponent = MetadataComponent & {
@@ -44,7 +45,8 @@ export async function parseApexClassComponent(
     const declaredDependencyDetails = await buildApexDependencyDetails(
       filePath,
       parsed.dependencies,
-      context.fileExists
+      context.fileExists,
+      context.schemaObjectNames
     );
     const dynamicQueryDependencyDetails = buildDynamicQueryDependencyReferences(parsed.dynamicQueryReferences);
     const dependencyDetails = [...declaredDependencyDetails, ...dynamicQueryDependencyDetails];
@@ -84,7 +86,8 @@ export async function parseApexTriggerComponent(
         type: dependency.type === 'handler' ? 'static_method' : 'variable_declaration',
         isStandard: false,
       })),
-      context.fileExists
+      context.fileExists,
+      context.schemaObjectNames
     );
 
     return {

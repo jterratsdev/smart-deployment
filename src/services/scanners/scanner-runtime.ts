@@ -1,10 +1,24 @@
 import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import { glob as globAsync } from 'glob';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
 import type { DirectoryScanner, FileScanner, ScannerContext } from './code-metadata-scanner.js';
 
 const logger = getLogger('ScannerRuntime');
+
+export async function excludeLocalApexClassNames(
+  projectRoot: string,
+  packageDirectories: readonly string[],
+  schemaObjectNames: ReadonlySet<string>
+): Promise<ReadonlySet<string>> {
+  if (schemaObjectNames.size === 0) return schemaObjectNames;
+  const files = await Promise.all(
+    packageDirectories.map((directory) => findFiles(path.resolve(projectRoot, directory), '**/classes/**/*.cls'))
+  );
+  const localNames = new Set(files.flat().map((file) => path.basename(file, '.cls').toLowerCase()));
+  return new Set([...schemaObjectNames].filter((name) => !localNames.has(name.toLowerCase())));
+}
 
 function isDefined<T>(value: T | undefined): value is T {
   return value !== undefined;
@@ -129,9 +143,10 @@ export async function scanRegisteredFileMetadata(
   packagePath: string,
   errors: string[],
   shouldIgnore: (filePath: string) => boolean,
-  scanners: FileScanner[]
+  scanners: FileScanner[],
+  schemaObjectNames?: ReadonlySet<string>
 ): Promise<MetadataComponent[]> {
-  const context = createScannerContext(errors, shouldIgnore);
+  const context = { ...createScannerContext(errors, shouldIgnore), schemaObjectNames };
   const components = await Promise.all(
     scanners.flatMap(async (scanner) => {
       const files = await findFiles(packagePath, scanner.pattern);

@@ -5,7 +5,7 @@ import { expect } from 'chai';
 import { describe, it } from 'mocha';
 import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
 import { ProjectAnalysisService } from '../../../src/analysis/project-analysis-service.js';
-import type { ScanResult } from '../../../src/services/metadata-scanner-service.js';
+import type { ScanOptions, ScanResult } from '../../../src/services/metadata-scanner-service.js';
 import type { MetadataComponent } from '../../../src/types/metadata.js';
 
 function buildScanResult(components: MetadataComponent[]): ScanResult {
@@ -24,6 +24,23 @@ function buildScanResult(components: MetadataComponent[]): ScanResult {
 }
 
 describe('ProjectAnalysisService', () => {
+  it('binds schema loading to the requested org and scanner API version', async () => {
+    const requests: string[][] = [];
+    const service = new ProjectAnalysisService({
+      loadSchemaObjectNames: async (target, api) => {
+        requests.push([target, api]);
+        return new Set(['AsyncApexJob']);
+      },
+      scanner: {
+        scan: async (options: ScanOptions) => {
+          expect(await options.loadSchemaObjectNames?.('66.0')).to.deep.equal(new Set(['AsyncApexJob']));
+          return buildScanResult([]);
+        },
+      } as never,
+    });
+    await service.buildAnalysis({ targetOrg: 'intended-org' });
+    expect(requests).to.deep.equal([['intended-org', '66.0']]);
+  });
   it('keeps excluded local prerequisites blocked despite positive target evidence', async () => {
     const projectRoot = await mkdtemp(path.join(tmpdir(), 'analysis-scope-'));
     try {

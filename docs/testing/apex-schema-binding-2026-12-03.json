@@ -1,0 +1,177 @@
+{
+  "components": 4149,
+  "errors": [],
+  "warnings": [],
+  "waves": 24,
+  "checks": [
+    {
+      "name": "Group",
+      "sources": [
+        {
+          "source": "ApexClass:fflib_MatcherDefinitionsTest",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "AsyncApexJob",
+      "sources": [
+        {
+          "source": "ApexClass:UpdateContactAddresses",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:LeadProcessor",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:JT_RunAsTestExecutor",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "Note",
+      "sources": [
+        {
+          "source": "ApexClass:UnitOfWorkTest",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "UserRole",
+      "sources": [
+        {
+          "source": "ApexClass:TestFactory",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "ApexClass",
+      "sources": [
+        {
+          "source": "ApexClass:JT_UsageFinder",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:JT_SystemSelector_Test",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:JT_RunAsTestEnqueuer",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:BatchLeadConvertTest",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "Organization",
+      "sources": [
+        {
+          "source": "ApexClass:JT_SystemSelector_Test",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:JT_SettingsService",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:JT_ProductionSettingsController",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:JT_MetadataCreator",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        },
+        {
+          "source": "ApexClass:JT_ErrorLogger",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "ApexTestQueueItem",
+      "sources": [
+        {
+          "source": "ApexClass:JT_RunAsTestExecutor",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "PermissionSetGroup",
+      "sources": [
+        {
+          "source": "ApexClass:JT_PersonaConfigController",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "CaseStatus",
+      "sources": [
+        {
+          "source": "ApexClass:GuestCaseOtpController",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "OpportunityChangeEvent",
+      "sources": [
+        {
+          "source": "ApexTrigger:OpportunityChangeTrigger",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    },
+    {
+      "name": "BatchApexErrorEvent",
+      "sources": [
+        {
+          "source": "ApexTrigger:BatchApexErrorTrigger",
+          "hasObjectPrerequisite": true,
+          "hasWrongClassPrerequisite": false
+        }
+      ]
+    }
+  ],
+  "unresolvedTargets": 491,
+  "unresolvedApex": [
+    "ApexClass:IDML",
+    "ApexClass:aura",
+    "ApexClass:BankService_addAccount__Service",
+    "ApexClass:BankService_updateAccount__Service"
+  ],
+  "scope": "Target-aware analysis only, not a deployment. Local Apex definitions retain precedence; object prerequisites are verified separately by the target reference provider.",
+  "validation": {
+    "focused": "48 passing after multi-package nested-class and qualified-event regression fixes",
+    "fullSuite": "2349 passing, 8 pending; ran before final recursive class glob adjustment",
+    "build": "source and test TypeScript builds pass after final adjustment",
+    "review": "Independent review found multi-package precedence and qualified event issues; both reproduced and corrected, including recursive class discovery."
+  }
+}

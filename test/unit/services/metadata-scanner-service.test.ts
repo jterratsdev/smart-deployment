@@ -9,6 +9,53 @@ import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 describe('MetadataScannerService', () => {
   const tempDirectories: string[] = [];
 
+  it('preserves Apex classes in another package ahead of target object names', async () => {
+    const projectRoot = await createProjectFixture();
+    await writeFile(
+      path.join(projectRoot, 'sfdx-project.json'),
+      JSON.stringify({
+        sourceApiVersion: '67.0',
+        packageDirectories: [{ path: 'force-app', default: true }, { path: 'shared' }],
+      })
+    );
+    const local = path.join(projectRoot, 'force-app', 'main', 'default', 'classes');
+    const shared = path.join(projectRoot, 'shared', 'main', 'default', 'classes', 'domain');
+    await mkdir(local, { recursive: true });
+    await mkdir(shared, { recursive: true });
+    await writeFile(path.join(local, 'Caller.cls'), 'public class Caller { Organization organization; }');
+    await writeFile(path.join(shared, 'Organization.cls'), 'public class Organization {}');
+    const result = await new MetadataScannerService().scan({
+      sourcePath: projectRoot,
+      loadSchemaObjectNames: async () => new Set(['Organization']),
+    });
+    expect(result.dependencyResult.graph.get('ApexClass:Caller')).to.include('ApexClass:Organization');
+    expect(result.dependencyResult.graph.get('ApexClass:Caller')).not.to.include('CustomObject:Organization');
+  });
+
+  it('loads schema names per scan and preserves unresolved references if loading fails', async () => {
+    const projectRoot = await createProjectFixture();
+    const dir = path.join(projectRoot, 'force-app', 'main', 'default', 'classes');
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, 'JobReader.cls'), 'public class JobReader { AsyncApexJob job; }');
+    const scanner = new MetadataScannerService();
+    const first = await scanner.scan({
+      sourcePath: projectRoot,
+      loadSchemaObjectNames: async (apiVersion) => {
+        expect(apiVersion).to.match(/^\d+\.0$/);
+        return new Set(['AsyncApexJob']);
+      },
+    });
+    expect(first.dependencyResult.graph.get('ApexClass:JobReader')).to.include('CustomObject:AsyncApexJob');
+    const second = await scanner.scan({
+      sourcePath: projectRoot,
+      loadSchemaObjectNames: async () => {
+        throw new Error('offline');
+      },
+    });
+    expect(second.dependencyResult.graph.get('ApexClass:JobReader')).to.include('ApexClass:AsyncApexJob');
+    expect(second.warnings).to.include('Target schema catalog unavailable; Apex type references remain unresolved.');
+  });
+
   it('scans business processes and orders them before their record types', async () => {
     const projectRoot = await createProjectFixture();
     const objectDir = path.join(projectRoot, 'force-app', 'main', 'default', 'objects', 'Case');

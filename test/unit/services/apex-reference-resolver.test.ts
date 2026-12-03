@@ -15,6 +15,36 @@ describe('Apex reference resolution', () => {
     isStandard: false,
     type: 'instantiation',
   });
+  it('resolves complete catalog event names without collapsing unknown package names', async () => {
+    const refs = await resolveApexReferences(
+      '/src/triggers/Handler.trigger',
+      [dependency('e', 'Order_Event', true), dependency('Type', 'vendor', true)],
+      async () => false,
+      new Set(['Order_Event__e'])
+    );
+    expect(refs).to.deep.equal(['CustomObject:Order_Event__e', 'ApexClass:vendor__Type']);
+  });
+  it('binds exact catalog objects while preserving local classes and unknown qualifiers', async () => {
+    const refs = await resolveApexReferences(
+      '/src/classes/Caller.cls',
+      [
+        dependency('AsyncApexJob'),
+        dependency('Organization'),
+        dependency('Missing'),
+        dependency('AsyncApexJob', 'vendor'),
+        { ...dependency('SObjectType', 'AsyncApexJob'), type: 'static_method' },
+      ],
+      async (file) => file === '/src/classes/Organization.cls',
+      new Set(['AsyncApexJob', 'Organization'])
+    );
+    expect(refs).to.deep.equal([
+      'CustomObject:AsyncApexJob',
+      'ApexClass:Organization',
+      'ApexClass:Missing',
+      'ApexClass:vendor.AsyncApexJob',
+      'CustomObject:AsyncApexJob',
+    ]);
+  });
   it('resolves describe receivers to schema prerequisites and page receivers to pages', async () => {
     const refs = await resolveApexReferences(
       '/src/classes/Caller.cls',

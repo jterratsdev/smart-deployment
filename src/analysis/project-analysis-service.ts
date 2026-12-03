@@ -18,6 +18,7 @@ import { WaveBuilder, type DeploymentOrderConflict, type Wave, type WaveResult }
 import { hydrateWaveActionScripts, mergeWaveActionRules, WaveActionPlanner } from '../waves/wave-action-planner.js';
 import { getExecutionGraph } from '../dependencies/reference-resolution.js';
 import type { ReferenceResolutionProvider } from '../types/reference-resolution.js';
+import { loadTargetSchemaObjectNames } from '../deployment/target-schema-catalog.js';
 import { resolveAnalysisReferences } from './reference-resolution-service.js';
 
 export type ProjectAnalysisAIContext = {
@@ -60,6 +61,7 @@ export type ProjectAnalysisBuildOptions = {
 };
 
 type ProjectAnalysisServiceDependencies = {
+  loadSchemaObjectNames?: (targetOrg: string, apiVersion: string) => Promise<ReadonlySet<string>>;
   referenceProvider?: ReferenceResolutionProvider;
   scanner?: MetadataScannerService;
   createInferenceService?: (baseDir: string) => Pick<DependencyInferenceService, 'inferDependencies'>;
@@ -70,6 +72,7 @@ type ProjectAnalysisServiceDependencies = {
 };
 
 export class ProjectAnalysisService {
+  private readonly loadSchemaObjectNames: NonNullable<ProjectAnalysisServiceDependencies['loadSchemaObjectNames']>;
   private readonly referenceProvider?: ReferenceResolutionProvider;
   private readonly scanner: MetadataScannerService;
   private readonly createInferenceService: NonNullable<ProjectAnalysisServiceDependencies['createInferenceService']>;
@@ -79,6 +82,7 @@ export class ProjectAnalysisService {
   private readonly waveActionPlanner: Pick<WaveActionPlanner, 'plan'>;
 
   public constructor(dependencies: ProjectAnalysisServiceDependencies = {}) {
+    this.loadSchemaObjectNames = dependencies.loadSchemaObjectNames ?? loadTargetSchemaObjectNames;
     this.referenceProvider = dependencies.referenceProvider;
     this.scanner = dependencies.scanner ?? new MetadataScannerService();
     this.createInferenceService =
@@ -93,7 +97,13 @@ export class ProjectAnalysisService {
   }
 
   public async buildAnalysis(options: ProjectAnalysisBuildOptions = {}): Promise<ProjectAnalysisResult> {
-    const scanResult = await this.scanner.scan({ sourcePath: options.sourcePath });
+    const targetOrg = options.targetOrg;
+    const scanResult = await this.scanner.scan({
+      sourcePath: options.sourcePath,
+      ...(targetOrg
+        ? { loadSchemaObjectNames: (apiVersion: string) => this.loadSchemaObjectNames(targetOrg, apiVersion) }
+        : {}),
+    });
     const messages: ProjectAnalysisMessages = {
       logs: [],
       warnings: [],
