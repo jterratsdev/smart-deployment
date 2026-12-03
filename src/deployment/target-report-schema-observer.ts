@@ -32,9 +32,11 @@ export function createTargetReportSchemaObserver(
       evidence,
       reason: 'Report schema identity was not verified; unavailable metadata does not prove absence.',
     };
-    const column = /^ReportColumn:([A-Za-z][\w]*):(.+)$/.exec(reference);
-    const name = /^ReportSchema:([A-Za-z][\w]*)$/.exec(reference)?.[1] ?? column?.[1];
-    if (!name || !describe) return unknown;
+    const column = /^ReportColumn:([^:]+):(.+)$/.exec(reference);
+    const encodedName = /^ReportSchema:([^:]+)$/.exec(reference)?.[1] ?? column?.[1];
+    if (!encodedName || !describe) return unknown;
+    const name = decodeURIComponent(encodedName);
+    if (!/^(?:[A-Za-z][\w]*|CustomEntity\$[A-Za-z][\w]*__c)$/.test(name)) return unknown;
     let request = cache.get(name);
     if (!request) {
       request = describe(name).catch(() => undefined);
@@ -47,18 +49,40 @@ export function createTargetReportSchemaObserver(
       !Array.isArray(schema.reportTypeMetadata?.categories)
     )
       return unknown;
+    const root = /^CustomEntity\$([A-Za-z][\w]*__c)$/.exec(name)?.[1];
+    const rootReferences: string[] = [];
+    if (root) {
+      if (!describeObject) return unknown;
+      const identity = `${root}.Id`;
+      const path = verifiedRootFieldPath({ entityColumnName: identity, isLookup: false }, schema);
+      const binding = await bindReportFieldPath(path, identity, describeObject);
+      if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
+      rootReferences.push(...binding.boundReferences);
+    }
+    const source = `/services/data/v${evidence.apiVersion}/analytics/reportTypes/${encodeURIComponent(name)}`;
+    const schemaEvidence = {
+      ...evidence,
+      source: root ? `${source}; /services/data/v${evidence.apiVersion}/sobjects/${root}/describe` : source,
+    };
     if (column) {
       if (!describeObject) return unknown;
-      return observeColumn(reference, decodeURIComponent(column[2]), schema, describeObject, {
-        ...evidence,
-        source: `/services/data/v${evidence.apiVersion}/analytics/reportTypes/${name}`,
-      });
+      const result = await observeColumn(
+        reference,
+        decodeURIComponent(column[2]),
+        schema,
+        describeObject,
+        schemaEvidence
+      );
+      return result.status === 'target-present'
+        ? { ...result, boundReferences: [...new Set([...rootReferences, ...(result.boundReferences ?? [])])] }
+        : result;
     }
     return {
       reference,
       status: 'target-present',
       reason: 'Exact Analytics report schema observed; local ReportType and column prerequisites remain separate.',
-      evidence: { ...evidence, source: `/services/data/v${evidence.apiVersion}/analytics/reportTypes/${name}` },
+      ...(root ? { boundReferences: rootReferences } : {}),
+      evidence: schemaEvidence,
     };
   };
 }

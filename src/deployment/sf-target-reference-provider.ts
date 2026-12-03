@@ -62,7 +62,9 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
     reportDescribe: async (name) =>
       connection.request<TargetReportDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}__c`),
     reportSchema: async (name) =>
-      connection.request<TargetReportSchemaDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}`),
+      connection.request<TargetReportSchemaDescription>(
+        `/services/data/v${apiVersion}/analytics/reportTypes/${encodeURIComponent(name)}`
+      ),
     folderUser: async (username) =>
       connection.sobject('User').find<TargetFolderUser>({ Username: username }, ['Username', 'IsActive']).limit(2),
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),

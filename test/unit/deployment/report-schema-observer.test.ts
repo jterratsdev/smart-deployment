@@ -4,14 +4,18 @@ import { SfTargetReferenceProvider } from '../../../src/deployment/sf-target-ref
 import { buildExecutionProjection } from '../../../src/dependencies/reference-resolution.js';
 import type { DependencyGraph } from '../../../src/types/dependency.js';
 import type { TargetReportSchemaDescribe } from '../../../src/deployment/target-report-schema-observer.js';
+import type { TargetReferenceConnection } from '../../../src/deployment/sf-target-reference-provider.js';
 
 const now = '2026-12-03T00:00:00.000Z';
-function provider(reportSchema: TargetReportSchemaDescribe): SfTargetReferenceProvider {
+function provider(
+  reportSchema: TargetReportSchemaDescribe,
+  describeObject?: TargetReferenceConnection['describe']
+): SfTargetReferenceProvider {
   return new SfTargetReferenceProvider({
     now: () => now,
     connect: async () => ({
       identity: async () => ({ orgId: '00D123', principal: '005123' }),
-      describe: async (name) => ({ name, fields: [] }),
+      describe: describeObject ?? (async (name) => ({ name, fields: [] })),
       tabs: async () => [],
       matchingRules: async () => ({ records: [], done: true }),
       reportSchema,
@@ -20,6 +24,59 @@ function provider(reportSchema: TargetReportSchemaDescribe): SfTargetReferencePr
 }
 
 describe('Analytics report schema evidence', () => {
+  it('proves generated single-object schemas and preserves their local object and field definitions', async () => {
+    await Promise.all(
+      ['valid', 'wrong-root', 'missing-object', 'missing-identity'].map(async (mode) => {
+        const result = await provider(
+          async (name) => ({
+            attributes: { reportType: name },
+            reportMetadata: { reportType: { type: name } },
+            reportTypeMetadata: {
+              objectRelationships: mode === 'missing-identity' ? [] : [{ primaryEntityField: 'CUST_ID' }],
+              categories: [
+                {
+                  columns: {
+                    CUST_ID: {
+                      fullyQualifiedName: mode === 'wrong-root' ? 'Other__c.Id' : 'Property__c.Id',
+                      entityColumnName: 'Property__c.Id',
+                    },
+                    'Property__c.Price__c': {
+                      fullyQualifiedName: 'Property__c.Price__c',
+                      entityColumnName: 'Property__c.Price__c',
+                    },
+                  },
+                },
+              ],
+            },
+          }),
+          async (name) => {
+            if (mode === 'missing-object') throw new Error('Object not visible');
+            return { name, fields: [{ name: 'Id' }, { name: 'Price__c' }] };
+          }
+        ).resolve(
+          ['ReportSchema:CustomEntity%24Property__c', 'ReportColumn:CustomEntity%24Property__c:Property__c.Price__c'],
+          'org',
+          '67.0'
+        );
+        expect(
+          result.observations.map((o) => o.status),
+          mode
+        ).to.deep.equal(mode === 'valid' ? ['target-present', 'target-present'] : ['target-unknown', 'target-unknown']);
+        if (mode !== 'valid') return;
+        const graph: DependencyGraph = new Map([
+          ['Report:Sales/Properties', new Set(result.observations.map((o) => o.reference))],
+          ['CustomObject:Property__c', new Set()],
+          ['CustomField:Property__c.Price__c', new Set()],
+        ]);
+        expect([
+          ...buildExecutionProjection(graph, result, { target: result.target!, now }).graph.get(
+            'Report:Sales/Properties'
+          )!,
+        ]).to.have.members(['CustomObject:Property__c', 'CustomField:Property__c.Price__c']);
+      })
+    );
+  });
+
   it('resolves exact identities without discarding local schemas or unbound columns', async () => {
     const resolver = provider(async (name) => ({
       attributes: { reportType: name },
@@ -57,7 +114,7 @@ describe('Analytics report schema evidence', () => {
     );
   });
 
-  it('does not query generated, unsafe identities or reuse evidence across targets', async () => {
+  it('does not query unsupported generated joins, unsafe identities or reuse evidence across targets', async () => {
     let calls = 0;
     const resolver = provider(async (name) => {
       if (++calls > 1) throw new Error('unavailable');
@@ -68,7 +125,11 @@ describe('Analytics report schema evidence', () => {
       };
     });
     const invalid = await resolver.resolve(
-      ['ReportSchema:CustomEntity%24Property__c', 'ReportSchema:../Opportunity'],
+      [
+        'ReportSchema:CustomEntity%24Property__c%40Property__c.Broker__c',
+        'ReportSchema:../Opportunity',
+        'ReportSchema:%ZZ',
+      ],
       'org',
       '67.0'
     );

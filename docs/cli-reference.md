@@ -67,8 +67,10 @@ intermediate lookup fields and local terminal fields remain execution prerequisi
 paths, custom lookup paths and general polymorphic paths remain unresolved, as do formulas. The exact
 `Owner.Name` alias can resolve when `OwnerId` has precisely User and Group targets and both Name
 fields are verified; all three object definitions and both destination fields remain prerequisites.
-Generated `CustomEntity$…` schemas remain unresolved until their object and relationship bindings
-are supported.
+Single-object generated schemas (`CustomEntity$Object__c`) require exact Analytics identity,
+a unique primary identity column bound to that object's Id, and a matching object describe.
+Their local object and field definitions remain prerequisites. Generated schemas that traverse
+relationships remain unresolved.
 
 Retrieved custom report root columns (`Object$Field`) can match Analytics `Object.Field` keys
 only when the custom report identity and its root object match. The resulting field path still
