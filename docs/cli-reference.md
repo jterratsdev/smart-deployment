@@ -60,8 +60,9 @@ Classic and grid report components retain report dependencies and explicit colum
 Dashboard owners and running users (`DashboardUser`), columns (`DashboardReportColumn`),
 navigation URLs (`DashboardNavigation`), and sharing principals (`DashboardFolderShare`)
 require verification; discovering these files does not make them deployment-ready. Dashboard
-folder User principals use the exact active-user check below; other sharing types, dashboard
-execution users, columns and navigation remain unresolved.
+folder User principals use the exact active-user check below. Dashboard user references resolve
+only for an exact, unique active user whose Id matches the authenticated deployment principal.
+Other sharing types, other dashboard users, columns and navigation remain unresolved.
 Nested folders retain parent dependencies, and the source definitions remain unchanged.
 
 User folder-share references resolve only when an exact, unique active username is observed in

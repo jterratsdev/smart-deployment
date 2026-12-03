@@ -1,6 +1,6 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
 
-export type TargetFolderUser = { Username: string; IsActive: boolean };
+export type TargetFolderUser = { Id?: string; Username: string; IsActive: boolean };
 export type TargetFolderUserLookup = (username: string) => Promise<TargetFolderUser[]>;
 
 export function createTargetReportFolderShareObserver(
@@ -12,9 +12,12 @@ export function createTargetReportFolderShareObserver(
       reference,
       evidence,
       status: 'target-unknown',
-      reason: 'Folder sharing principal was not verified as a unique active target user.',
+      reason: 'User reference was not verified against the required active target identity.',
     };
-    const encoded = /^(?:ReportFolderShare|DashboardFolderShare):User:(.+)$/.exec(reference)?.[1];
+    const isDashboardUser = reference.startsWith('DashboardUser:');
+    const encoded = isDashboardUser
+      ? /^DashboardUser:(.+)$/.exec(reference)?.[1]
+      : /^(?:ReportFolderShare|DashboardFolderShare):User:(.+)$/.exec(reference)?.[1];
     if (!encoded || !lookup) return unknown;
     let username: string;
     try {
@@ -32,11 +35,14 @@ export function createTargetReportFolderShareObserver(
     if (!Array.isArray(users)) return unknown;
     if (users.length > 1) return { ...unknown, status: 'ambiguous' };
     if (users.length !== 1 || users[0].Username !== username || users[0].IsActive !== true) return unknown;
+    if (isDashboardUser && (!evidence.principal || users[0].Id !== evidence.principal)) return unknown;
     return {
       reference,
       status: 'target-present',
       evidence,
-      reason: 'Exact active user exists in the target; source folder sharing settings are preserved.',
+      reason: isDashboardUser
+        ? 'Exact active dashboard user is the authenticated deployment principal; source execution identity is preserved.'
+        : 'Exact active user exists in the target; source folder sharing settings are preserved.',
     };
   };
 }

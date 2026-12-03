@@ -66,7 +66,10 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
         `/services/data/v${apiVersion}/analytics/reportTypes/${encodeURIComponent(name)}`
       ),
     folderUser: async (username) =>
-      connection.sobject('User').find<TargetFolderUser>({ Username: username }, ['Username', 'IsActive']).limit(2),
+      connection
+        .sobject('User')
+        .find<TargetFolderUser>({ Username: username }, ['Id', 'Username', 'IsActive'])
+        .limit(2),
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
     quickActions: async (owner) =>
       connection.request<Array<{ name: string }>>(
@@ -199,7 +202,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (query.kind === 'ReportSchema' || query.kind === 'ReportColumn')
         return observeReportSchema(query.reference, this.evidence(target, 'REST:ReportSchema'));
-      if (query.kind === 'ReportFolderShare' || query.kind === 'DashboardFolderShare')
+      if (query.kind === 'ReportFolderShare' || query.kind === 'DashboardFolderShare' || query.kind === 'DashboardUser')
         return observeFolderShare(query.reference, this.evidence(target, 'SOQL:User by exact Username'));
       if (isTargetMetadataType(query.kind))
         return observeMetadata(

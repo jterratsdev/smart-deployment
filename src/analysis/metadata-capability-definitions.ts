@@ -58,7 +58,7 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
     discovery: proven('dashboard-scanner.ts discovers folder-qualified dashboard definitions.'),
     parsing: partial('Classic and grid report components retain explicit columns, users and navigation URLs.'),
     dependencies: partial(
-      'Report and folder edges are retained; users, report columns and navigation remain unresolved.'
+      'Report and folder edges are retained. Exact active users matching the authenticated deployment principal resolve; other users, report columns and navigation remain unresolved.'
     ),
     ordering: partial(
       'Local report and folder prerequisites constrain placement; unresolved references block execution.'

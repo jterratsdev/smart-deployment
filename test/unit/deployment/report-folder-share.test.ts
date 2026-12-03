@@ -17,7 +17,28 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Report folder sharing principals', () => {
-  it('verifies dashboard folder users with the same exact identity checks without resolving dashboard execution users', async () => {
+  it('resolves a dashboard user only when its exact active identity is the deployment principal', async () => {
+    const ref = `DashboardUser:${encodeURIComponent(username)}`;
+    const modes = ['self', 'other', 'missing-id', 'inactive', 'mismatch', 'duplicate', 'unavailable'];
+    await Promise.all(
+      modes.map(async (mode) => {
+        const observe = createTargetReportFolderShareObserver(async () => {
+          if (mode === 'unavailable') throw new Error('User lookup unavailable');
+          const user = {
+            Id: mode === 'missing-id' ? undefined : mode === 'other' ? '005OTHER' : evidence.principal,
+            Username: mode === 'mismatch' ? 'other' : username,
+            IsActive: mode !== 'inactive',
+          };
+          return mode === 'duplicate' ? [user, user] : [user];
+        });
+        expect((await observe(ref, evidence)).status, mode).to.equal(
+          mode === 'self' ? 'target-present' : mode === 'duplicate' ? 'ambiguous' : 'target-unknown'
+        );
+      })
+    );
+  });
+
+  it('routes dashboard users and folder users through the same per-call identity lookup', async () => {
     const names: string[] = [];
     const resolver = new SfTargetReferenceProvider({
       connect: async () => ({
@@ -27,20 +48,21 @@ describe('Report folder sharing principals', () => {
         matchingRules: async () => ({ records: [], done: true }),
         folderUser: async (name) => {
           names.push(name);
-          return [{ Username: name, IsActive: name !== 'inactive' }];
+          return [{ Id: '005123', Username: name, IsActive: name !== 'inactive' }];
         },
       }),
     });
     const dashboard = `DashboardFolderShare:User:${encodeURIComponent(username)}`;
+    const dashboardUser = `DashboardUser:${encodeURIComponent(username)}`;
     const unresolved = [
       'DashboardFolderShare:User:inactive',
       'DashboardFolderShare:Group:Staff',
       'DashboardFolderShare:User:%XX',
       'DashboardFolderShare:User:%20',
-      `DashboardUser:${encodeURIComponent(username)}`,
+      'DashboardUser:inactive',
     ];
-    const result = await resolver.resolve([reference, dashboard, ...unresolved], 'one', '67.0');
-    for (const ref of [reference, dashboard]) {
+    const result = await resolver.resolve([reference, dashboard, dashboardUser, ...unresolved], 'one', '67.0');
+    for (const ref of [reference, dashboard, dashboardUser]) {
       expect(result.observations.find((item) => item.reference === ref)?.status).to.equal('target-present');
     }
     for (const ref of unresolved) {
