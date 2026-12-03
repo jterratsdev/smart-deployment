@@ -5983,7 +5983,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Direct custom fields retain local edges; standard base columns require exact target schema evidence. Joined paths remain unresolved."
+              "detail": "Local fields retain edges; standard child joins and columns require exact target schema evidence. Custom paths and lookup traversals remain unresolved."
             }
           ]
         },

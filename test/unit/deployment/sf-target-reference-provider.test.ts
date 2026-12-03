@@ -23,6 +23,73 @@ function provider(overrides: Partial<TargetReferenceConnection> = {}): SfTargetR
 }
 
 describe('Salesforce target reference provider', () => {
+  it('proves nested child joins and retains their concrete schema prerequisites', async () => {
+    const calls: string[] = [];
+    const resolver = provider({
+      describe: async (name) => {
+        calls.push(name);
+        if (name === 'Account')
+          return {
+            name,
+            fields: [{ name: 'Name' }],
+            childRelationships: [{ relationshipName: 'Contacts', childSObject: 'Contact', field: 'AccountId' }],
+          };
+        if (name === 'Contact')
+          return {
+            name,
+            fields: [{ name: 'AccountId', referenceTo: ['Account'] }, { name: 'LastName' }],
+            childRelationships: [{ relationshipName: 'Cases', childSObject: 'Case', field: 'ContactId' }],
+          };
+        return { name, fields: [{ name: 'ContactId', referenceTo: ['Contact'] }, { name: 'Subject' }] };
+      },
+    });
+    const result = await resolver.resolve(
+      [
+        'ReportTypeRelationship:Account.Contacts.Cases',
+        'ReportTypeColumn:Accounts:Account.Contacts:LastName',
+        'ReportTypeColumn:Accounts:Account.Contacts.Cases:Subject',
+      ],
+      'alias',
+      '67.0'
+    );
+    expect(result.observations.every((observation) => observation.status === 'target-present')).to.equal(true);
+    expect(calls).to.have.members(['Account', 'Contact', 'Case']);
+    expect(
+      result.observations.find((observation) => observation.reference.endsWith(':Subject'))!.boundReferences
+    ).to.have.members([
+      'CustomObject:Account',
+      'CustomObject:Contact',
+      'CustomField:Contact.AccountId',
+      'CustomObject:Case',
+      'CustomField:Case.ContactId',
+      'CustomField:Case.Subject',
+    ]);
+  });
+
+  it('does not prove joins with duplicate, custom or inconsistent relationship evidence', async () => {
+    await Promise.all(
+      (['duplicate', 'custom', 'wrong-parent', 'wrong-child', 'unavailable'] as const).map(async (mode) => {
+        const result = await provider({
+          describe: async (name) => {
+            if (name === 'Account') {
+              const relation = {
+                relationshipName: 'Contacts',
+                childSObject: 'Contact',
+                field: mode === 'custom' ? 'Account__c' : 'AccountId',
+              };
+              return { name, fields: [], childRelationships: mode === 'duplicate' ? [relation, relation] : [relation] };
+            }
+            if (mode === 'unavailable') throw new Error('describe failed');
+            return {
+              name: mode === 'wrong-child' ? 'Other' : name,
+              fields: [{ name: 'AccountId', referenceTo: [mode === 'wrong-parent' ? 'Other' : 'Account'] }],
+            };
+          },
+        }).resolve(['ReportTypeRelationship:Account.Contacts'], 'alias', '67.0');
+        expect(result.observations[0].status, mode).to.equal(mode === 'duplicate' ? 'ambiguous' : 'target-unknown');
+      })
+    );
+  });
   it('binds direct report columns through exact standard-field identities and relationship names', async () => {
     let calls = 0;
     const result = await provider({

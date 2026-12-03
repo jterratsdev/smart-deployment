@@ -1,0 +1,113 @@
+{
+  "scope": "Full retained retrieve, target-aware schema analysis",
+  "components": 4280,
+  "unresolvedTargetsBefore": 397,
+  "unresolvedTargetsAfter": 300,
+  "placedReportTypes": 6,
+  "relationships": [
+    {
+      "reference": "ReportTypeRelationship:Account.Contacts",
+      "status": "target-present",
+      "boundReferences": ["CustomObject:Account", "CustomObject:Contact", "CustomField:Contact.AccountId"]
+    },
+    {
+      "reference": "ReportTypeRelationship:Account.Contacts.OpportunityContactRoles",
+      "status": "target-present",
+      "boundReferences": [
+        "CustomObject:Account",
+        "CustomObject:Contact",
+        "CustomField:Contact.AccountId",
+        "CustomObject:OpportunityContactRole",
+        "CustomField:OpportunityContactRole.ContactId"
+      ]
+    },
+    {
+      "reference": "ReportTypeRelationship:Account.Contacts.OpportunityContactRoles.Activities",
+      "status": "target-unknown"
+    },
+    {
+      "reference": "ReportTypeRelationship:FlowInterviewLog.FlowInterviewLogs",
+      "status": "target-present",
+      "boundReferences": [
+        "CustomObject:FlowInterviewLog",
+        "CustomObject:FlowInterviewLogEntry",
+        "CustomField:FlowInterviewLogEntry.FlowInterviewLogId"
+      ]
+    },
+    {
+      "reference": "ReportTypeRelationship:FlowOrchestrationStepInstance.FlowOrchestrationWorkItems",
+      "status": "target-present",
+      "boundReferences": [
+        "CustomObject:FlowOrchestrationStepInstance",
+        "CustomObject:FlowOrchestrationWorkItem",
+        "CustomField:FlowOrchestrationWorkItem.StepInstanceId"
+      ]
+    },
+    {
+      "reference": "ReportTypeRelationship:Network.NetworkMembers",
+      "status": "target-present",
+      "boundReferences": ["CustomObject:Network", "CustomObject:NetworkMember", "CustomField:NetworkMember.NetworkId"]
+    },
+    {
+      "reference": "ReportTypeRelationship:Network.NetworkMembers.LoginHistory",
+      "status": "target-unknown"
+    },
+    {
+      "reference": "ReportTypeRelationship:PartnerFundRequest.PartnerFundClaims",
+      "status": "target-present",
+      "boundReferences": [
+        "CustomObject:PartnerFundRequest",
+        "CustomObject:PartnerFundClaim",
+        "CustomField:PartnerFundClaim.RequestId"
+      ]
+    }
+  ],
+  "localEdgesPreservedThroughBindings": 61,
+  "examples": [
+    {
+      "from": "ReportType:prm_unique_portal_crt",
+      "to": "CustomField:User.UserRoleId"
+    },
+    {
+      "from": "ReportType:prm_unique_portal_crt",
+      "to": "CustomField:User.ProfileId"
+    },
+    {
+      "from": "ReportType:prm_unique_portal_crt",
+      "to": "CustomField:User.ManagerId"
+    },
+    {
+      "from": "ReportType:prm_unique_portal_crt",
+      "to": "CustomField:User.ContactId"
+    },
+    {
+      "from": "ReportType:prm_unique_portal_crt",
+      "to": "CustomField:User.IndividualId"
+    },
+    {
+      "from": "ReportType:prm_total_portal_login_crt",
+      "to": "CustomObject:NetworkMember"
+    },
+    {
+      "from": "ReportType:prm_partner_marketing_budget_crt",
+      "to": "CustomField:PartnerMarketingBudget.ParentMdfBudgetId"
+    },
+    {
+      "from": "ReportType:prm_partner_marketing_budget_crt",
+      "to": "CustomField:PartnerMarketingBudget.ChannelPartnerId"
+    }
+  ],
+  "validation": {
+    "regression": "Execution projection failed before preserving alias bindings and passed after",
+    "focused": "39 passing",
+    "build": "Source and test compilation passed",
+    "lint": "Changed files passed after replacing sequential loop with explicit recursive path traversal",
+    "fullSuite": "2400 passing, 8 pending"
+  },
+  "limitations": [
+    "Custom relationship paths and lookup traversals remain unresolved",
+    "All path bindings must have fresh org/principal/API evidence; conflicts keep original prerequisite",
+    "Full-source manifest coverage remains 7975/9242 files; no inventory exclusion",
+    "No deployment or push"
+  ]
+}

@@ -24,6 +24,8 @@ export type ReferenceResolution = {
   reason: string;
   evidence?: ReferenceEvidence;
   readiness?: 'active' | 'inactive' | 'unknown';
+  /** Concrete schema definitions observed behind an alias; local definitions remain deployment prerequisites. */
+  boundReferences?: NodeId[];
 };
 export type ReferenceResolutionReport = {
   target?: ReferenceTargetContext;

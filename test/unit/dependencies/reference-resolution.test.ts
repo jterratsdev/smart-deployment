@@ -29,11 +29,40 @@ function graph(): DependencyGraph {
 }
 
 describe('Execution reference projection', () => {
+  it('preserves local definitions behind a resolved schema alias and rejects conflicting bindings', () => {
+    const alias = 'ReportTypeRelationship:Account.Contacts';
+    const field = 'CustomField:Contact.AccountId';
+    const source: DependencyGraph = new Map([
+      ['ReportType:Accounts', new Set([alias])],
+      [field, new Set()],
+    ]);
+    const observation = { ...present(), reference: alias, boundReferences: [field, 'CustomObject:Contact'] };
+    const projected = buildExecutionProjection(source, report(observation), { target, now });
+    expect([...projected.graph.get('ReportType:Accounts')!]).to.deep.equal([field]);
+    expect([...source.get('ReportType:Accounts')!]).to.deep.equal([alias]);
+    const conflicting = buildExecutionProjection(
+      source,
+      { target, observations: [observation, { ...observation, boundReferences: ['CustomField:Contact.OtherId'] }] },
+      { target, now }
+    );
+    expect([...conflicting.graph.get('ReportType:Accounts')!]).to.deep.equal([alias]);
+    const stale = { ...observation, evidence: { ...observation.evidence!, observedAt: '2026-11-04T11:00:00.000Z' } };
+    expect([
+      ...buildExecutionProjection(source, report(stale), { target, now }).graph.get('ReportType:Accounts')!,
+    ]).to.deep.equal([alias]);
+  });
   it('satisfies observed external prerequisites without mutating source references', () => {
     const source = graph();
     const projection = buildExecutionProjection(source, report(), { target, now });
     expect([...projection.graph.get('Layout:Account-Test')!]).to.deep.equal([]);
     expect([...source.get('Layout:Account-Test')!]).to.deep.equal([reference]);
+  });
+
+  it('rejects malformed concrete schema bindings without dropping the original prerequisite', () => {
+    const observation = { ...present(), boundReferences: ['ApexClass:Unrelated'] };
+    const projection = buildExecutionProjection(graph(), report(observation), { target, now });
+    expect(projection.resolutions.observations[0].status).to.equal('target-unknown');
+    expect([...projection.graph.get('Layout:Account-Test')!]).to.deep.equal([reference]);
   });
 
   it('never substitutes an old target definition for a changed local component', () => {

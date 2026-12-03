@@ -34,6 +34,12 @@ the reference graph and a `referenceResolutions` section with org, principal, AP
 observation evidence. A positive target observation never replaces a component included in the
 local plan. Incomplete visibility or failed requests remain unknown, rather than proving absence.
 
+Schema observations may include `boundReferences`, the concrete object and field identities behind
+a report column or relationship path. Current, unambiguous target evidence can satisfy the alias,
+but any bound definitions included in the local plan remain execution prerequisites. Conflicting
+bindings keep the original reference unresolved. Report child joins require matching parent and
+child describe evidence; custom relationship paths and lookup traversals remain unresolved.
+
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including
 after waits; resume verifies the persisted org/principal/API context. An unresolved prerequisite

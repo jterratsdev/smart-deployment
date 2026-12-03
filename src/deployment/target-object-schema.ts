@@ -1,0 +1,18 @@
+export type TargetObjectDescription = {
+  name: string;
+  fields: Array<{ name: string; relationshipName?: string | null; referenceTo?: string[] | null }>;
+  childRelationships?: Array<{ relationshipName?: string | null; childSObject: string; field: string }>;
+};
+export type TargetDescribe = (name: string) => Promise<TargetObjectDescription | undefined>;
+
+export function createTargetDescribeCache(describe: TargetDescribe): TargetDescribe {
+  const descriptions = new Map<string, ReturnType<TargetDescribe>>();
+  return (name) => {
+    if (!descriptions.has(name))
+      descriptions.set(
+        name,
+        describe(name).catch(() => undefined)
+      );
+    return descriptions.get(name)!;
+  };
+}

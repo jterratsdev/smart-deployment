@@ -1,49 +1,48 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
+import type { TargetDescribe } from './target-object-schema.js';
+import { bindReportTable } from './target-report-relationship.js';
 
-export type TargetObjectDescription = {
-  name: string;
-  fields: Array<{ name: string; relationshipName?: string | null }>;
-};
-type Describe = (name: string) => Promise<TargetObjectDescription | undefined>;
-
-export function createTargetDescribeCache(describe: Describe): Describe {
-  const descriptions = new Map<string, ReturnType<Describe>>();
-  return (name) => {
-    if (!descriptions.has(name))
-      descriptions.set(
-        name,
-        describe(name).catch(() => undefined)
-      );
-    return descriptions.get(name)!;
-  };
-}
-
-/** Only direct base columns: joined paths need a separate relationship binding. */
+/** Custom paths and lookup traversals remain unresolved until their local bindings are supported. */
 export function createTargetReportColumnObserver(
-  describe: Describe
+  describe: TargetDescribe
 ): (reference: string, evidence: ReferenceEvidence) => Promise<ReferenceResolution> {
-  return async (reference: string, evidence: ReferenceEvidence): Promise<ReferenceResolution> => {
+  return async (reference, evidence) => {
     const unknown = (): ReferenceResolution => ({
       reference,
       status: 'target-unknown',
       evidence,
-      reason: 'Report column was not bound uniquely; schema visibility does not prove absence.',
+      reason: 'Report reference was not bound uniquely; schema visibility does not prove absence.',
     });
-    const match = /^ReportTypeColumn:[A-Za-z][\w]*:([A-Za-z][\w]*):([A-Za-z][\w]*)$/.exec(reference);
-    if (!match) return unknown();
-    const [, owner, column] = match;
-    const schema = await describe(owner);
-    if (schema?.name !== owner || !Array.isArray(schema.fields)) return unknown();
-    const matches = schema.fields.filter((field) => field.name === column || field.relationshipName === column);
-    if (matches.length > 1)
-      return { ...unknown(), status: 'ambiguous', reason: 'Report column matches multiple schema fields.' };
-    // Custom fields must retain local deployment dependencies, including relationship aliases.
-    if (matches.length !== 1 || matches[0].name.includes('__')) return unknown();
+    const column = /^ReportTypeColumn:[A-Za-z][\w]*:([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)*):([A-Za-z][\w]*)$/.exec(
+      reference
+    );
+    const relationship = /^ReportTypeRelationship:([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+)$/.exec(reference);
+    const table = column?.[1] ?? relationship?.[1];
+    if (!table) return unknown();
+    const binding = await bindReportTable(table, describe);
+    if (binding.status !== 'target-present') return { ...unknown(), status: binding.status };
+    const boundReferences = [...binding.boundReferences];
+    if (column) {
+      const matches = binding.schema.fields.filter(
+        (field) => field.name === column[2] || field.relationshipName === column[2]
+      );
+      if (matches.length > 1)
+        return { ...unknown(), status: 'ambiguous', reason: 'Report column matches multiple schema fields.' };
+      if (matches.length !== 1 || matches[0].name.includes('__')) return unknown();
+      boundReferences.push(`CustomField:${binding.schema.name}.${matches[0].name}`);
+    }
     return {
       reference,
       status: 'target-present',
-      reason: `Report column binds to the observed standard field ${owner}.${matches[0].name}.`,
-      evidence: { ...evidence, source: `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe` },
+      boundReferences: [...new Set(boundReferences)],
+      reason:
+        'Report reference binds to an observed standard schema path; local definitions remain deployment prerequisites.',
+      evidence: {
+        ...evidence,
+        source: binding.owners
+          .map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`)
+          .join('; '),
+      },
     };
   };
 }

@@ -107,6 +107,16 @@ function validateObservation(
         };
   }
   if (['target-present', 'target-missing'].includes(observation.status)) {
+    if (
+      observation.boundReferences?.some(
+        (reference) => !/^(?:CustomObject:[A-Za-z][\w]*|CustomField:[A-Za-z][\w]*\.[A-Za-z][\w]*)$/.test(reference)
+      )
+    )
+      return {
+        ...observation,
+        status: 'target-unknown',
+        reason: 'Schema binding contains an invalid concrete identity.',
+      };
     if (!hasCurrentTargetEvidence(observation, report, options))
       return {
         ...observation,
@@ -143,12 +153,25 @@ export function buildExecutionProjection(
     byReference.set(observation.reference, [...(byReference.get(observation.reference) ?? []), observation]);
   }
   const satisfied = new Set(
-    [...byReference].filter(([, candidates]) => candidates.every(satisfiesReference)).map(([reference]) => reference)
+    [...byReference]
+      .filter(
+        ([, candidates]) =>
+          candidates.every(satisfiesReference) &&
+          new Set(candidates.map((candidate) => [...new Set(candidate.boundReferences ?? [])].sort().join('|')))
+            .size === 1
+      )
+      .map(([reference]) => reference)
   );
   const projected = new Map(
     [...graph].map(([node, dependencies]) => [
       node,
-      new Set([...dependencies].filter((reference) => graph.has(reference) || !satisfied.has(reference))),
+      new Set(
+        [...dependencies].flatMap((reference) =>
+          graph.has(reference) || !satisfied.has(reference)
+            ? [reference]
+            : (byReference.get(reference)?.[0].boundReferences ?? []).filter((bound) => graph.has(bound))
+        )
+      ),
     ])
   );
   return { graph: projected, resolutions: { ...report, observations } };

@@ -9,11 +9,8 @@ import type {
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
-import {
-  createTargetDescribeCache,
-  createTargetReportColumnObserver,
-  type TargetObjectDescription,
-} from './target-report-column-observer.js';
+import { createTargetReportColumnObserver } from './target-report-column-observer.js';
+import { createTargetDescribeCache, type TargetObjectDescription } from './target-object-schema.js';
 
 import {
   createTargetMetadataObserver,
@@ -174,7 +171,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       if (query.owner) {
         return this.schemaObservation(query, await describe(query.owner), target);
       }
-      if (query.kind === 'ReportTypeColumn')
+      if (query.kind === 'ReportTypeColumn' || query.kind === 'ReportTypeRelationship')
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (isTargetMetadataType(query.kind))
         return observeMetadata(
