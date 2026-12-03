@@ -88,6 +88,30 @@ describe('Apex reference resolution', () => {
     );
     expect(refs).to.deep.equal(['ApexClass:Thing', 'CustomObject:Other', 'CustomObject:Bear__c']);
   });
+  it('resolves suffixed event identities from exact local definitions before namespace fallback', async () => {
+    const refs = await resolveApexReferences(
+      '/src/classes/Caller.cls',
+      [
+        dependency('e', 'Order_Event', true),
+        dependency('ChangeEvent', 'pkg', true),
+        dependency('e', 'ClassWins', true),
+        dependency('e', 'Absent', true),
+      ],
+      async (file) =>
+        [
+          '/src/objects/Order_Event__e/Order_Event__e.object-meta.xml',
+          '/src/objects/pkg__ChangeEvent/pkg__ChangeEvent.object-meta.xml',
+          '/src/classes/ClassWins__e.cls',
+          '/src/objects/ClassWins__e/ClassWins__e.object-meta.xml',
+        ].includes(file)
+    );
+    expect(refs).to.deep.equal([
+      'CustomObject:Order_Event__e',
+      'CustomObject:pkg__ChangeEvent',
+      'ApexClass:ClassWins__e',
+      'ApexClass:Absent__e',
+    ]);
+  });
 
   it('classifies documented sObjects without requiring customizable object source files', async () => {
     const names = ['Profile', 'ContentVersion', 'ContentDocumentLink', 'User'];

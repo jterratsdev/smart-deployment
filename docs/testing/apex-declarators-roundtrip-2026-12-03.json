@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-03",
+  "scope": "Comma-separated Apex variables and exact local suffixed object identities",
+  "validation": {
+    "focusedTests": 123,
+    "fullTests": 2330,
+    "pendingOptInLiveTests": 8,
+    "fullTestExitCode": 0,
+    "sourceAndTestCompilationExitCode": 0,
+    "changedFileLintExitCode": 0,
+    "independentReview": "No dependency-loss blockers found; ternary initializers remain a documented parsing limitation."
+  },
+  "fullRetrieveScan": {
+    "components": 4118,
+    "errors": [],
+    "affected": [
+      {
+        "name": "fflib_SObjectDomainTest",
+        "dependencies": [
+          "ApexClass:fflib_SObjectDomain",
+          "CustomObject:Opportunity",
+          "CustomObject:Account",
+          "CustomObject:User"
+        ]
+      },
+      {
+        "name": "SendReminderEmail",
+        "dependencies": ["ApexClass:EmailManager", "CustomObject:Speaker__c"]
+      },
+      {
+        "name": "OrderEventTrigger",
+        "dependencies": ["CustomObject:Task", "CustomObject:Order_Event__e"]
+      }
+    ]
+  },
+  "deploymentSucceeded": false,
+  "nativeValidation": {
+    "jobId": "0Afg700000MRdG4CAL",
+    "checkOnly": true,
+    "status": "Pending",
+    "purpose": "Diagnostic validation of the entire retained retrieve, not the requested plugin deployment."
+  },
+  "evidence": [
+    "/tmp/sd-comma-event-full-tests.log",
+    "/tmp/sd-comma-event-real-scan.json",
+    "/tmp/sd-full-native-report.json"
+  ]
+}

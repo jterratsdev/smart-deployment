@@ -145,11 +145,43 @@ const NON_TYPES = new Set([
   'on',
 ]);
 
+/** Follow declarators only at the statement level, never commas inside initializer expressions. */
+function additionalDeclarators(
+  code: string,
+  start: number,
+  nestedRanges: SourceRange[]
+): Array<{ name: string; index: number }> {
+  const result: Array<{ name: string; index: number }> = [];
+  for (let index = start; index < code.length; index++) {
+    const token = code[index];
+    if (';):}'.includes(token)) break;
+    if ('([{'.includes(token) || (token === '<' && /\bnew\s+[\w.]+\s*$/.test(code.slice(start, index)))) {
+      const nested = nestedRanges.find((range) => range.start === index);
+      if (!nested) break;
+      index = nested.end;
+      continue;
+    }
+    if (token !== ',') continue;
+    const declarator = /^,\s*([A-Za-z]\w*)\s*(?=[=,;])/.exec(code.slice(index));
+    if (!declarator) break;
+    const nameIndex = index + declarator[0].indexOf(declarator[1]);
+    result.push({ name: declarator[1].toLowerCase(), index: nameIndex });
+    index = nameIndex + declarator[1].length - 1;
+  }
+  return result;
+}
+
 /** Recognize only declarations with bounded visibility, including fields and array parameters. */
 export function collectVariableBindings(code: string): ApexVariableBinding[] {
   const masked = maskDmlStatements(maskInlineQueries(maskApexStrings(code)));
   const scopes = blocks(masked);
   const parentheses = ranges(masked, '(', ')');
+  const initializerRanges = [
+    ...parentheses,
+    ...ranges(masked, '[', ']'),
+    ...ranges(masked, '{', '}'),
+    ...ranges(masked, '<', '>'),
+  ];
   const declarations =
     /\b([A-Za-z]\w*(?:\.[A-Za-z]\w*)*)(?:\s*<[^;{}()]+?>)?(?:\s*\[\s*\])*\s+([A-Za-z]\w*)\s*(?=[=;,:)}{])/g;
   const result: ApexVariableBinding[] = [];
@@ -162,6 +194,12 @@ export function collectVariableBindings(code: string): ApexVariableBinding[] {
         scopes.some((block) => block.isTypeBody && block.start === scope.start) &&
         /\b(?:protected|public|global)\b/i.test(masked.slice(previousDelimiter + 1, match.index));
       result.push({ ...scope, name: match[2].toLowerCase(), typeName: match[1], isInheritableField });
+      for (const declarator of additionalDeclarators(masked, match.index + match[0].length, initializerRanges)) {
+        const declaredScope = bindingScope(declarator.index, masked, scopes, parentheses);
+        if (declaredScope) {
+          result.push({ ...declaredScope, name: declarator.name, typeName: match[1], isInheritableField });
+        }
+      }
     }
   }
   for (const scope of scopes.filter((block) => block.isSetter)) {

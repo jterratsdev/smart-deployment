@@ -68,6 +68,10 @@ export async function resolveApexReferences(
   return Promise.all(
     dependencies.map(async (dependency) => {
       const { namespace, className, isManagedPackage } = dependency;
+      const qualified = namespace ? `${namespace}${isManagedPackage ? '__' : '.'}${className}` : className;
+      if (await fileExists(path.join(classes, `${qualified}.cls`))) return `ApexClass:${qualified}`;
+      const objectFile = path.join(path.dirname(classes), 'objects', qualified, `${qualified}.object-meta.xml`);
+      if (await fileExists(objectFile)) return `CustomObject:${qualified}`;
       if (namespace && ['c', 'mdt'].includes(className)) return `CustomObject:${namespace}__${className}`;
       const receiver = await resolveStaticReceiver(classes, dependency, fileExists);
       if (receiver) return receiver;
@@ -76,10 +80,8 @@ export async function resolveApexReferences(
           return `ApexClass:${namespace}`;
         return `ApexClass:${namespace}${isManagedPackage ? '__' : '.'}${className}`;
       }
-      if (await fileExists(path.join(classes, `${className}.cls`))) return `ApexClass:${className}`;
       if (isKnownStandardSObject(className)) return `CustomObject:${className}`;
-      const objectFile = path.join(path.dirname(classes), 'objects', className, `${className}.object-meta.xml`);
-      return (await fileExists(objectFile)) ? `CustomObject:${className}` : `ApexClass:${className}`;
+      return `ApexClass:${className}`;
     })
   );
 }

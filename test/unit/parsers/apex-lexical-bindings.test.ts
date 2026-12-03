@@ -88,6 +88,53 @@ describe('Apex lexical dependency bindings', () => {
     ]);
   });
 
+  it('binds comma-separated declarations past constructor and collection initializers', () => {
+    const result = references(`public class Example {
+      void run() {
+        String[] addresses = new String[]{}, subjects = new String[]{}, messages = new String[]{};
+        Account acct1 = new Account(Name = 'One', Site = 'Here'), acct2 = new Account(Name = 'Two');
+        subjects.clear(); messages.clear(); acct2.clone();
+      }
+    }`);
+    expect(result.filter((name) => ['subjects', 'messages', 'acct2'].includes(name))).to.deep.equal([]);
+  });
+
+  it('keeps initializer commas separate from declarations and respects method/block scope', () => {
+    const result = parseApexClass(
+      'Example.cls',
+      `public class Example {
+      void first() {
+        Worker first = Factory.make(1, UnknownFactory.make()), second, third = new Worker();
+        Map<String,Worker> values = new Map<String,Worker>(), otherValues = new Map<String,Worker>();
+        second.run(); third.run(); otherValues.clear();
+        { Worker nestedFirst, nestedSecond; nestedSecond.run(); }
+        nestedSecond.run();
+      }
+      void other() { second.run(); third.run(); otherValues.run(); }
+    }`
+    );
+    const calls = result.dependencies.filter((dependency) => dependency.type === 'static_method');
+    expect(calls.map((dependency) => dependency.className)).to.deep.equal([
+      'Factory',
+      'UnknownFactory',
+      'nestedSecond',
+      'second',
+      'third',
+      'otherValues',
+    ]);
+    expect(result.dependencies.some((dependency) => dependency.className === 'Worker')).to.equal(true);
+  });
+
+  it('does not bind an initializer argument as a declared variable', () => {
+    const result = references(`public class Example {
+      void run() {
+        Worker first = Factory.make(1, LooksLikeVariable);
+        LooksLikeVariable.run();
+      }
+    }`);
+    expect(result).to.include('LooksLikeVariable');
+  });
+
   it('keeps DML and switch syntax out of declaration types', () => {
     const result = references(`public class Example {
       void run() {
