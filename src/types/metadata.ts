@@ -25,6 +25,7 @@ export type MetadataType =
   | 'CustomMetadataRecord'
   | 'CustomField'
   | 'ObjectTranslation'
+  | 'ReportType'
   | 'RecordType'
   | 'BusinessProcess'
   | 'ValidationRule'

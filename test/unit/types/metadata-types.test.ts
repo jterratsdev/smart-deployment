@@ -74,12 +74,13 @@ describe('Metadata Type Definitions', () => {
     const metadataTypes = Object.keys(DEPLOYMENT_ORDER);
 
     expect(metadataTypes.length).to.be.at.least(50);
-    expect(metadataTypes.length).to.equal(86); // Current count
+    expect(metadataTypes.length).to.equal(87); // Current count
 
     // Verify some key types exist
     expect(metadataTypes).to.include('CustomObject');
     expect(metadataTypes).to.include('ApexClass');
     expect(metadataTypes).to.include('Flow');
+    expect(metadataTypes).to.include('ReportType');
     expect(metadataTypes).to.include('LightningComponentBundle');
     expect(metadataTypes).to.include('AiAuthoringBundle');
     expect(metadataTypes).to.include('AiEvaluationDefinition');

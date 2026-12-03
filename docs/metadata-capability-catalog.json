@@ -5955,6 +5955,91 @@
       "apiVersion": "67.0",
       "minimumApiVersion": "61.0",
       "deploymentChannel": "metadata-api",
+      "vendorType": "ReportType",
+      "canonicalType": "ReportType",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "additional-metadata-scanner.ts discovers custom report type definitions."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Base object, column references and recursive join paths are parsed."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Direct base fields are bound; relationship paths retain unresolved contextual references."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Object and field prerequisites constrain placement; relationship binding remains incomplete."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Capability does not apply to this deployment channel."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Parser and scanner fixtures cover direct fields, nested joins and ignored sources."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|ReportType"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
       "vendorType": "Role",
       "canonicalType": "Role",
       "internalAliases": [],

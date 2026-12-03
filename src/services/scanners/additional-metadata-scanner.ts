@@ -8,6 +8,7 @@ import { buildScannerError, findDirectories, findFiles } from './scanner-runtime
 import { scanUiDefinitions } from './ui-definition-scanner.js';
 import { scanPolicyMetadata } from './policy-metadata-scanner.js';
 import { scanObjectTranslations } from './object-translation-scanner.js';
+import { parseReportTypeDependencies } from '../../parsers/report-type-parser.js';
 
 type SimpleFileScanner = {
   type: MetadataType;
@@ -28,6 +29,17 @@ type BundleScanner = {
 };
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
+  {
+    type: 'ReportType',
+    pattern: '**/reportTypes/*.reportType-meta.xml',
+    suffix: '.reportType-meta.xml',
+    parseDependencies: async (filePath) => ({
+      dependencies: parseReportTypeDependencies(
+        path.basename(filePath, '.reportType-meta.xml'),
+        await fs.readFile(filePath, 'utf8')
+      ),
+    }),
+  },
   {
     type: 'StaticResource',
     pattern: '**/staticresources/*.resource-meta.xml',

@@ -8,6 +8,27 @@ import { scanAdditionalMetadata } from '../../../src/services/scanners/additiona
 describe('additional metadata scanner', () => {
   const tempDirectories: string[] = [];
 
+  it('discovers report type API identities and their base field dependencies', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'report-type-inventory-'));
+    tempDirectories.push(root);
+    const directory = path.join(root, 'reportTypes');
+    await mkdir(directory);
+    const file = path.join(directory, 'Invoice_Report.reportType-meta.xml');
+    await writeFile(
+      file,
+      '<ReportType><baseObject>Invoice__c</baseObject><label>Invoice report</label><sections><columns><table>Invoice__c</table><field>Total__c</field></columns></sections></ReportType>'
+    );
+    const errors: string[] = [];
+    const components = await scanAdditionalMetadata(root, errors, () => false);
+    expect(components.map(({ type, name }) => `${type}:${name}`)).to.deep.equal(['ReportType:Invoice_Report']);
+    expect([...components[0].dependencies]).to.have.members([
+      'CustomObject:Invoice__c',
+      'CustomField:Invoice__c.Total__c',
+    ]);
+    expect(errors).to.deep.equal([]);
+    expect(await scanAdditionalMetadata(root, [], (candidate) => candidate === file)).to.deep.equal([]);
+  });
+
   it('discovers object translation containers with decomposed field prerequisites', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'object-translation-inventory-'));
     tempDirectories.push(root);

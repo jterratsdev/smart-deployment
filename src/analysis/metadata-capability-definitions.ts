@@ -54,6 +54,14 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('ReportType', 'ReportType', 'C1', '61.0', {
+    discovery: proven('additional-metadata-scanner.ts discovers custom report type definitions.'),
+    parsing: partial('Base object, column references and recursive join paths are parsed.'),
+    dependencies: partial('Direct base fields are bound; relationship paths retain unresolved contextual references.'),
+    ordering: partial('Object and field prerequisites constrain placement; relationship binding remains incomplete.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Parser and scanner fixtures cover direct fields, nested joins and ignored sources.'),
+  }),
   metadataDefinition('CustomObjectTranslation', 'ObjectTranslation', 'C1', '61.0', {
     discovery: proven('object-translation-scanner.ts discovers translation containers and decomposed fields.'),
     parsing: partial('Explicit translated definition identities are parsed; translated text is preserved.'),
