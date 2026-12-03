@@ -111,7 +111,7 @@ This block contains observed evidence only. It does not record decisions or conv
 
 - `src`
 
-- Source digest: `e88a7f2d1be8451320d8b82a9d35ae28a3be6f81a3a6bcb94302e89eef18202b`
+- Source digest: `ee1fd07d0a5489d0042810ac0f1952bfb1a258b1c3a80ff2bab113ab4b02cc63`
 
 ### Observed Artifact Counts
 
