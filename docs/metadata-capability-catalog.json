@@ -5983,7 +5983,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Local fields retain edges; standard child joins and columns require exact target schema evidence. Custom paths and lookup traversals remain unresolved."
+              "detail": "Local fields retain edges; joined columns require matching Analytics and schema evidence. Junction projections retain intermediate keys; ambiguous links, custom paths and lookup traversals remain unresolved."
             }
           ]
         },

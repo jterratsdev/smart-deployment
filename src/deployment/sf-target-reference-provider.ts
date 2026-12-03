@@ -10,6 +10,7 @@ import type {
 } from '../types/reference-resolution.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
+import type { TargetReportDescribe, TargetReportDescription } from './target-report-projection.js';
 import { createTargetDescribeCache, type TargetObjectDescription } from './target-object-schema.js';
 
 import {
@@ -25,6 +26,7 @@ export type TargetReferenceConnection = {
   identity(): Promise<{ orgId: string; principal: string }>;
   listMetadata?: TargetMetadataLister;
   describe(objectName: string): Promise<ObjectDescription>;
+  reportDescribe?: TargetReportDescribe;
   tabs(): Promise<Array<{ name: string }>>;
   tabDefinitions?(): Promise<TabDefinitionResult>;
   quickActions?: TargetQuickActionLister;
@@ -45,6 +47,8 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
     },
     listMetadata: async (type) => connection.metadata.list([{ type }], apiVersion),
     describe: async (objectName) => connection.describe(objectName),
+    reportDescribe: async (name) =>
+      connection.request<TargetReportDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}__c`),
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
     quickActions: async (owner) =>
       connection.request<Array<{ name: string }>>(
@@ -154,7 +158,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     const observeMetadata = createTargetMetadataObserver(connection.listMetadata?.bind(connection));
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
-    const observeReportColumn = createTargetReportColumnObserver(describe);
+    const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
       : Promise.resolve(undefined);

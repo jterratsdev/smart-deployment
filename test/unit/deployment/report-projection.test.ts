@@ -1,0 +1,179 @@
+import { expect } from 'chai';
+import { describe, it } from 'mocha';
+import { SfTargetReferenceProvider } from '../../../src/deployment/sf-target-reference-provider.js';
+import type { TargetReportDescription } from '../../../src/deployment/target-report-projection.js';
+
+function report(): TargetReportDescription {
+  return {
+    reportTypeMetadata: {
+      objects: [{ apiName: 'Network' }, { apiName: 'NetworkMember' }],
+      apiCustomReportTypeDetail: {
+        apiName: 'Members',
+        objects: [{ entityApiName: 'Network' }, { entityApiName: 'NetworkMember-User', foreignKeyField: 'Network' }],
+      },
+      categories: [
+        {
+          columns: {
+            'NetworkMember_User.Id': { entityColumnName: 'User.Id', fullyQualifiedName: 'NetworkMember_User.Id' },
+          },
+        },
+      ],
+    },
+  };
+}
+
+function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambiguous = false) {
+  return new SfTargetReferenceProvider({
+    connect: async () => ({
+      identity: async () => ({ orgId: '00D123', principal: '005123' }),
+      tabs: async () => [],
+      matchingRules: async () => ({ records: [], done: true }),
+      reportDescribe,
+      describe: async (name) => {
+        if (name === 'Network')
+          return {
+            name,
+            fields: [{ name: 'Id' }],
+            childRelationships: [
+              { relationshipName: 'NetworkMembers', childSObject: 'NetworkMember', field: 'NetworkId' },
+            ],
+          };
+        if (name === 'NetworkMember')
+          return {
+            name,
+            fields: [
+              { name: 'Id' },
+              { name: 'NetworkId', relationshipName: 'Network', referenceTo: ['Network'] },
+              { name: 'MemberId', relationshipName: 'Member', referenceTo: ['User'] },
+              ...(ambiguous ? [{ name: 'OtherId', referenceTo: ['User'] }] : []),
+            ],
+          };
+        return { name, fields: [{ name: 'Id' }, { name: 'Username' }] };
+      },
+    }),
+  });
+}
+const reference = 'ReportTypeColumn:Members:Network.NetworkMembers:Id';
+
+describe('Report junction projections', () => {
+  it('resolves Opportunity Id through contact roles instead of using the contact-role Id', async () => {
+    const provider = new SfTargetReferenceProvider({
+      connect: async () => ({
+        identity: async () => ({ orgId: '00D123', principal: '005123' }),
+        tabs: async () => [],
+        matchingRules: async () => ({ records: [], done: true }),
+        reportDescribe: async () => ({
+          reportTypeMetadata: {
+            objects: [{ apiName: 'Contact' }, { apiName: 'OpportunityContactRole' }],
+            apiCustomReportTypeDetail: {
+              apiName: 'Opportunities',
+              objects: [{ entityApiName: 'Contact' }, { entityApiName: 'OCR-Opportunity', foreignKeyField: 'Contact' }],
+            },
+            categories: [
+              {
+                columns: {
+                  'OCR_Opportunity.Id': {
+                    entityColumnName: 'Opportunity.Id',
+                    fullyQualifiedName: 'OCR_Opportunity.Id',
+                  },
+                },
+              },
+            ],
+          },
+        }),
+        describe: async (name) => {
+          if (name === 'Contact')
+            return {
+              name,
+              fields: [{ name: 'Id' }],
+              childRelationships: [
+                {
+                  relationshipName: 'OpportunityContactRoles',
+                  childSObject: 'OpportunityContactRole',
+                  field: 'ContactId',
+                },
+              ],
+            };
+          if (name === 'OpportunityContactRole')
+            return {
+              name,
+              fields: [
+                { name: 'Id' },
+                { name: 'ContactId', relationshipName: 'Contact', referenceTo: ['Contact'] },
+                { name: 'OpportunityId', relationshipName: 'Opportunity', referenceTo: ['Opportunity'] },
+              ],
+            };
+          return { name, fields: [{ name: 'Id' }] };
+        },
+      }),
+    });
+    const result = await provider.resolve(
+      ['ReportTypeColumn:Opportunities:Contact.OpportunityContactRoles:Id'],
+      'org',
+      '67.0'
+    );
+    expect(result.observations[0].status).to.equal('target-present');
+    expect(result.observations[0].boundReferences).to.include.members([
+      'CustomField:Opportunity.Id',
+      'CustomField:OpportunityContactRole.OpportunityId',
+    ]);
+    expect(result.observations[0].boundReferences).not.to.include('CustomField:OpportunityContactRole.Id');
+  });
+
+  it('binds the exposed User and preserves the junction foreign keys', async () => {
+    let calls = 0;
+    const provider = resolver(async () => {
+      calls++;
+      return report();
+    });
+    const result = await provider.resolve(
+      [reference, 'ReportTypeColumn:Members:Network.NetworkMembers:Username'],
+      'org',
+      '67.0'
+    );
+    expect(result.observations.every((o) => o.status === 'target-present')).to.equal(true);
+    expect(result.observations[0].boundReferences).to.have.members([
+      'CustomObject:Network',
+      'CustomObject:NetworkMember',
+      'CustomField:NetworkMember.NetworkId',
+      'CustomField:NetworkMember.MemberId',
+      'CustomObject:User',
+      'CustomField:User.Id',
+    ]);
+    expect(calls).to.equal(1);
+  });
+
+  it('does not bind a junction column without report metadata', async () => {
+    const result = await resolver().resolve([reference], 'org', '67.0');
+    expect(result.observations[0].status).to.equal('target-unknown');
+  });
+
+  it('rejects different report definitions, incomplete mappings and ambiguous junction links', async () => {
+    await Promise.all(
+      ['identity', 'chain', 'join', 'missing', 'duplicate', 'bridge'].map(async (mode) => {
+        const metadata = report();
+        const d = metadata.reportTypeMetadata;
+        if (mode === 'identity') d.apiCustomReportTypeDetail.apiName = 'Other';
+        if (mode === 'chain') d.objects[1].apiName = 'Other';
+        if (mode === 'join') d.apiCustomReportTypeDetail.objects[1].foreignKeyField = 'Member';
+        if (mode === 'missing') d.categories = [];
+        if (mode === 'duplicate') d.categories.push(d.categories[0]);
+        const result = await resolver(async () => metadata, mode === 'bridge').resolve([reference], 'org', '67.0');
+        expect(result.observations[0].status, mode).to.equal(
+          ['duplicate', 'bridge'].includes(mode) ? 'ambiguous' : 'target-unknown'
+        );
+      })
+    );
+  });
+
+  it('does not reuse report metadata across target resolutions', async () => {
+    let calls = 0;
+    const provider = resolver(async () => {
+      if (++calls > 1) throw new Error('unavailable');
+      return report();
+    });
+    expect((await provider.resolve([reference], 'one', '67.0')).observations[0].status).to.equal('target-present');
+    expect((await provider.resolve([reference], 'two', '67.0')).observations[0].status).to.equal('target-unknown');
+    expect(calls).to.equal(2);
+  });
+});

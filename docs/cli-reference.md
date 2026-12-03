@@ -38,7 +38,10 @@ Schema observations may include `boundReferences`, the concrete object and field
 a report column or relationship path. Current, unambiguous target evidence can satisfy the alias,
 but any bound definitions included in the local plan remain execution prerequisites. Conflicting
 bindings keep the original reference unresolved. Report child joins require matching parent and
-child describe evidence; custom relationship paths and lookup traversals remain unresolved.
+child describe evidence. Joined columns also require matching Analytics report metadata; junction
+projections retain the intermediate foreign key and the exposed object's field. Multiple possible
+links to the exposed object remain ambiguous. Custom relationship paths and lookup traversals
+remain unresolved.
 
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including

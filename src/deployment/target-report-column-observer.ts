@@ -1,11 +1,14 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
 import type { TargetDescribe } from './target-object-schema.js';
 import { bindReportTable } from './target-report-relationship.js';
+import { createTargetReportProjection, type TargetReportDescribe } from './target-report-projection.js';
 
 /** Custom paths and lookup traversals remain unresolved until their local bindings are supported. */
 export function createTargetReportColumnObserver(
-  describe: TargetDescribe
+  describe: TargetDescribe,
+  reportDescribe?: TargetReportDescribe
 ): (reference: string, evidence: ReferenceEvidence) => Promise<ReferenceResolution> {
+  const project = createTargetReportProjection(describe, reportDescribe);
   return async (reference, evidence) => {
     const unknown = (): ReferenceResolution => ({
       reference,
@@ -19,7 +22,9 @@ export function createTargetReportColumnObserver(
     const relationship = /^ReportTypeRelationship:([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+)$/.exec(reference);
     const table = column?.[1] ?? relationship?.[1];
     if (!table) return unknown();
-    const binding = await bindReportTable(table, describe);
+    const path = await bindReportTable(table, describe);
+    const reportName = reference.split(':')[1];
+    const binding = column ? await project(reportName, path) : path;
     if (binding.status !== 'target-present') return { ...unknown(), status: binding.status };
     const boundReferences = [...binding.boundReferences];
     if (column) {
@@ -39,9 +44,12 @@ export function createTargetReportColumnObserver(
         'Report reference binds to an observed standard schema path; local definitions remain deployment prerequisites.',
       evidence: {
         ...evidence,
-        source: binding.owners
-          .map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`)
-          .join('; '),
+        source: [
+          ...binding.owners.map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`),
+          ...(column && table.includes('.')
+            ? [`/services/data/v${evidence.apiVersion}/analytics/reportTypes/${reportName}__c`]
+            : []),
+        ].join('; '),
       },
     };
   };

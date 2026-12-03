@@ -26,6 +26,20 @@ describe('Salesforce target reference provider', () => {
   it('proves nested child joins and retains their concrete schema prerequisites', async () => {
     const calls: string[] = [];
     const resolver = provider({
+      reportDescribe: async () => ({
+        reportTypeMetadata: {
+          objects: [{ apiName: 'Account' }, { apiName: 'Contact' }, { apiName: 'Case' }],
+          apiCustomReportTypeDetail: {
+            apiName: 'Accounts',
+            objects: [
+              { entityApiName: 'Account' },
+              { entityApiName: 'Contact', foreignKeyField: 'AccountId' },
+              { entityApiName: 'Case', foreignKeyField: 'ContactId' },
+            ],
+          },
+          categories: [],
+        },
+      }),
       describe: async (name) => {
         calls.push(name);
         if (name === 'Account')

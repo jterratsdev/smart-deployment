@@ -58,7 +58,7 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
     discovery: proven('additional-metadata-scanner.ts discovers custom report type definitions.'),
     parsing: partial('Base object, column references and recursive join paths are parsed.'),
     dependencies: partial(
-      'Local fields retain edges; standard child joins and columns require exact target schema evidence. Custom paths and lookup traversals remain unresolved.'
+      'Local fields retain edges; joined columns require matching Analytics and schema evidence. Junction projections retain intermediate keys; ambiguous links, custom paths and lookup traversals remain unresolved.'
     ),
     ordering: partial('Object and field prerequisites constrain placement; relationship binding remains incomplete.'),
     lifecycle: notApplicable(),
