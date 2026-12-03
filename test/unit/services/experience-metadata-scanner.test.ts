@@ -13,6 +13,20 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('retains custom controller objects and unresolved email merge identities as schema dependencies', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'experience-object-identity-'));
+    tempDirectories.push(root);
+    const pagePath = path.join(root, 'Invoice.page');
+    await writeFile(pagePath, '<apex:page standardController="pkg__Invoice__c" extensions="InvoiceExtension"/>');
+    const page = await parseVisualforceComponent(pagePath);
+    expect([...page!.dependencies]).to.have.members(['CustomObject:pkg__Invoice__c', 'ApexClass:InvoiceExtension']);
+    const metadataPath = path.join(root, 'Invitation.email-meta.xml');
+    await writeFile(metadataPath, '<EmailTemplate><name>Invitation</name><type>text</type></EmailTemplate>');
+    await writeFile(path.join(root, 'Invitation'), '{!Sending_User.Name}');
+    const email = await parseEmailTemplateComponent(metadataPath, async () => true);
+    expect([...email!.dependencies]).to.have.members(['CustomObject:Sending_User']);
+  });
+
   it('qualifies layout web links with the owner while preserving explicit identities', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-weblink-'));
     tempDirectories.push(root);
@@ -222,12 +236,16 @@ describe('experience-metadata-scanner helpers', () => {
       'QuickAction:SendEmail',
     ]);
 
-    expect([...emailTemplate!.dependencies]).to.include.members(['Case', 'Contact', 'VisualforcePage:CaseEmailPage']);
+    expect([...emailTemplate!.dependencies]).to.include.members([
+      'CustomObject:Case',
+      'CustomObject:Contact',
+      'VisualforcePage:CaseEmailPage',
+    ]);
 
     expect([...visualforcePage!.dependencies]).to.include.members([
       'ApexClass:AccountController',
       'ApexClass:AccountExtension',
-      'Account',
+      'CustomObject:Account',
       'VisualforceComponent:ReusablePanel',
     ]);
   });

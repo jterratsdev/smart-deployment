@@ -117,11 +117,11 @@ export async function parseEmailTemplateComponent(
         deps.add(`VisualforcePage:${dependency.name}`);
         break;
       case 'related_entity':
-        deps.add(dependency.name);
+        deps.add(`CustomObject:${dependency.name}`);
         break;
       case 'merge_field':
         if (dependency.objectName) {
-          deps.add(dependency.objectName);
+          deps.add(`CustomObject:${dependency.objectName}`);
         }
         break;
       default:
@@ -152,7 +152,7 @@ export async function parseVisualforceComponent(filePath: string): Promise<Metad
         deps.add(`ApexClass:${dependency.name}`);
         break;
       case 'standard_controller':
-        deps.add(dependency.name);
+        deps.add(`CustomObject:${dependency.name}`);
         break;
       case 'vf_component':
         deps.add(`VisualforceComponent:${dependency.name.replace(/^c:/i, '')}`);

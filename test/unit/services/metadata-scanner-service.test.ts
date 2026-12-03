@@ -878,7 +878,11 @@ export default class AccountCard extends LightningElement {
     ]);
     expect([...customMetadataRecord!.dependencies]).to.include('CustomMetadata:Order_Config__mdt');
 
-    expect([...emailTemplate!.dependencies]).to.include.members(['Case', 'Contact', 'VisualforcePage:CaseEmailPage']);
+    expect([...emailTemplate!.dependencies]).to.include.members([
+      'CustomObject:Case',
+      'CustomObject:Contact',
+      'VisualforcePage:CaseEmailPage',
+    ]);
 
     expect([...layout!.dependencies]).to.include.members([
       'CustomObject:Account',
@@ -913,7 +917,7 @@ export default class AccountCard extends LightningElement {
     expect([...vfPage!.dependencies]).to.include.members([
       'ApexClass:AccountController',
       'ApexClass:AccountExtension',
-      'Account',
+      'CustomObject:Account',
       'VisualforceComponent:ReusablePanel',
     ]);
   });
