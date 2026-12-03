@@ -13,8 +13,14 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
-  for (const namedLayout of ['UserAlt', 'CommunityMemberLayout']) {
-    it(`binds ${namedLayout} fields and links to User without renaming the layout`, async () => {
+  for (const [namedLayout, owner] of [
+    ['UserAlt', 'User'],
+    ['CommunityMemberLayout', 'User'],
+    ['CaseClose', 'Case'],
+    ['LiveChatTranscriptActive', 'LiveChatTranscript'],
+    ['LiveChatTranscriptWaiting', 'LiveChatTranscript'],
+  ]) {
+    it(`binds ${namedLayout} fields and links to ${owner} without renaming the layout`, async () => {
       const root = await mkdtemp(path.join(os.tmpdir(), 'layout-named-owner-'));
       tempDirectories.push(root);
       const name = `${namedLayout}-Profile`;
@@ -31,13 +37,13 @@ describe('experience-metadata-scanner helpers', () => {
       const layout = await parseLayoutComponent(file);
       expect(layout!.name).to.equal(name);
       expect([...layout!.dependencies]).to.have.members([
-        'CustomObject:User',
-        'CustomField:User.Alias',
-        'CustomField:User.Custom__c',
+        `CustomObject:${owner}`,
+        `CustomField:${owner}.Alias`,
+        `CustomField:${owner}.Custom__c`,
         'CustomField:Contact.Email',
-        'WebLink:User.Help',
+        `WebLink:${owner}.Help`,
       ]);
-      expect([...layout!.optionalDependencies!]).to.have.members(['WebLink:User.Help']);
+      expect([...layout!.optionalDependencies!]).to.have.members([`WebLink:${owner}.Help`]);
     });
   }
 
@@ -45,7 +51,7 @@ describe('experience-metadata-scanner helpers', () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-unknown-owner-'));
     tempDirectories.push(root);
     await Promise.all(
-      ['UserAlt__c', 'OtherNamedLayout'].map(async (owner) => {
+      ['UserAlt__c', 'OtherNamedLayout', 'CaseClose__c', 'LiveChatTranscriptUnknown'].map(async (owner) => {
         const file = path.join(root, `${owner}-Details.layout-meta.xml`);
         await writeFile(
           file,

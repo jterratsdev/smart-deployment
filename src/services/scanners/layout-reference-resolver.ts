@@ -1,9 +1,12 @@
 import type { LayoutFieldReference } from '../../parsers/layout-reference-analysis.js';
 
-// Named layouts belong to User; their metadata names are not sObject API names.
+// These special layout metadata names are not sObject API names.
 const namedLayoutOwners = new Map([
   ['UserAlt', 'User'],
   ['CommunityMemberLayout', 'User'],
+  ['CaseClose', 'Case'],
+  ['LiveChatTranscriptActive', 'LiveChatTranscript'],
+  ['LiveChatTranscriptWaiting', 'LiveChatTranscript'],
 ]);
 
 export function layoutOwnerReference(layoutObject: string): string {

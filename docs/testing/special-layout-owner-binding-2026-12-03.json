@@ -1,0 +1,133 @@
+{
+  "apiVersion": "67.0",
+  "sources": [
+    "https://help.salesforce.com/s/articleView?id=service.cases_field_customization.htm&language=en_US&type=5",
+    "https://help.salesforce.com/s/articleView?id=005228138&language=en_US&type=1"
+  ],
+  "basis": "Documented close-case and active/waiting chat layout variants, corroborated by exact field names in target sObject describe results. Empty namedLayoutInfos is not used as evidence for these mappings.",
+  "layouts": [
+    {
+      "layout": "CaseClose-Close Case Layout",
+      "layoutType": "CaseClose",
+      "schemaOwner": "Case",
+      "fields": ["Account_Owner_Name_Process__c", "Comments", "Reason", "Skip_Trigger__c", "Status"],
+      "describedFields": ["Account_Owner_Name_Process__c", "Comments", "Reason", "Skip_Trigger__c", "Status"],
+      "notDescribed": []
+    },
+    {
+      "layout": "LiveChatTranscriptActive-Live Chat Transcript %28In Progress%29 Layout",
+      "layoutType": "LiveChatTranscriptActive",
+      "schemaOwner": "LiveChatTranscript",
+      "fields": [
+        "AccountId",
+        "Browser",
+        "BrowserLanguage",
+        "CaseId",
+        "ContactId",
+        "IpAddress",
+        "LeadId",
+        "LiveChatButtonId",
+        "LiveChatDeploymentId",
+        "LiveChatVisitorId",
+        "Location",
+        "Name",
+        "OwnerId",
+        "Platform",
+        "ReferrerUri",
+        "RequestTime",
+        "ScreenResolution",
+        "SkillId",
+        "Status",
+        "UserAgent",
+        "VisitorNetwork"
+      ],
+      "describedFields": [
+        "AccountId",
+        "Browser",
+        "BrowserLanguage",
+        "CaseId",
+        "ContactId",
+        "IpAddress",
+        "LeadId",
+        "LiveChatButtonId",
+        "LiveChatDeploymentId",
+        "LiveChatVisitorId",
+        "Location",
+        "Name",
+        "OwnerId",
+        "Platform",
+        "ReferrerUri",
+        "RequestTime",
+        "ScreenResolution",
+        "SkillId",
+        "Status",
+        "UserAgent",
+        "VisitorNetwork"
+      ],
+      "notDescribed": []
+    },
+    {
+      "layout": "LiveChatTranscriptWaiting-Live Chat Transcript %28Waiting%29 Layout",
+      "layoutType": "LiveChatTranscriptWaiting",
+      "schemaOwner": "LiveChatTranscript",
+      "fields": [
+        "AccountId",
+        "Browser",
+        "BrowserLanguage",
+        "CaseId",
+        "ContactId",
+        "IpAddress",
+        "LeadId",
+        "LiveChatButtonId",
+        "LiveChatDeploymentId",
+        "LiveChatVisitorId",
+        "Location",
+        "Name",
+        "Platform",
+        "ReferrerUri",
+        "RequestTime",
+        "ScreenResolution",
+        "SkillId",
+        "Status",
+        "UserAgent",
+        "VisitorNetwork"
+      ],
+      "describedFields": [
+        "AccountId",
+        "Browser",
+        "BrowserLanguage",
+        "CaseId",
+        "ContactId",
+        "IpAddress",
+        "LeadId",
+        "LiveChatButtonId",
+        "LiveChatDeploymentId",
+        "LiveChatVisitorId",
+        "Location",
+        "Name",
+        "Platform",
+        "ReferrerUri",
+        "RequestTime",
+        "ScreenResolution",
+        "SkillId",
+        "Status",
+        "UserAgent",
+        "VisitorNetwork"
+      ],
+      "notDescribed": []
+    }
+  ],
+  "components": 4149,
+  "unresolvedTargetsBefore": 176,
+  "unresolvedTargetsAfter": 127,
+  "validation": {
+    "regression": "Three tests failed before fix; 51 focused tests pass after fix",
+    "build": "source and tests pass",
+    "lint": "changed files clean"
+  },
+  "limitations": [
+    "No feature enablement or metadata content changes",
+    "Original Layout names and files preserved",
+    "Full org deployment remains incomplete"
+  ]
+}
