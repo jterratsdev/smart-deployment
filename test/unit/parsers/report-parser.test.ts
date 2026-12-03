@@ -44,7 +44,7 @@ describe('Report source facts', () => {
     </Report>`);
     expect(facts.columns.map((column) => column.field)).to.have.members(['FORMULA2', 'AMOUNT']);
     expect(facts.formulas).to.deep.equal([
-      { reportType: 'Opportunity', name: 'FORMULA1', expression: 'AMOUNT:SUM / RowCount' },
+      { reportType: 'Opportunity', name: 'FORMULA1', expression: 'AMOUNT:SUM / RowCount', kind: 'summary' },
     ]);
   });
 

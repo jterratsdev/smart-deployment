@@ -42,7 +42,7 @@ describe('Report and folder inventory', () => {
 
   it('keeps folder-qualified identities, custom schemas and unresolved column/formula references', async () => {
     const xml = `<Report><reportType>Accounts__c</reportType><columns><field>Account$Name</field></columns>
-      <aggregates><developerName>FORMULA1</developerName><calculatedFormula>RowCount</calculatedFormula></aggregates></Report>`;
+      <aggregates><developerName>FORMULA1</developerName><calculatedFormula>PARENTGROUPVAL(RowCount, ROW_GRAND_SUMMARY)</calculatedFormula></aggregates></Report>`;
     await source('Sales/Summary.report-meta.xml', xml);
     await source('Sales/reports/Summary.report-meta.xml', xml);
     await source('Service/Summary.report-meta.xml', xml);
@@ -85,6 +85,29 @@ describe('Report and folder inventory', () => {
     expect([...components[0].dependencies]).to.have.members([
       'ReportFolder:Sales',
       'ReportFolderShare:User:reader%40example.invalid',
+    ]);
+  });
+
+  it('extracts summary formula columns while retaining unsupported and row-level formulas', async () => {
+    await source(
+      'Sales/Formulas.report-meta.xml',
+      `<Report><reportType>Opportunity</reportType>
+      <aggregates><developerName>RATE</developerName><calculatedFormula>WON:SUM/CLOSED:SUM</calculatedFormula></aggregates>
+      <aggregates><developerName>COUNT</developerName><calculatedFormula>RowCount</calculatedFormula></aggregates>
+      <aggregates><developerName>UNKNOWN</developerName><calculatedFormula>WON:SUM + UNKNOWN()</calculatedFormula></aggregates>
+      <customDetailFormulas><developerName>DETAIL</developerName><formula>RowCount</formula></customDetailFormulas>
+      </Report>`
+    );
+    const errors: string[] = [];
+    const components = await scanAdditionalMetadata(root, errors, () => false);
+    expect(errors).to.deep.equal([]);
+    expect([...components[0].dependencies]).to.have.members([
+      'ReportFolder:Sales',
+      'ReportSchema:Opportunity',
+      'ReportColumn:Opportunity:WON',
+      'ReportColumn:Opportunity:CLOSED',
+      'ReportFormula:Sales%2FFormulas:Opportunity:UNKNOWN',
+      'ReportFormula:Sales%2FFormulas:Opportunity:DETAIL',
     ]);
   });
 

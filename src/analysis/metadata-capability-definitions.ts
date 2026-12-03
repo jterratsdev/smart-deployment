@@ -78,9 +78,11 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
   }),
   metadataDefinition('Report', 'Report', 'C1', '61.0', {
     discovery: proven('report-scanner.ts discovers folder-qualified report definitions.'),
-    parsing: partial('Report schemas, columns and explicit formulas are retained as source facts.'),
+    parsing: partial(
+      'Report schemas, columns and formulas are retained; arithmetic SUM/RowCount summary formulas expose their column dependencies.'
+    ),
     dependencies: partial(
-      'Local folder, schema and field prerequisites are retained. Exact Analytics columns resolve through verified standard lookup paths; generated schemas, ambiguous/custom paths and formulas remain unresolved.'
+      'Local folder, schema and field prerequisites are retained. Exact Analytics columns resolve through verified standard lookup paths; generated schemas, ambiguous/custom paths and unsupported formulas remain unresolved.'
     ),
     ordering: partial(
       'Folder and custom schema prerequisites constrain placement; unresolved references block execution.'

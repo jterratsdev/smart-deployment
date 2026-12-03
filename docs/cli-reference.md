@@ -55,6 +55,11 @@ discovering a report does not prove it is ready to deploy. Folder sharing princi
 as `ReportFolderShare` references, and nested folders depend on their parents. Source sharing
 settings are preserved.
 
+Arithmetic summary formulas using `:SUM`, `RowCount`, numeric constants, parentheses and
+`+`, `-`, `*`, `/` retain dependencies on every summed report column. Unsupported syntax and
+row-level formulas retain unresolved `ReportFormula` references. This extracts dependencies;
+Salesforce deployment validation still checks formula validity and evaluation semantics.
+
 The scanner also includes folder-qualified `Dashboard` and `DashboardFolder` components.
 Classic and grid report components retain report dependencies and explicit column references.
 Dashboard owners and running users (`DashboardUser`), columns (`DashboardReportColumn`),
@@ -80,7 +85,7 @@ With a target org, standard and custom report type names can resolve through exa
 schema identities. This does not satisfy local `ReportType` dependencies. Exact Analytics column
 keys can resolve when their qualified field paths and terminal identities match object describes;
 intermediate lookup fields and local terminal fields remain execution prerequisites. Ambiguous
-paths, unverified custom lookup aliases and general polymorphic paths remain unresolved, as do formulas. The exact
+paths, unverified custom lookup aliases and general polymorphic paths remain unresolved, as do unsupported formulas. The exact
 `Owner.Name` alias can resolve when `OwnerId` has precisely User and Group targets and both Name
 fields are verified; all three object definitions and both destination fields remain prerequisites.
 Single-object generated schemas (`CustomEntity$Object__c`) require exact Analytics identity,

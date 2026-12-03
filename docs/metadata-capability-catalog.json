@@ -6144,7 +6144,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Report schemas, columns and explicit formulas are retained as source facts."
+              "detail": "Report schemas, columns and formulas are retained; arithmetic SUM/RowCount summary formulas expose their column dependencies."
             }
           ]
         },
@@ -6153,7 +6153,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Local folder, schema and field prerequisites are retained. Exact Analytics columns resolve through verified standard lookup paths; generated schemas, ambiguous/custom paths and formulas remain unresolved."
+              "detail": "Local folder, schema and field prerequisites are retained. Exact Analytics columns resolve through verified standard lookup paths; generated schemas, ambiguous/custom paths and unsupported formulas remain unresolved."
             }
           ]
         },

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { parseReport } from '../../parsers/report-parser.js';
+import { parseReportSummaryFormula } from '../../parsers/report-summary-formula-parser.js';
 import { parseReportFolderShares } from '../../parsers/report-folder-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { scanMetadataFiles } from './scanner-runtime.js';
@@ -45,6 +46,12 @@ async function parseReportComponent(packagePath: string, filePath: string): Prom
     dependencies.add(`ReportColumn:${encodeURIComponent(column.reportType)}:${encodeURIComponent(column.field)}`);
   }
   for (const formula of facts.formulas) {
+    const fields = formula.kind === 'summary' ? parseReportSummaryFormula(formula.expression) : undefined;
+    if (fields) {
+      for (const field of fields)
+        dependencies.add(`ReportColumn:${encodeURIComponent(formula.reportType)}:${encodeURIComponent(field)}`);
+      continue;
+    }
     dependencies.add(
       `ReportFormula:${encodeURIComponent(name)}:${encodeURIComponent(formula.reportType)}:${encodeURIComponent(
         formula.name

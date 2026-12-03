@@ -26,7 +26,7 @@ type ReportDefinition = {
 export type ReportFacts = {
   reportTypes: string[];
   columns: Array<{ reportType: string; field: string }>;
-  formulas: Array<{ reportType: string; name: string; expression: string }>;
+  formulas: Array<{ reportType: string; name: string; expression: string; kind: 'summary' | 'detail' }>;
 };
 
 /** Preserve report column tokens: their names are not necessarily sObject field identities. */
@@ -53,11 +53,14 @@ function collectReport(definition: ReportDefinition, facts: ReportFacts): void {
     throw new Error('Report requires a reportType');
   }
   facts.reportTypes.push(reportType);
-  const formulas = [...normalizeArray(definition.aggregates), ...normalizeArray(definition.customDetailFormulas)];
+  const formulas = [
+    ...normalizeArray(definition.aggregates).map((formula) => ({ ...formula, kind: 'summary' as const })),
+    ...normalizeArray(definition.customDetailFormulas).map((formula) => ({ ...formula, kind: 'detail' as const })),
+  ];
   for (const formula of formulas) {
     const expression = formula.calculatedFormula ?? formula.formula;
     if (!formula.developerName || !expression) throw new Error('Report formula requires developerName and expression');
-    facts.formulas.push({ reportType, name: formula.developerName, expression });
+    facts.formulas.push({ reportType, name: formula.developerName, expression, kind: formula.kind });
   }
   const localColumns = new Set([
     'RowCount',
