@@ -776,29 +776,29 @@
       "canonicalOwner": "legacy-repository",
       "capabilities": {
         "discovery": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type BusinessProcess."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Existing metadata scanner coverage."
             }
           ]
         },
         "parsing": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type BusinessProcess."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Parser depth varies by metadata family."
             }
           ]
         },
         "dependencies": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type BusinessProcess."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Dependency evidence varies by metadata family."
             }
           ]
         },
@@ -821,11 +821,11 @@
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type BusinessProcess."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Focused fixture coverage varies by metadata family."
             }
           ]
         }

@@ -9,6 +9,52 @@ import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 describe('MetadataScannerService', () => {
   const tempDirectories: string[] = [];
 
+  it('scans business processes and orders them before their record types', async () => {
+    const projectRoot = await createProjectFixture();
+    const objectDir = path.join(projectRoot, 'force-app', 'main', 'default', 'objects', 'Case');
+    await mkdir(path.join(objectDir, 'businessProcesses'), { recursive: true });
+    await mkdir(path.join(objectDir, 'recordTypes'), { recursive: true });
+    await writeFile(path.join(objectDir, 'Case.object-meta.xml'), '<CustomObject><label>Case</label></CustomObject>');
+    const processPath = path.join(objectDir, 'businessProcesses', 'External Support.businessProcess-meta.xml');
+    await writeFile(
+      processPath,
+      '<BusinessProcess><fullName>External Support</fullName><isActive>true</isActive></BusinessProcess>'
+    );
+    await writeFile(
+      path.join(objectDir, 'recordTypes', 'External.recordType-meta.xml'),
+      '<RecordType><fullName>External</fullName><businessProcess>External Support</businessProcess></RecordType>'
+    );
+    const result = await new MetadataScannerService().scan({ sourcePath: projectRoot });
+    const node = 'BusinessProcess:Case.External Support';
+    const component = result.dependencyResult.components.get(node);
+    expect(component?.filePath).to.equal(processPath);
+    expect([...component!.dependencies]).to.have.members(['CustomObject:Case']);
+    expect(result.dependencyResult.graph.get('RecordType:Case.External')).to.include(node);
+    const plan = new WaveBuilder({ dependencyEdges: result.dependencyResult.edges }).generateWaves(
+      result.dependencyResult.graph
+    );
+    const processWave = plan.waves.find((wave) => wave.components.includes(node))?.number;
+    const recordWave = plan.waves.find((wave) => wave.components.includes('RecordType:Case.External'))?.number;
+    expect(processWave).to.be.a('number');
+    expect(recordWave).to.be.greaterThan(processWave!);
+  });
+
+  it('reports invalid business processes while honoring forceignore', async () => {
+    const projectRoot = await createProjectFixture();
+    const dir = path.join(projectRoot, 'force-app', 'main', 'default', 'objects', 'Case', 'businessProcesses');
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(projectRoot, '.forceignore'), '**/Ignored.businessProcess-meta.xml\n');
+    await writeFile(path.join(dir, 'Ignored.businessProcess-meta.xml'), '<invalid');
+    await writeFile(path.join(dir, 'Broken.businessProcess-meta.xml'), '<invalid');
+    await writeFile(
+      path.join(dir, 'Mismatch.businessProcess-meta.xml'),
+      '<BusinessProcess><fullName>Other</fullName></BusinessProcess>'
+    );
+    const result = await new MetadataScannerService().scan({ sourcePath: projectRoot });
+    expect(result.components.filter((component) => component.type === 'BusinessProcess')).to.be.empty;
+    expect(result.errors).to.have.lengthOf(2);
+  });
+
   it('scans flat CMDT records with canonical type prerequisites and dynamic query dependencies', async () => {
     const projectRoot = await createProjectFixture();
     const baseDir = path.join(projectRoot, 'force-app', 'main', 'default');

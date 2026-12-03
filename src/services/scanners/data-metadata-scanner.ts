@@ -11,6 +11,23 @@ import { parseCustomObject } from '../../parsers/custom-object-parser.js';
 import type { MetadataComponent, MetadataDependencyReference } from '../../types/metadata.js';
 import { parseSalesforceMetadata, parseXml, validateXml } from '../../utils/xml.js';
 
+export async function parseBusinessProcessComponent(filePath: string): Promise<MetadataComponent> {
+  const objectName = path.basename(path.dirname(path.dirname(filePath)));
+  const memberName = path.basename(filePath, '.businessProcess-meta.xml');
+  const parsed = await parseSalesforceMetadata<{ BusinessProcess?: { fullName?: string } }>(filePath);
+  if (parsed.BusinessProcess?.fullName !== memberName) {
+    throw new Error(`BusinessProcess fullName does not match file name: ${memberName}`);
+  }
+  return {
+    name: `${objectName}.${memberName}`,
+    type: 'BusinessProcess',
+    filePath,
+    dependencies: new Set([`CustomObject:${objectName}`]),
+    dependents: new Set<string>(),
+    priorityBoost: 0,
+  };
+}
+
 export async function parseCustomFieldComponent(filePath: string): Promise<MetadataComponent> {
   const objectName = path.basename(path.dirname(path.dirname(filePath)));
   const fieldName = path.basename(filePath, '.field-meta.xml');

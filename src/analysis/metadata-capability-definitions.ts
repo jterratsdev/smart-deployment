@@ -49,6 +49,7 @@ const LEGACY_SCANNER_TYPES = [
   'QuickAction',
   'CustomTab',
   'RecordType',
+  'BusinessProcess',
   'WebLink',
 ] as const;
 

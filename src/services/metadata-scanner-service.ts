@@ -27,6 +27,7 @@ import {
 import { CODE_DIRECTORY_SCANNERS, CODE_FILE_SCANNERS } from './scanners/code-metadata-scanner.js';
 import {
   parseCustomFieldComponent,
+  parseBusinessProcessComponent,
   parseCustomMetadataComponents,
   parseCustomMetadataRecordComponent,
   parseCustomObjectComponent,
@@ -288,6 +289,15 @@ export class MetadataScannerService {
       parseCustomMetadataRecordComponent
     );
 
+    const businessProcesses = await scanMetadataFiles(
+      packagePath,
+      '**/objects/*/businessProcesses/*.businessProcess-meta.xml',
+      errors,
+      'BusinessProcess',
+      this.shouldIgnorePath,
+      parseBusinessProcessComponent
+    );
+
     const matchingRulesComponents = await scanMetadataFiles(
       packagePath,
       '**/matchingRules/*.matchingRule-meta.xml',
@@ -311,6 +321,7 @@ export class MetadataScannerService {
       ...fieldComponents,
       ...customMetadataComponents,
       ...customMetadataRecords,
+      ...businessProcesses,
       ...matchingRulesComponents,
       ...duplicateRuleComponents,
     ];
