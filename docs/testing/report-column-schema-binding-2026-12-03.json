@@ -1,0 +1,68 @@
+{
+  "scope": "Target-aware full retrieve analysis; report base columns only",
+  "components": 4280,
+  "unresolvedTargetsBefore": 433,
+  "unresolvedTargetsAfter": 397,
+  "targetPresentColumns": 181,
+  "placedReportTypes": 5,
+  "unplacedReportTypes": [
+    "ReportType:screen_flows_prebuilt_crt",
+    "ReportType:prm_unique_portal_crt",
+    "ReportType:prm_total_portal_login_crt",
+    "ReportType:prm_partner_marketing_budget_crt",
+    "ReportType:prm_partner_fund_request_crt",
+    "ReportType:flow_orchestration_work_item_ootb_crt_two_four_eight",
+    "ReportType:flow_orchestration_run_ootb_crt_two_four_eight",
+    "ReportType:MDF_Claim_Request_Crt",
+    "ReportType:Get_Accounts",
+    "ReportType:Bot_Sessions_v6"
+  ],
+  "localFieldEdges": 112,
+  "examples": [
+    {
+      "reference": "ReportTypeColumn:Get_Accounts:Account:CreatedBy",
+      "reason": "Report column binds to the observed standard field Account.CreatedById.",
+      "source": "/services/data/v67.0/sobjects/Account/describe",
+      "apiVersion": "67.0"
+    },
+    {
+      "reference": "ReportTypeColumn:Get_Accounts:Account:Owner",
+      "reason": "Report column binds to the observed standard field Account.OwnerId.",
+      "source": "/services/data/v67.0/sobjects/Account/describe",
+      "apiVersion": "67.0"
+    },
+    {
+      "reference": "ReportTypeColumn:MDF_Claim_Request_Crt:PartnerFundRequest:CreatedBy",
+      "reason": "Report column binds to the observed standard field PartnerFundRequest.CreatedById.",
+      "source": "/services/data/v67.0/sobjects/PartnerFundRequest/describe",
+      "apiVersion": "67.0"
+    },
+    {
+      "reference": "ReportTypeColumn:flow_orchestration_run_ootb_crt_two_four_eight:FlowOrchestrationInstance:CreatedBy",
+      "reason": "Report column binds to the observed standard field FlowOrchestrationInstance.CreatedById.",
+      "source": "/services/data/v67.0/sobjects/FlowOrchestrationInstance/describe",
+      "apiVersion": "67.0"
+    },
+    {
+      "reference": "ReportTypeColumn:flow_orchestration_stage_run_ootb_crt_two_four_eight:FlowOrchestrationStageInstance:CreatedBy",
+      "reason": "Report column binds to the observed standard field FlowOrchestrationStageInstance.CreatedById.",
+      "source": "/services/data/v67.0/sobjects/FlowOrchestrationStageInstance/describe",
+      "apiVersion": "67.0"
+    }
+  ],
+  "validation": {
+    "regressions": "Provider and local source binding tests failed before implementation and passed after",
+    "focused": "30 passing",
+    "scanner": "24 passing",
+    "build": "Source and test compilation passed",
+    "lint": "Changed files passed",
+    "fullSuite": "2396 passing, 8 pending"
+  },
+  "limitations": [
+    "Joined paths and custom relationship aliases require additional binding; remain unresolved",
+    "Generic CustomField identity matching remains exact",
+    "Target schema cache is shared only within one resolve call",
+    "Full-source manifest coverage remains 7975/9242 files; 1267 files still omitted",
+    "No deployment or push"
+  ]
+}

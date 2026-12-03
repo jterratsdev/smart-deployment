@@ -57,7 +57,9 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
   metadataDefinition('ReportType', 'ReportType', 'C1', '61.0', {
     discovery: proven('additional-metadata-scanner.ts discovers custom report type definitions.'),
     parsing: partial('Base object, column references and recursive join paths are parsed.'),
-    dependencies: partial('Direct base fields are bound; relationship paths retain unresolved contextual references.'),
+    dependencies: partial(
+      'Direct custom fields retain local edges; standard base columns require exact target schema evidence. Joined paths remain unresolved.'
+    ),
     ordering: partial('Object and field prerequisites constrain placement; relationship binding remains incomplete.'),
     lifecycle: notApplicable(),
     fixtures: proven('Parser and scanner fixtures cover direct fields, nested joins and ignored sources.'),

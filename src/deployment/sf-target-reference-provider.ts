@@ -9,6 +9,11 @@ import type {
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
+import {
+  createTargetDescribeCache,
+  createTargetReportColumnObserver,
+  type TargetObjectDescription,
+} from './target-report-column-observer.js';
 
 import {
   createTargetMetadataObserver,
@@ -16,7 +21,7 @@ import {
   type TargetMetadataLister,
 } from './target-metadata-inventory.js';
 
-type ObjectDescription = { name: string; fields: Array<{ name: string }> };
+type ObjectDescription = TargetObjectDescription;
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
 export type TargetReferenceConnection = {
@@ -151,7 +156,8 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
   ): Promise<ReferenceResolution[]> {
     const observeMetadata = createTargetMetadataObserver(connection.listMetadata?.bind(connection));
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
-    const descriptions = new Map<string, Promise<ObjectDescription | undefined>>();
+    const describe = createTargetDescribeCache(connection.describe.bind(connection));
+    const observeReportColumn = createTargetReportColumnObserver(describe);
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
       : Promise.resolve(undefined);
@@ -166,13 +172,10 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       const platform = this.platformObservation(query.reference, target.apiVersion);
       if (platform) return platform;
       if (query.owner) {
-        if (!descriptions.has(query.owner))
-          descriptions.set(
-            query.owner,
-            connection.describe(query.owner).catch(() => undefined)
-          );
-        return this.schemaObservation(query, await descriptions.get(query.owner), target);
+        return this.schemaObservation(query, await describe(query.owner), target);
       }
+      if (query.kind === 'ReportTypeColumn')
+        return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (isTargetMetadataType(query.kind))
         return observeMetadata(
           query.reference,

@@ -5983,7 +5983,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Direct base fields are bound; relationship paths retain unresolved contextual references."
+              "detail": "Direct custom fields retain local edges; standard base columns require exact target schema evidence. Joined paths remain unresolved."
             }
           ]
         },

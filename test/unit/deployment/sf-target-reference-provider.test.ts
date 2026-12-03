@@ -23,6 +23,73 @@ function provider(overrides: Partial<TargetReferenceConnection> = {}): SfTargetR
 }
 
 describe('Salesforce target reference provider', () => {
+  it('binds direct report columns through exact standard-field identities and relationship names', async () => {
+    let calls = 0;
+    const result = await provider({
+      describe: async (name) => {
+        calls++;
+        return { name, fields: [{ name: 'Name' }, { name: 'OwnerId', relationshipName: 'Owner' }] };
+      },
+    }).resolve(
+      ['ReportTypeColumn:Accounts:Account:Owner', 'ReportTypeColumn:Accounts:Account:Name', 'CustomObject:Account'],
+      'alias',
+      '67.0'
+    );
+    expect(result.observations.every((item) => item.status === 'target-present')).to.equal(true);
+    expect(calls).to.equal(1);
+    expect(result.observations.find((item) => item.reference.endsWith(':Owner'))!.evidence).to.include({
+      source: '/services/data/v67.0/sobjects/Account/describe',
+      orgId: '00D123',
+      principal: '005123',
+    });
+  });
+
+  it('keeps generic field identities strict and report schema evidence scoped to each target', async () => {
+    let calls = 0;
+    const resolver = provider({
+      describe: async (name) => {
+        calls++;
+        if (calls > 1) throw new Error('schema unavailable');
+        return { name, fields: [{ name: 'OwnerId', relationshipName: 'Owner' }] };
+      },
+    });
+    const references = ['ReportTypeColumn:Accounts:Account:Owner', 'CustomField:Account.Owner'];
+    const first = await resolver.resolve(references, 'one', '67.0');
+    expect(first.observations.find((item) => item.reference.startsWith('CustomField:'))!.status).to.equal(
+      'target-unknown'
+    );
+    expect(first.observations.find((item) => item.reference.startsWith('ReportTypeColumn:'))!.status).to.equal(
+      'target-present'
+    );
+    const second = await resolver.resolve(references, 'two', '67.0');
+    expect(second.observations.every((item) => item.status === 'target-unknown')).to.equal(true);
+    expect(calls).to.equal(2);
+  });
+
+  it('does not resolve ambiguous, custom, joined or unavailable report columns', async () => {
+    const result = await provider({
+      describe: async (name) => ({
+        name,
+        fields: [
+          { name: 'Owner' },
+          { name: 'OwnerId', relationshipName: 'Owner' },
+          { name: 'Lookup__c', relationshipName: 'Lookup__r' },
+        ],
+      }),
+    }).resolve(
+      [
+        'ReportTypeColumn:Accounts:Account:Owner',
+        'ReportTypeColumn:Accounts:Account:Lookup__r',
+        'ReportTypeColumn:Accounts:Account:Missing',
+        'ReportTypeColumn:Accounts:Account.Contacts:Name',
+        'ReportTypeColumn:Accounts:Account:Owner.Name',
+      ],
+      'alias',
+      '67.0'
+    );
+    expect(result.observations.find((item) => item.reference.endsWith(':Owner'))!.status).to.equal('ambiguous');
+    expect(result.observations.filter((item) => item.status === 'target-unknown')).to.have.length(4);
+  });
   it('does not assume standard actions exist without positive inventory evidence', async () => {
     const result = await provider().resolve(['QuickAction:FeedItem.TextPost'], 'alias', '67.0');
     expect(result.observations[0].status).to.equal('target-unknown');

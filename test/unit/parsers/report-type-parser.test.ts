@@ -16,7 +16,7 @@ describe('report type dependencies', () => {
     );
     expect([...dependencies]).to.have.members([
       'CustomObject:Account',
-      'CustomField:Account.Industry',
+      'ReportTypeColumn:Accounts:Account:Industry',
       'ReportTypeRelationship:Account.Contacts',
       'ReportTypeRelationship:Account.Contacts.Cases',
       'ReportTypeColumn:Accounts:Account.Contacts:Score__c',

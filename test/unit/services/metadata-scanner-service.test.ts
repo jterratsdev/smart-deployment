@@ -9,6 +9,30 @@ import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 describe('MetadataScannerService', () => {
   const tempDirectories: string[] = [];
 
+  it('keeps locally defined report columns as deployment edges and does not bind ignored fields', async () => {
+    const root = await createProjectFixture();
+    const base = path.join(root, 'force-app', 'main', 'default');
+    await mkdir(path.join(base, 'objects', 'User', 'fields'), { recursive: true });
+    await mkdir(path.join(base, 'reportTypes'), { recursive: true });
+    await writeFile(
+      path.join(base, 'objects', 'User', 'fields', 'UserSubtype.field-meta.xml'),
+      '<CustomField><fullName>UserSubtype</fullName><type>Text</type></CustomField>'
+    );
+    await writeFile(
+      path.join(base, 'reportTypes', 'Users.reportType-meta.xml'),
+      '<ReportType><baseObject>User</baseObject><sections><columns><table>User</table><field>UserSubtype</field></columns></sections></ReportType>'
+    );
+    const first = await new MetadataScannerService().scan({ sourcePath: root });
+    expect([...first.components.find((component) => component.type === 'ReportType')!.dependencies]).to.include(
+      'CustomField:User.UserSubtype'
+    );
+    await writeFile(path.join(root, '.forceignore'), '**/UserSubtype.field-meta.xml\n');
+    const second = await new MetadataScannerService().scan({ sourcePath: root });
+    const dependencies = [...second.components.find((component) => component.type === 'ReportType')!.dependencies];
+    expect(dependencies).to.include('ReportTypeColumn:Users:User:UserSubtype');
+    expect(dependencies).not.to.include('CustomField:User.UserSubtype');
+  });
+
   it('preserves Apex classes in another package ahead of target object names', async () => {
     const projectRoot = await createProjectFixture();
     await writeFile(

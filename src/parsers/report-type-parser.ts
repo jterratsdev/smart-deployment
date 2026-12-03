@@ -30,7 +30,7 @@ export function parseReportTypeDependencies(name: string, xml: string): Set<stri
     for (const column of normalizeArray(section.columns)) {
       if (!column.table?.trim() || !column.field?.trim()) throw new Error('ReportType column requires table and field');
       dependencies.add(
-        column.table === owner && /^[A-Za-z][A-Za-z0-9_]*$/.test(column.field)
+        column.table === owner && /^[A-Za-z][A-Za-z0-9_]*__c$/.test(column.field)
           ? `CustomField:${owner}.${column.field}`
           : `ReportTypeColumn:${name}:${column.table}:${column.field}`
       );
