@@ -1,0 +1,207 @@
+{
+  "id": "0Afg700000MSZm9CAH",
+  "status": "Failed",
+  "done": true,
+  "success": false,
+  "checkOnly": true,
+  "createdDate": "2026-12-03T19:00:43.000Z",
+  "completedDate": "2026-12-03T19:05:03.000Z",
+  "numberComponentErrors": 0,
+  "numberComponentsDeployed": 4,
+  "numberComponentsTotal": 4,
+  "numberTestErrors": 25,
+  "numberTestsCompleted": 1284,
+  "numberTestsTotal": 1309,
+  "scope": "Diagnostic check-only validation of four technical metadata corrections; not a full plugin deployment.",
+  "testFailures": [
+    {
+      "name": "BotTest",
+      "methodName": "testFindProperties",
+      "message": "System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Street_Address__c]: [Street_Address__c]",
+      "stackTrace": "Class.BotTest.testFindProperties: line 154, column 1"
+    },
+    {
+      "name": "BotTest",
+      "methodName": "testFindPropertiesByBedrooms",
+      "message": "System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Street_Address__c]: [Street_Address__c]",
+      "stackTrace": "Class.BotTest.testFindPropertiesByBedrooms: line 146, column 1"
+    },
+    {
+      "name": "ContactsTodayController_test",
+      "methodName": "TestContactsTodayController",
+      "message": "System.TypeException: System.runAs can only be used with an active user",
+      "stackTrace": "Class.ContactsTodayController_test.TestContactsTodayController: line 9, column 1"
+    },
+    {
+      "name": "DailyLeadProcessorTest",
+      "methodName": "testLeadUpdate",
+      "message": "System.AsyncException: Based on configured schedule, the given trigger 'SCHEDULED_APEX_JOB_TYPE.000000000000000' will never fire.",
+      "stackTrace": "Class.DailyLeadProcessorTest.testLeadUpdate: line 25, column 1"
+    },
+    {
+      "name": "DeploymentTest",
+      "methodName": "testDeployment",
+      "message": "System.AssertException: Assertion Failed: Expected: Account-Account Layout, Actual: Contact-Contact Layout",
+      "stackTrace": "Class.DeploymentTest.testDeployment: line 13, column 1"
+    },
+    {
+      "name": "GuestCaseOtpController_Test",
+      "methodName": "getOpenCases_returnsOnlyOpenCasesForVerifiedAccount",
+      "message": "System.AuraHandledException: That code is invalid or has expired. Request a new one and try again.",
+      "stackTrace": "Class.GuestCaseOtpController.genericError: line 130, column 1\nClass.GuestCaseOtpController.verifyCode: line 69, column 1\nClass.GuestCaseOtpController_Test.getOpenCases_returnsOnlyOpenCasesForVerifiedAccount: line 240, column 1"
+    },
+    {
+      "name": "GuestCaseOtpController_Test",
+      "methodName": "requestCode_knownEmail_createsExactlyOnePendingChallenge",
+      "message": "System.AssertException: Assertion Failed: A known email must get exactly one Pending challenge.: Expected: 1, Actual: 0",
+      "stackTrace": "Class.GuestCaseOtpController_Test.requestCode_knownEmail_createsExactlyOnePendingChallenge: line 99, column 1"
+    },
+    {
+      "name": "GuestCaseOtpController_Test",
+      "methodName": "requestCode_resendWithinSixtySeconds_doesNotCreateSecondChallenge",
+      "message": "System.AssertException: Assertion Failed: A resend within the 60-second cooldown must not create a second challenge.: Expected: 1, Actual: 0",
+      "stackTrace": "Class.GuestCaseOtpController_Test.requestCode_resendWithinSixtySeconds_doesNotCreateSecondChallenge: line 121, column 1"
+    },
+    {
+      "name": "GuestCaseOtpController_Test",
+      "methodName": "verifyCode_correctCode_returnsSixtyFourCharacterToken",
+      "message": "System.AuraHandledException: That code is invalid or has expired. Request a new one and try again.",
+      "stackTrace": "Class.GuestCaseOtpController.genericError: line 130, column 1\nClass.GuestCaseOtpController.verifyCode: line 69, column 1\nClass.GuestCaseOtpController_Test.verifyCode_correctCode_returnsSixtyFourCharacterToken: line 133, column 1"
+    },
+    {
+      "name": "GuestCaseOtpController_Test",
+      "methodName": "verifyCode_wrongCodeFiveTimes_locksChallenge",
+      "message": "System.AssertException: Assertion Failed: Five wrong attempts must lock the challenge.: Expected: Locked, Actual: Pending",
+      "stackTrace": "Class.GuestCaseOtpController_Test.verifyCode_wrongCodeFiveTimes_locksChallenge: line 162, column 1"
+    },
+    {
+      "name": "JT_ToolingApiUtil_Test",
+      "methodName": "testCreateToolingApiQueryRequestZeroTimeout",
+      "message": "System.CalloutException: Timeout must be between 1 and 120000",
+      "stackTrace": "Class.JT_ToolingApiUtil.createToolingApiQueryRequest: line 187, column 1\nClass.JT_ToolingApiUtil_Test.testCreateToolingApiQueryRequestZeroTimeout: line 946, column 1"
+    },
+    {
+      "name": "JT_ToolingApiUtil_Test",
+      "methodName": "testCreateToolingApiRestRequestZeroTimeout",
+      "message": "System.CalloutException: Timeout must be between 1 and 120000",
+      "stackTrace": "Class.JT_ToolingApiUtil.createToolingApiRestRequest: line 224, column 1\nClass.JT_ToolingApiUtil_Test.testCreateToolingApiRestRequestZeroTimeout: line 962, column 1"
+    },
+    {
+      "name": "JT_UsageFinderQueueable_Test",
+      "methodName": "testQueueableExecutionError",
+      "message": "System.AssertException: Assertion Failed: Should have thrown exception",
+      "stackTrace": "Class.JT_UsageFinderQueueable_Test.testQueueableExecutionError: line 235, column 1"
+    },
+    {
+      "name": "JT_UsageFinderQueueable_Test",
+      "methodName": "testQueueableExecutionWithEmailAndResults",
+      "message": "cache.InvalidParamException: Failed Cache.Org operation for key 'UsageSearchTestConfigEmailResults0050b0000047X4FAAU': Invalid key: max key length is 50",
+      "stackTrace": "(System Code)\nClass.JT_UsageFinderQueueable.execute: line 51, column 1"
+    },
+    {
+      "name": "JT_UsageFinderQueueable_Test",
+      "methodName": "testQueueableExecutionWithEmailPartialResults",
+      "message": "cache.InvalidParamException: Failed Cache.Org operation for key 'UsageSearchTestConfigPartialResults0050b0000047X4FAAU': Invalid key: max key length is 50",
+      "stackTrace": "(System Code)\nClass.JT_UsageFinderQueueable.execute: line 51, column 1"
+    },
+    {
+      "name": "JT_UsageFinderQueueable_Test",
+      "methodName": "testQueueableExecutionWithEmailZeroResults",
+      "message": "cache.InvalidParamException: Failed Cache.Org operation for key 'UsageSearchNonExistentConfig667251590050b0000047X4FAAU': Invalid key: max key length is 50",
+      "stackTrace": "(System Code)\nClass.JT_UsageFinderQueueable.execute: line 51, column 1"
+    },
+    {
+      "name": "LightningLoginFormControllerTest",
+      "methodName": "testLoginWithInvalidCredentials",
+      "message": "System.AssertException: Assertion Failed: Expected: Argument 1 cannot be null, Actual: null",
+      "stackTrace": "Class.LightningLoginFormControllerTest.testLoginWithInvalidCredentials: line 6, column 1"
+    },
+    {
+      "name": "PostPriceChangeToSlackTest",
+      "methodName": "testPost",
+      "message": "System.AssertException: Assertion Failed",
+      "stackTrace": "Class.PostPriceChangeToSlackTest.testPost: line 14, column 1"
+    },
+    {
+      "name": "PropertyControllerTest",
+      "methodName": "getAvailableProperties",
+      "message": "System.AssertException: Assertion Failed",
+      "stackTrace": "Class.PropertyControllerTest.getAvailableProperties: line 39, column 1"
+    },
+    {
+      "name": "PropertyControllerTest",
+      "methodName": "getSimilarProperties",
+      "message": "System.AssertException: Assertion Failed",
+      "stackTrace": "Class.PropertyControllerTest.getSimilarProperties: line 52, column 1"
+    },
+    {
+      "name": "PropertyControllerTest",
+      "methodName": "testFindAll",
+      "message": "System.AssertException: Assertion Failed",
+      "stackTrace": "Class.PropertyControllerTest.testFindAll: line 13, column 1"
+    },
+    {
+      "name": "PropertyControllerTest",
+      "methodName": "testFindById",
+      "message": "System.AssertException: Assertion Failed",
+      "stackTrace": "Class.PropertyControllerTest.testFindById: line 26, column 1"
+    },
+    {
+      "name": "PushPriceChangeNotificationTest",
+      "methodName": "testPush",
+      "message": "System.AssertException: Assertion Failed",
+      "stackTrace": "Class.PushPriceChangeNotificationTest.testPush: line 13, column 1"
+    },
+    {
+      "name": "RejectDuplicateFavoriteTest",
+      "methodName": "acceptNonDuplicate",
+      "message": "System.AssertException: Assertion Failed",
+      "stackTrace": "Class.RejectDuplicateFavoriteTest.acceptNonDuplicate: line 29, column 1"
+    },
+    {
+      "name": "TestRestrictContactByName",
+      "methodName": "testValidateLastName",
+      "message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, The Last Name \"INVALIDNAME\" is not allowed for DML: []",
+      "stackTrace": "Class.TestRestrictContactByName.testValidateLastName: line 11, column 1"
+    }
+  ],
+  "staging": {
+    "sourceRoot": "/private/tmp/smart-deployment-org-isrhmjsu",
+    "stagingRoot": "/tmp/smart-deployment-roundtrip-staged-xf5k9_re",
+    "changedFiles": [
+      {
+        "path": "force-app/main/default/layouts/LiveChatTranscriptActive-Live Chat Transcript %28In Progress%29 Layout.layout-meta.xml",
+        "beforeSha256": "e0d155334b7f561aa65e8028e34767c7b719470a83c39184b2c8e9e72db3414a",
+        "afterSha256": "41e7570e0a6aa6dfcc248d37c3b501b73dd876e346e1a539c1c94877d771666d",
+        "classification": "technical-serialization-correction",
+        "additionalCorrection": "Remove exact unsupported CustomLinks section with three empty columns; no fields or links removed."
+      },
+      {
+        "path": "force-app/main/default/layouts/LiveChatTranscriptWaiting-Live Chat Transcript %28Waiting%29 Layout.layout-meta.xml",
+        "beforeSha256": "6f8aa9a19d54b860811ce45f36369dcfecce349e4db321717159f171e4e8f871",
+        "afterSha256": "35215361abe8bd8008c1a8818b56bb0eca49b1d8efd90e0d09ff926d6afda71a",
+        "classification": "technical-serialization-correction",
+        "additionalCorrection": "Remove exact unsupported CustomLinks section with three empty columns; no fields or links removed."
+      },
+      {
+        "path": "force-app/main/default/quickActions/GuestCommunityCase.quickAction-meta.xml",
+        "beforeSha256": "19f2ecf2ca7fdc8566cd337923134bd894fdf1f678b771984539d30f59c2dbe7",
+        "afterSha256": "f45acaace78d3deea0bf458b6b627c458a13a19b9e8665194b44be1dfd57b357",
+        "classification": "technical-serialization-correction"
+      },
+      {
+        "path": "force-app/main/default/quickActions/NewCommunityCase.quickAction-meta.xml",
+        "beforeSha256": "6396ca62098e42c854946409fea86b1ddaf7ce47b14facded537a38b90ded581",
+        "afterSha256": "a7ea3388fc42c3bb27be404efa9994cb21649781bd89e09c53c06cf29df1c761",
+        "classification": "technical-serialization-correction"
+      }
+    ],
+    "excludedComponents": [],
+    "originalUnchanged": true,
+    "allOtherSourceFilesByteIdentical": true,
+    "sourceFiles": 9242,
+    "remainingRisks": [
+      "Removing rejected empty CustomLinks sections may alter empty spacing; visual parity has not been verified."
+    ]
+  }
+}

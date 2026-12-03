@@ -1242,5 +1242,10 @@
     "Preserve the original retrieve and prepare any approved deployment compatibility changes separately with an explicit diff and exclusions report.",
     "Continue plugin reference and packaging coverage work; a native validation result does not substitute for the required plugin deployment."
   ],
-  "sourceReport": "/tmp/sd-full-native-report-final.json"
+  "sourceReport": "/tmp/sd-full-native-report-final.json",
+  "failureEntriesBySeverity": {
+    "Error": 30,
+    "Warning": 108
+  },
+  "counterInterpretation": "Salesforce numberComponentErrors=138 aggregates 30 Error and 108 Warning entries in this response. All 108 Profile entries are Warning; retain them pending explicit warning policy."
 }
