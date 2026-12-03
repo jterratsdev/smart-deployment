@@ -47,7 +47,7 @@ export function createTargetReportProjection(
   };
 }
 
-async function matchesReportJoins(
+export async function matchesReportJoins(
   binding: Extract<ReportPathBinding, { status: 'target-present' }>,
   tables: TargetReportDescription['reportTypeMetadata']['apiCustomReportTypeDetail']['objects'],
   describe: TargetDescribe

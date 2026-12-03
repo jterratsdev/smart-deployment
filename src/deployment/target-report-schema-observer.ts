@@ -1,15 +1,18 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
 import type { TargetDescribe } from './target-object-schema.js';
 import { bindReportFieldPath } from './target-report-field-path.js';
+import { bindReportTable } from './target-report-relationship.js';
+import { matchesReportJoins } from './target-report-projection.js';
 
 export type TargetReportSchemaDescription = {
   attributes?: { reportType?: string };
   reportMetadata?: { reportType?: { type?: string } };
   reportTypeMetadata?: {
+    objects?: Array<{ apiName: string }>;
     objectRelationships?: Array<{ primaryEntityField?: string }>;
     apiCustomReportTypeDetail?: {
       apiName: string;
-      objects: Array<{ entityApiName: string; joinType: string }>;
+      objects: Array<{ entityApiName: string; joinType: string; foreignKeyField?: string }>;
     };
     categories?: Array<{ columns: Record<string, TargetReportColumn> }>;
   };
@@ -67,16 +70,18 @@ async function observeColumn(
   describe: TargetDescribe,
   evidence: ReferenceEvidence
 ): Promise<ReferenceResolution> {
-  const columnKey = reportColumnKey(key, schema);
-  const matches = schema.reportTypeMetadata!.categories!.flatMap((category) =>
-    Object.entries(category.columns).filter(([name]) => name === columnKey)
-  );
   const unknown: ReferenceResolution = {
     reference,
     evidence,
     status: 'target-unknown',
     reason: 'Report column has no unique, verified schema field binding.',
   };
+  const table = await bindJoinedReportColumn(key, schema, describe);
+  if (table.status !== 'target-present') return { ...unknown, status: table.status };
+  const columnKey = table.key ?? reportColumnKey(key, schema);
+  const matches = schema.reportTypeMetadata!.categories!.flatMap((category) =>
+    Object.entries(category.columns).filter(([name]) => name === columnKey)
+  );
   if (matches.length !== 1) return { ...unknown, status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
   const column = matches[0][1];
   const path = column.fullyQualifiedName ?? verifiedRootFieldPath(column, schema);
@@ -85,15 +90,49 @@ async function observeColumn(
   return {
     reference,
     status: 'target-present',
-    boundReferences: [...new Set(binding.boundReferences)],
+    boundReferences: [...new Set([...table.boundReferences, ...binding.boundReferences])],
     reason: 'Exact Analytics column and object field path verified; local definitions remain prerequisites.',
     evidence: {
       ...evidence,
       source: [
         evidence.source,
-        ...binding.owners.map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`),
+        ...new Set(
+          [...table.owners, ...binding.owners].map(
+            (owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`
+          )
+        ),
       ].join('; '),
     },
+  };
+}
+
+async function bindJoinedReportColumn(
+  key: string,
+  schema: TargetReportSchemaDescription,
+  describe: TargetDescribe
+): Promise<
+  | { status: 'target-present'; key?: string; boundReferences: string[]; owners: string[] }
+  | { status: 'target-unknown' | 'ambiguous' }
+> {
+  const token = /^([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+)\$([A-Za-z][\w]*)$/.exec(key);
+  if (!token) return { status: 'target-present', boundReferences: [], owners: [] };
+  const metadata = schema.reportTypeMetadata;
+  const detail = metadata?.apiCustomReportTypeDetail;
+  if (!detail || `${detail.apiName}__c` !== schema.attributes?.reportType) return { status: 'target-unknown' };
+  const table = await bindReportTable(token[1], describe);
+  if (table.status !== 'target-present') return table;
+  if (
+    !table.owners.every(
+      (owner, index) => metadata?.objects?.[index]?.apiName === owner && detail.objects[index]?.entityApiName === owner
+    ) ||
+    !(await matchesReportJoins(table, detail.objects, describe))
+  )
+    return { status: 'target-unknown' };
+  return {
+    status: 'target-present',
+    key: `${table.schema.name}.${token[2]}`,
+    boundReferences: table.boundReferences,
+    owners: table.owners,
   };
 }
 

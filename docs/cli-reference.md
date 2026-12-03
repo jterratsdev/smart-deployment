@@ -73,7 +73,10 @@ are supported.
 Retrieved custom report root columns (`Object$Field`) can match Analytics `Object.Field` keys
 only when the custom report identity and its root object match. The resulting field path still
 requires object describe evidence and preserves local field dependencies. Joined table tokens
-are not inferred from this root mapping.
+are not inferred from this root mapping. A joined table token can resolve separately when
+both object describes and the custom report's table sequence and foreign keys prove the path,
+and the resulting Analytics column has a verified field binding. The join objects and foreign
+keys remain prerequisites; junction projections are not inferred by this mapping.
 
 When Analytics omits a qualified path for a non-lookup field, its canonical entity field can
 resolve only if the report's unique primary identity column proves the same root object.
