@@ -62,7 +62,11 @@ navigation URLs (`DashboardNavigation`), and sharing principals (`DashboardFolde
 require verification; discovering these files does not make them deployment-ready. Dashboard
 folder User principals use the exact active-user check below. Dashboard user references resolve
 only for an exact, unique active user whose Id matches the authenticated deployment principal.
-Other sharing types, other dashboard users, columns and navigation remain unresolved.
+Dashboard columns bind through an exact folder-qualified report inventory entry and matching
+Analytics report Id and developer name, then use the existing report schema field checks.
+Local report and field dependencies remain prerequisites. Formula and bucket columns without
+verified schema bindings remain unresolved, as do other sharing types, other dashboard users
+and navigation.
 Nested folders retain parent dependencies, and the source definitions remain unchanged.
 
 User folder-share references resolve only when an exact, unique active username is observed in

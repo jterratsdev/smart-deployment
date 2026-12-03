@@ -2243,7 +2243,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Report and folder edges are retained. Exact active users matching the authenticated deployment principal resolve; other users, report columns and navigation remain unresolved."
+              "detail": "Report and folder edges are retained. Exact active deployment users and columns bound through exact saved report identity and verified schema fields resolve. Other users, formulas, buckets and navigation remain unresolved."
             }
           ]
         },

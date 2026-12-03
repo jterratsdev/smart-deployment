@@ -10,6 +10,11 @@ import type {
 } from '../types/reference-resolution.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
+import {
+  createTargetDashboardColumnObserver,
+  type TargetSavedReport,
+  type TargetSavedReportLookup,
+} from './target-dashboard-column-observer.js';
 import type { TargetReportDescribe, TargetReportDescription } from './target-report-projection.js';
 import {
   createTargetReportSchemaObserver,
@@ -39,6 +44,7 @@ export type TargetReferenceConnection = {
   reportDescribe?: TargetReportDescribe;
   reportSchema?: TargetReportSchemaDescribe;
   folderUser?: TargetFolderUserLookup;
+  savedReport?: TargetSavedReportLookup;
   tabs(): Promise<Array<{ name: string }>>;
   tabDefinitions?(): Promise<TabDefinitionResult>;
   quickActions?: TargetQuickActionLister;
@@ -70,6 +76,16 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
         .sobject('User')
         .find<TargetFolderUser>({ Username: username }, ['Id', 'Username', 'IsActive'])
         .limit(2),
+    savedReport: async (fullName): Promise<TargetSavedReport | undefined> => {
+      const folder = fullName.slice(0, fullName.lastIndexOf('/'));
+      const records = await connection.metadata.list([{ type: 'Report', folder }], apiVersion);
+      const matches = records.filter((record) => record.type === 'Report' && record.fullName === fullName);
+      if (matches.length !== 1 || !/^00O[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$/.test(matches[0].id)) return undefined;
+      const description = await connection.request<Pick<TargetSavedReport, 'reportMetadata'>>(
+        `/services/data/v${apiVersion}/analytics/reports/${matches[0].id}/describe`
+      );
+      return { fullName, id: matches[0].id, reportMetadata: description.reportMetadata };
+    },
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
     quickActions: async (owner) =>
       connection.request<Array<{ name: string }>>(
@@ -181,6 +197,10 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
     const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
     const observeReportSchema = createTargetReportSchemaObserver(connection.reportSchema?.bind(connection), describe);
+    const observeDashboardColumn = createTargetDashboardColumnObserver(
+      connection.savedReport?.bind(connection),
+      observeReportSchema
+    );
     const observeFolderShare = createTargetReportFolderShareObserver(connection.folderUser?.bind(connection));
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
@@ -202,6 +222,11 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (query.kind === 'ReportSchema' || query.kind === 'ReportColumn')
         return observeReportSchema(query.reference, this.evidence(target, 'REST:ReportSchema'));
+      if (query.kind === 'DashboardReportColumn')
+        return observeDashboardColumn(
+          query.reference,
+          this.evidence(target, 'MetadataAPI:Report identity and REST:Report describe/schema')
+        );
       if (query.kind === 'ReportFolderShare' || query.kind === 'DashboardFolderShare' || query.kind === 'DashboardUser')
         return observeFolderShare(query.reference, this.evidence(target, 'SOQL:User by exact Username'));
       if (isTargetMetadataType(query.kind))
