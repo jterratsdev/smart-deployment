@@ -59,6 +59,13 @@ settings are preserved.
 `entityApiName` to match the source identity and `enableTopics` to be a boolean. Both enabled
 and disabled settings retain an object dependency; the plugin preserves their values.
 
+`ExperienceBundle` inventory includes each `.site-meta.xml` descriptor and its resource
+directory as one component. Missing companions, malformed JSON, duplicate resource identities,
+broken internal links and partially ignored bundles are rejected. Component references remain
+explicit as `ExperienceComponent`; `ExperienceSiteContext` and `ExperienceConfiguration` retain
+unverified network, template and component configuration requirements. These references block
+execution until supported. Component attributes are preserved, and source files are unchanged.
+
 Arithmetic summary formulas using `:SUM`, `RowCount`, numeric constants, parentheses and
 `+`, `-`, `*`, `/` retain dependencies on every summed report column. Unsupported syntax and
 row-level formulas retain unresolved `ReportFormula` references. This extracts dependencies;

@@ -52,6 +52,9 @@ export async function validateSourcePath(projectRoot: string, source: string): P
 
 async function componentFiles(projectRoot: string, source: string, component: MetadataComponent): Promise<string[]> {
   const info = await stat(source);
+  if (component.type === 'ExperienceBundle' && source.endsWith('.site-meta.xml')) {
+    return [source, ...(await collectBundleFiles(projectRoot, source.slice(0, -'.site-meta.xml'.length)))];
+  }
   if (component.type === 'ObjectTranslation' && path.basename(path.dirname(source)) === component.name) {
     return collectBundleFiles(projectRoot, path.dirname(source));
   }

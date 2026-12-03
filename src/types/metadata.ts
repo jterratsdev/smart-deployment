@@ -98,6 +98,7 @@ export type MetadataType =
   | 'Site'
   | 'DigitalExperience'
   | 'DigitalExperienceBundle'
+  | 'ExperienceBundle'
   | 'NetworkBranding'
   | 'Network'
   | 'EmbeddedServiceConfig'

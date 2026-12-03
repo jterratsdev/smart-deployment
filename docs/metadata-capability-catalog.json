@@ -3490,6 +3490,91 @@
       "apiVersion": "67.0",
       "minimumApiVersion": "61.0",
       "deploymentChannel": "metadata-api",
+      "vendorType": "ExperienceBundle",
+      "canonicalType": "ExperienceBundle",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "experience-bundle-scanner.ts discovers descriptors and complete resource directories."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Descriptor identity, JSON components and internal links are parsed; component attributes remain uninterpreted."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Component descriptors, site context and configuration remain explicit unresolved prerequisites."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Unverified site context and configuration block execution; inventory is not deployment readiness."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Capability does not apply to this deployment channel."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Experience bundle fixtures cover manifests, missing companions, invalid links and partial ignores."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|ExperienceBundle"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
       "vendorType": "ExternalCredential",
       "canonicalType": "ExternalCredential",
       "internalAliases": [],

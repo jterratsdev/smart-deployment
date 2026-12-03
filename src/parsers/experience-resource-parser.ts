@@ -1,3 +1,6 @@
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import { extractSingleXmlRoot } from './parser-utils.js';
+
 export type ExperienceJson = string | number | boolean | null | ExperienceJson[] | ExperienceJsonObject;
 export type ExperienceJsonObject = { [key: string]: ExperienceJson };
 export type ExperienceResourceFacts = {
@@ -6,6 +9,19 @@ export type ExperienceResourceFacts = {
   components: Array<{ name: string; attributes: ExperienceJsonObject }>;
   links: Array<{ field: string; target: string }>;
 };
+
+export function parseExperienceDescriptor(content: string): { label: string; type: string; urlPathPrefix: string } {
+  if (XMLValidator.validate(content) !== true) throw new Error('Invalid ExperienceBundle XML');
+  const definition = extractSingleXmlRoot<ExperienceJsonObject>(
+    new XMLParser({ parseTagValue: false }).parse(content) as Record<string, unknown>,
+    'ExperienceBundle'
+  );
+  return {
+    label: string(definition.label, 'label'),
+    type: string(definition.type, 'type'),
+    urlPathPrefix: string(definition.urlPathPrefix, 'urlPathPrefix'),
+  };
+}
 
 const RESOURCE_TYPES = new Set([
   'brandingSet',

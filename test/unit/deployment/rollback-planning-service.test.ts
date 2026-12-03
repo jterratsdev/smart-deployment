@@ -23,6 +23,27 @@ class FakeGitProvider implements RollbackGitProvider {
 }
 
 describe('RollbackPlanningService', () => {
+  it('restores only the owning experience bundle when a nested resource changes', async () => {
+    const gitProvider = new FakeGitProvider();
+    gitProvider.listChanges = async () => [
+      { status: 'modified', path: 'force-app/main/default/experiences/Portal/views/home.json' },
+    ];
+    const bundle = (root: string, name: string): MetadataComponent => ({
+      ...component(root, name, 'ExperienceBundle'),
+      filePath: `${root}/force-app/main/default/experiences/${name}.site-meta.xml`,
+    });
+    const plan = await new RollbackPlanningService({ gitProvider }).buildExecutionPlan({
+      projectRoot: '/current',
+      fromRef: 'before',
+      toRef: 'after',
+      currentContext: createContext('/current', [bundle('/current', 'Portal'), bundle('/current', 'PortalOther')]),
+      buildContext: async () =>
+        createContext('/rollback-from', [bundle('/rollback-from', 'Portal'), bundle('/rollback-from', 'PortalOther')]),
+    });
+    expect(plan.summary.restoreComponents).to.deep.equal(['ExperienceBundle:Portal']);
+    expect(plan.summary.destructiveComponents).to.deep.equal([]);
+  });
+
   it('classifies added metadata as destructive and modified or deleted metadata as restore', async () => {
     const service = new RollbackPlanningService({ gitProvider: new FakeGitProvider() });
     const currentContext = createContext('/current', [component('/current', 'NewService')]);

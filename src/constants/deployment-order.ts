@@ -65,6 +65,7 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   BusinessProcess: 14, // Business processes depend on record types
   ValidationRule: 15, // Validation rules depend on fields
   TopicsForObjects: 16,
+  ExperienceBundle: 77,
   WorkflowRule: 16, // Workflow rules
 
   // ========== Tier 2: Security Foundation (17-23) ==========

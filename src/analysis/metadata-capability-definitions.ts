@@ -54,6 +54,22 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('ExperienceBundle', 'ExperienceBundle', 'C1', '61.0', {
+    discovery: proven('experience-bundle-scanner.ts discovers descriptors and complete resource directories.'),
+    parsing: partial(
+      'Descriptor identity, JSON components and internal links are parsed; component attributes remain uninterpreted.'
+    ),
+    dependencies: partial(
+      'Component descriptors, site context and configuration remain explicit unresolved prerequisites.'
+    ),
+    ordering: partial(
+      'Unverified site context and configuration block execution; inventory is not deployment readiness.'
+    ),
+    lifecycle: notApplicable(),
+    fixtures: proven(
+      'Experience bundle fixtures cover manifests, missing companions, invalid links and partial ignores.'
+    ),
+  }),
   metadataDefinition('TopicsForObjects', 'TopicsForObjects', 'C1', '61.0', {
     discovery: proven('policy-metadata-scanner.ts discovers object topic settings.'),
     parsing: proven('Source identity, entityApiName and enableTopics are validated; configuration is preserved.'),

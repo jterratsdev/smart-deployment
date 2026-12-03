@@ -220,6 +220,9 @@ function isComponentPathMatch(projectRoot: string, component: MetadataComponent,
   if (changedPath === componentPath || changedPath === `${componentPath}-meta.xml`) {
     return true;
   }
+  if (component.type === 'ExperienceBundle' && componentPath.endsWith('.site-meta.xml')) {
+    return changedPath.startsWith(`${componentPath.slice(0, -'.site-meta.xml'.length)}/`);
+  }
 
   const bundleTypes = new Set([
     'LightningComponentBundle',
