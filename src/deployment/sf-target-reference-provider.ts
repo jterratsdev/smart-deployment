@@ -17,11 +17,13 @@ import {
 
 type ObjectDescription = { name: string; fields: Array<{ name: string }> };
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
+type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
 export type TargetReferenceConnection = {
   identity(): Promise<{ orgId: string; principal: string }>;
   listMetadata?: TargetMetadataLister;
   describe(objectName: string): Promise<ObjectDescription>;
   tabs(): Promise<Array<{ name: string }>>;
+  tabDefinitions?(): Promise<TabDefinitionResult>;
   matchingRules(): Promise<{ records: MatchingRuleRecord[]; done: boolean }>;
 };
 type ProviderOptions = {
@@ -40,6 +42,10 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
     listMetadata: async (type) => connection.metadata.list([{ type }], apiVersion),
     describe: async (objectName) => connection.describe(objectName),
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
+    tabDefinitions: async (): Promise<TabDefinitionResult> => {
+      const result = await connection.tooling.query<{ Name: string }>('SELECT Name FROM TabDefinition');
+      return { records: result.records, done: result.done };
+    },
     matchingRules: async (): Promise<{ records: MatchingRuleRecord[]; done: boolean }> => {
       const result = await connection.query<MatchingRuleRecord>(
         'SELECT DeveloperName, SobjectType, RuleStatus FROM MatchingRule'
@@ -142,6 +148,9 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
       : Promise.resolve(undefined);
+    const tabDefinitions = queries.some((query) => query.kind === 'CustomTab')
+      ? connection.tabDefinitions?.().catch(() => undefined)
+      : undefined;
     const rules = queries.some((query) => query.kind === 'MatchingRule')
       ? connection.matchingRules().catch(() => undefined)
       : Promise.resolve(undefined);
@@ -164,7 +173,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
           query.name,
           this.evidence(target, `MetadataAPI:listMetadata:${query.kind}`)
         );
-      if (query.kind === 'CustomTab') return this.tabObservation(query, await tabs, target);
+      if (query.kind === 'CustomTab') return this.tabObservation(query, await tabs, target, await tabDefinitions);
       if (query.kind === 'MatchingRule') return this.ruleObservation(query, await rules, target);
       return unknown(query.reference, 'No target resolver is registered for this reference kind.');
     });
@@ -208,7 +217,8 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
   private tabObservation(
     query: ReferenceQuery,
     tabs: Array<{ name: string }> | undefined,
-    target: ReferenceTargetContext
+    target: ReferenceTargetContext,
+    definitions?: TabDefinitionResult
   ): ReferenceResolution {
     const evidence = this.evidence(target, `/services/data/v${target.apiVersion}/tabs`);
     if (Array.isArray(tabs) && tabs.some((tab) => tab.name === query.name))
@@ -218,7 +228,27 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         reason: 'Exact tab identity is available to the authenticated principal.',
         evidence,
       };
-    return unknown(query.reference, 'Tab was not observed; user visibility does not prove absence.', evidence);
+    const matches = definitions?.records.filter((tab) => tab.Name === query.name) ?? [];
+    const definitionEvidence = this.evidence(target, 'ToolingAPI:TabDefinition');
+    if (matches.length === 1)
+      return {
+        reference: query.reference,
+        status: 'target-present',
+        reason: 'Exact tab definition observed in the target inventory; display availability is a separate check.',
+        evidence: definitionEvidence,
+      };
+    if (matches.length > 1)
+      return {
+        reference: query.reference,
+        status: 'ambiguous',
+        reason: 'Multiple tab definitions returned for the same identity.',
+        evidence: definitionEvidence,
+      };
+    return unknown(
+      query.reference,
+      'Tab was not observed; visibility and partial inventories do not prove absence.',
+      definitions ? definitionEvidence : evidence
+    );
   }
 
   private ruleObservation(

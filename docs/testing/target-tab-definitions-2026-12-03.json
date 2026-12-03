@@ -1,0 +1,234 @@
+{
+  "target": {
+    "orgId": "00D0b000000CZtMEAW",
+    "principal": "0050b0000047X4FAAU",
+    "apiVersion": "67.0"
+  },
+  "resolvedTargets": 34,
+  "resolvedEdges": 316,
+  "scope": "Read-only reference verification; no org mutation and no full deployment success claim. Exact names only. Omitted names remain unknown.",
+  "observations": [
+    {
+      "reference": "CustomTab:standard-ActionHub",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-AnalyticsDataManager",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-ApprovalsHome",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-CmsAuthorHome",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-CmsChannel",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-CmsExperiences",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-CmsWorkspaces",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-DandBCompany",
+      "status": "target-unknown",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-DataDetect",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-DataMgmtPolicy",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-DelegatedAccount",
+      "status": "target-unknown",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-Event",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-EventMonitoring",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-Feed",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-FieldAuditTrail",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-FlowLogs",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-FlowOrchestrationInstance",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-FlowOrchestrationWorkItem",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-FlowRecord",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-GlobalFlowResources",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-IdeaTheme",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-JourneyHome",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-JourneyMap",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-LearningItem",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-LightningBoltHome",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-LightningInstrumentation",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-MessagingEndUser",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-MessagingSession",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-MobileHome",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-Monitor",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-PlatformEncryption",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-SalesforceJourney",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.916Z"
+    },
+    {
+      "reference": "CustomTab:standard-ScaleTestOverview",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.917Z"
+    },
+    {
+      "reference": "CustomTab:standard-ShieldHome",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.917Z"
+    },
+    {
+      "reference": "CustomTab:standard-SocialPersona",
+      "status": "target-unknown",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.917Z"
+    },
+    {
+      "reference": "CustomTab:standard-Tags",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.917Z"
+    },
+    {
+      "reference": "CustomTab:standard-Task",
+      "status": "target-present",
+      "source": "ToolingAPI:TabDefinition",
+      "observedAt": "2026-12-03T19:35:42.917Z"
+    }
+  ]
+}

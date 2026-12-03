@@ -23,6 +23,68 @@ function provider(overrides: Partial<TargetReferenceConnection> = {}): SfTargetR
 }
 
 describe('Salesforce target reference provider', () => {
+  it('keeps duplicate tab definitions ambiguous and skips tab lookup for unrelated references', async () => {
+    let calls = 0;
+    const resolver = provider({
+      tabs: async () => [],
+      tabDefinitions: async () => {
+        calls++;
+        return { records: [{ Name: 'standard-Task' }, { Name: 'standard-Task' }], done: true };
+      },
+    });
+    expect((await resolver.resolve(['CustomTab:standard-Task'], 'alias', '67.0')).observations[0].status).to.equal(
+      'ambiguous'
+    );
+    await resolver.resolve(['CustomObject:Account'], 'alias', '67.0');
+    expect(calls).to.equal(1);
+  });
+  it('uses exact Tooling tab definitions when the user tab list omits them', async () => {
+    let queries = 0;
+    const result = await provider({
+      tabs: async () => [],
+      tabDefinitions: async () => {
+        queries++;
+        return { records: [{ Name: 'standard-Task' }, { Name: 'standard-Event' }], done: false };
+      },
+    }).resolve(
+      ['CustomTab:standard-Task', 'CustomTab:standard-Event', 'CustomTab:Task', 'CustomTab:standard-Missing'],
+      'alias',
+      '67.0'
+    );
+    expect(queries).to.equal(1);
+    expect(
+      result.observations.filter((item) => item.status === 'target-present').map((item) => item.reference)
+    ).to.have.members(['CustomTab:standard-Task', 'CustomTab:standard-Event']);
+    expect(result.observations.find((item) => item.reference === 'CustomTab:standard-Task')!.evidence).to.include({
+      orgId: '00D123',
+      principal: '005123',
+      apiVersion: '67.0',
+      source: 'ToolingAPI:TabDefinition',
+      completeness: 'positive-only',
+      observedAt: now,
+    });
+    expect(result.observations.find((item) => item.reference === 'CustomTab:standard-Missing')!.status).to.equal(
+      'target-unknown'
+    );
+  });
+
+  it('keeps missing tab definitions unknown and does not cache them between targets', async () => {
+    let count = 0;
+    const resolver = provider({
+      tabs: async () => [],
+      tabDefinitions: async () => {
+        count++;
+        if (count === 1) return { records: [{ Name: 'standard-Task' }], done: true };
+        throw new Error('unavailable');
+      },
+    });
+    expect((await resolver.resolve(['CustomTab:standard-Task'], 'one', '67.0')).observations[0].status).to.equal(
+      'target-present'
+    );
+    expect((await resolver.resolve(['CustomTab:standard-Task'], 'two', '67.0')).observations[0].status).to.equal(
+      'target-unknown'
+    );
+  });
   it('keeps reference API coverage separate from advisory component versions', async () => {
     let connections = 0;
     const resolver = new SfTargetReferenceProvider({
