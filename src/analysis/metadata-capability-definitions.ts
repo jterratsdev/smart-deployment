@@ -69,7 +69,9 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
   metadataDefinition('ReportFolder', 'ReportFolder', 'C1', '61.0', {
     discovery: proven('report-scanner.ts discovers explicit report folder descriptors.'),
     parsing: partial('Parent folder and explicit sharing principals are retained.'),
-    dependencies: partial('ReportFolderShare references require target principal evidence.'),
+    dependencies: partial(
+      'Exact active User principals resolve from target lookup; other sharing principal types remain unresolved.'
+    ),
     ordering: partial('Parent folder prerequisites constrain placement; sharing readiness remains unresolved.'),
     lifecycle: notApplicable(),
     fixtures: proven('Report scanner tests cover nested folders and principal references.'),

@@ -6068,7 +6068,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "ReportFolderShare references require target principal evidence."
+              "detail": "Exact active User principals resolve from target lookup; other sharing principal types remain unresolved."
             }
           ]
         },

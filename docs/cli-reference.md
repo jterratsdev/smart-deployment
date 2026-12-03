@@ -53,6 +53,10 @@ discovering a report does not prove it is ready to deploy. Folder sharing princi
 as `ReportFolderShare` references, and nested folders depend on their parents. Source sharing
 settings are preserved.
 
+User folder-share references resolve only when an exact, unique active username is observed in
+the target. Missing, inactive or ambiguous users and other sharing principal types remain
+unresolved. The check does not create users or change folder access.
+
 With a target org, standard and custom report type names can resolve through exact Analytics
 schema identities. This does not satisfy local `ReportType` dependencies. Exact Analytics column
 keys can resolve when their qualified field paths and terminal identities match object describes;

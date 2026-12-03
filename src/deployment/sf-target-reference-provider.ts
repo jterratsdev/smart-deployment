@@ -17,6 +17,11 @@ import {
   type TargetReportSchemaDescription,
 } from './target-report-schema-observer.js';
 import { createTargetDescribeCache, type TargetObjectDescription } from './target-object-schema.js';
+import {
+  createTargetReportFolderShareObserver,
+  type TargetFolderUser,
+  type TargetFolderUserLookup,
+} from './target-report-folder-share-observer.js';
 
 import {
   createTargetMetadataObserver,
@@ -33,6 +38,7 @@ export type TargetReferenceConnection = {
   describe(objectName: string): Promise<ObjectDescription>;
   reportDescribe?: TargetReportDescribe;
   reportSchema?: TargetReportSchemaDescribe;
+  folderUser?: TargetFolderUserLookup;
   tabs(): Promise<Array<{ name: string }>>;
   tabDefinitions?(): Promise<TabDefinitionResult>;
   quickActions?: TargetQuickActionLister;
@@ -57,6 +63,8 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
       connection.request<TargetReportDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}__c`),
     reportSchema: async (name) =>
       connection.request<TargetReportSchemaDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}`),
+    folderUser: async (username) =>
+      connection.sobject('User').find<TargetFolderUser>({ Username: username }, ['Username', 'IsActive']).limit(2),
     tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
     quickActions: async (owner) =>
       connection.request<Array<{ name: string }>>(
@@ -168,6 +176,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
     const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
     const observeReportSchema = createTargetReportSchemaObserver(connection.reportSchema?.bind(connection), describe);
+    const observeFolderShare = createTargetReportFolderShareObserver(connection.folderUser?.bind(connection));
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
       : Promise.resolve(undefined);
@@ -188,6 +197,8 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (query.kind === 'ReportSchema' || query.kind === 'ReportColumn')
         return observeReportSchema(query.reference, this.evidence(target, 'REST:ReportSchema'));
+      if (query.kind === 'ReportFolderShare')
+        return observeFolderShare(query.reference, this.evidence(target, 'SOQL:User by exact Username'));
       if (isTargetMetadataType(query.kind))
         return observeMetadata(
           query.reference,
