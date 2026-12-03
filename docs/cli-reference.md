@@ -57,6 +57,9 @@ User folder-share references resolve only when an exact, unique active username 
 the target. Missing, inactive or ambiguous users and other sharing principal types remain
 unresolved. The check does not create users or change folder access.
 
+Reports in the platform-owned `unfiled$public` container retain their folder-qualified names
+without requiring a deployable `ReportFolder`. Other folders retain their dependencies.
+
 With a target org, standard and custom report type names can resolve through exact Analytics
 schema identities. This does not satisfy local `ReportType` dependencies. Exact Analytics column
 keys can resolve when their qualified field paths and terminal identities match object describes;

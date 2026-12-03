@@ -20,6 +20,26 @@ describe('Report and folder inventory', () => {
     await writeFile(file, xml);
   }
 
+  it('does not require a deployable folder for public reports while retaining other folder dependencies', async () => {
+    const folders = ['unfiled$public', 'unfiled$public/Child', 'Sales/unfiled$public', 'unfiled$publicOther'];
+    await Promise.all(
+      folders.map((folder) =>
+        source(`${folder}/Summary.report-meta.xml`, '<Report><reportType>Opportunity</reportType></Report>')
+      )
+    );
+    const errors: string[] = [];
+    const components = await scanAdditionalMetadata(root, errors, () => false);
+    expect(errors).to.deep.equal([]);
+    expect(components).to.have.length(4);
+    for (const folder of folders) {
+      const report = components.find((component) => component.name === `${folder}/Summary`)!;
+      expect([...report.dependencies]).to.have.members([
+        'ReportSchema:Opportunity',
+        ...(folder === 'unfiled$public' ? [] : [`ReportFolder:${folder}`]),
+      ]);
+    }
+  });
+
   it('keeps folder-qualified identities, custom schemas and unresolved column/formula references', async () => {
     const xml = `<Report><reportType>Accounts__c</reportType><columns><field>Account$Name</field></columns>
       <aggregates><developerName>FORMULA1</developerName><calculatedFormula>RowCount</calculatedFormula></aggregates></Report>`;

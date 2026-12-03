@@ -41,7 +41,8 @@ async function parseReportComponent(packagePath: string, filePath: string): Prom
   const folder = name.slice(0, name.lastIndexOf('/'));
   if (!name.includes('/')) throw new Error('Report requires a folder-qualified source name');
   const facts = parseReport(await readFile(filePath, 'utf8'));
-  const dependencies = new Set<string>([`ReportFolder:${folder}`]);
+  // Public reports use a platform-owned container with no deployable folder definition.
+  const dependencies = new Set<string>(folder === 'unfiled$public' ? [] : [`ReportFolder:${folder}`]);
   for (const reportType of facts.reportTypes) {
     dependencies.add(`ReportSchema:${encodeURIComponent(reportType)}`);
     if (/^[A-Za-z][\w]*__c$/.test(reportType)) dependencies.add(`ReportType:${reportType.slice(0, -3)}`);
