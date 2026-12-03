@@ -1,0 +1,48 @@
+{
+  "story": "SD-BUILD-LINK-DEPLOY-20261202",
+  "authorizedPatches": {
+    "minimatch": "11.0.8",
+    "websocket-driver": "0.8.2",
+    "ws": "8.23.0"
+  },
+  "requiredTransitives": {
+    "@isaacs/nonrecursive-glob-match": "1.1.0",
+    "websocket-extensions": "0.3.0"
+  },
+  "files": ["package.json", "yarn.lock", "npm-shrinkwrap.json"],
+  "validation": {
+    "sourceCompile": "Passed: tsc -p . --pretty false --incremental false",
+    "testCompile": "Passed: tsc -p test --pretty false",
+    "lint": "Passed: eslint src test --no-cache",
+    "fullSuite": {
+      "command": "c8 --check-coverage=false mocha 'test/**/*.test.ts'",
+      "exitCode": 0,
+      "counts": ["2284 passing", "8 pending"]
+    },
+    "npmProductionAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 2,
+      "high": 0,
+      "critical": 0,
+      "total": 2
+    },
+    "yarnProductionAudit": "No high or critical advisories; low/moderate fast-xml-parser and glob remain"
+  },
+  "scopeLimits": [
+    "Production audit result does not certify development dependencies.",
+    "No release policy, exception list, CI workflow or dependency versions outside authorized packages and necessary transitives changed.",
+    "No org deployment or push performed in this patch task."
+  ],
+  "setupNote": "Release check confirms generated setup 3.23.9 versus installed plugin 3.23.10; requires human sf setup-agents local --force. Agent did not update setup-agents.",
+  "independentReview": {
+    "reviewer": "/root/review_code",
+    "blockingFindings": [],
+    "verified": "Pins and integrity match across package, yarn and shrinkwrap; only five runtime package entries changed plus root. Consumers accept websocket patches. Existing minimatch override compatibility risk remains covered by full suite."
+  },
+  "releaseCheck": {
+    "npmAudit": "pass: 1 low, 2 moderate",
+    "setupHealth": "blocked: 3.23.9 vs 3.23.10",
+    "overallPass": false
+  }
+}
