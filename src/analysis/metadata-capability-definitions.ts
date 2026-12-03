@@ -54,6 +54,26 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('Report', 'Report', 'C1', '61.0', {
+    discovery: proven('report-scanner.ts discovers folder-qualified report definitions.'),
+    parsing: partial('Report schemas, columns and explicit formulas are retained as source facts.'),
+    dependencies: partial(
+      'Folder and custom ReportType edges are local; ReportSchema, ReportColumn and ReportFormula references require resolution.'
+    ),
+    ordering: partial(
+      'Folder and custom schema prerequisites constrain placement; unresolved references block execution.'
+    ),
+    lifecycle: notApplicable(),
+    fixtures: proven('Report scanner tests cover folder identities, ignored files and unresolved prerequisites.'),
+  }),
+  metadataDefinition('ReportFolder', 'ReportFolder', 'C1', '61.0', {
+    discovery: proven('report-scanner.ts discovers explicit report folder descriptors.'),
+    parsing: partial('Parent folder and explicit sharing principals are retained.'),
+    dependencies: partial('ReportFolderShare references require target principal evidence.'),
+    ordering: partial('Parent folder prerequisites constrain placement; sharing readiness remains unresolved.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Report scanner tests cover nested folders and principal references.'),
+  }),
   metadataDefinition('ReportType', 'ReportType', 'C1', '61.0', {
     discovery: proven('additional-metadata-scanner.ts discovers custom report type definitions.'),
     parsing: partial('Base object, column references and recursive join paths are parsed.'),

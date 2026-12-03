@@ -46,6 +46,13 @@ remain unresolved.
 Exact custom field names on a bound report table can resolve from the target schema. When the
 field is also included locally, the report still depends on deploying that local field definition.
 
+The scanner includes folder-qualified `Report` and `ReportFolder` components. Reports retain their
+folder and custom report type dependencies. `ReportSchema`, `ReportColumn`, and `ReportFormula`
+references identify schema, column, and formula prerequisites that still require resolution;
+discovering a report does not prove it is ready to deploy. Folder sharing principals are retained
+as `ReportFolderShare` references, and nested folders depend on their parents. Source sharing
+settings are preserved.
+
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including
 after waits; resume verifies the persisted org/principal/API context. An unresolved prerequisite

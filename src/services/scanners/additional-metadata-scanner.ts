@@ -1,6 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { parseLegacyAgentforce, type LegacyAgentforceType } from '../../parsers/legacy-agentforce-parser.js';
+import { parseReportTypeDependencies } from '../../parsers/report-type-parser.js';
 import { parseXml } from '../../utils/xml.js';
 import type { MetadataComponent, MetadataDependencyReference, MetadataType } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
@@ -8,7 +9,7 @@ import { buildScannerError, findDirectories, findFiles } from './scanner-runtime
 import { scanUiDefinitions } from './ui-definition-scanner.js';
 import { scanPolicyMetadata } from './policy-metadata-scanner.js';
 import { scanObjectTranslations } from './object-translation-scanner.js';
-import { parseReportTypeDependencies } from '../../parsers/report-type-parser.js';
+import { scanReports } from './report-scanner.js';
 
 type SimpleFileScanner = {
   type: MetadataType;
@@ -139,7 +140,15 @@ export async function scanAdditionalMetadata(
   const uiComponents = await scanUiDefinitions(packagePath, errors, shouldIgnore);
   const policyComponents = await scanPolicyMetadata(packagePath, errors, shouldIgnore);
   const translations = await scanObjectTranslations(packagePath, errors, shouldIgnore);
-  return [...fileComponents.flat(), ...bundleComponents.flat(), ...uiComponents, ...policyComponents, ...translations];
+  const reports = await scanReports(packagePath, errors, shouldIgnore);
+  return [
+    ...fileComponents.flat(),
+    ...bundleComponents.flat(),
+    ...uiComponents,
+    ...policyComponents,
+    ...translations,
+    ...reports,
+  ];
 }
 
 async function scanSimpleFileMetadata(

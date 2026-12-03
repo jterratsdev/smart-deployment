@@ -57,6 +57,8 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   DuplicateRule: 11.2, // Duplicate rules depend on a local matching rule container
   ObjectTranslation: 12, // Object translations
   ReportType: 71, // Report schemas follow their object and field prerequisites
+  ReportFolder: 70,
+  Report: 72,
   RecordType: 13, // Record types depend on objects/fields
   BusinessProcess: 14, // Business processes depend on record types
   ValidationRule: 15, // Validation rules depend on fields
