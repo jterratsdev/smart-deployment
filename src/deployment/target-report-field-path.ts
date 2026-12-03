@@ -24,6 +24,7 @@ async function followFieldPath(
   if (schema?.name !== owner || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
   if (fields.length === 1) return bindTerminalField(schema, fields[0], entityColumn);
   const links = schema.fields.filter((field) => field.relationshipName === fields[0]);
+  if (links.length === 0) return bindUnnamedChildField(schema, fields, entityColumn, describe);
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   const link = links[0];
   if (fields.join('.') === 'Owner.Name' && entityColumn === 'Owner.Name' && link.name === 'OwnerId')
@@ -36,6 +37,42 @@ async function followFieldPath(
     status: 'target-present',
     owners: [owner, ...child.owners],
     boundReferences: [`CustomObject:${owner}`, `CustomField:${owner}.${link.name}`, ...child.boundReferences],
+  };
+}
+
+async function bindUnnamedChildField(
+  parent: TargetObjectDescription,
+  fields: string[],
+  entityColumn: string,
+  describe: TargetDescribe
+): Promise<ReportFieldBinding> {
+  const unknown: ReportFieldBinding = { status: 'target-unknown' };
+  if (
+    fields.length !== 2 ||
+    entityColumn !== fields.join('.') ||
+    [parent.name, fields[0]].some((name) => name.includes('__'))
+  )
+    return unknown;
+  const children = parent.childRelationships?.filter((child) => child.childSObject === fields[0]) ?? [];
+  if (children.length > 1) return { status: 'ambiguous' };
+  const child = children[0];
+  if (!child || child.relationshipName || !/^[A-Za-z][\w]*$/.test(child.field) || child.field.includes('__'))
+    return unknown;
+  const schema = await describe(child.childSObject);
+  if (schema?.name !== child.childSObject || !Array.isArray(schema.fields)) return unknown;
+  const keys = schema.fields.filter((field) => field.name === child.field);
+  if (keys.length > 1) return { status: 'ambiguous' };
+  if (keys.length !== 1 || keys[0].referenceTo?.length !== 1 || keys[0].referenceTo[0] !== parent.name) return unknown;
+  const terminal = bindTerminalField(schema, fields[1], entityColumn);
+  if (terminal.status !== 'target-present') return terminal;
+  return {
+    ...terminal,
+    owners: [parent.name, ...terminal.owners],
+    boundReferences: [
+      `CustomObject:${parent.name}`,
+      `CustomField:${schema.name}.${child.field}`,
+      ...terminal.boundReferences,
+    ],
   };
 }
 

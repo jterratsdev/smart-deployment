@@ -80,6 +80,11 @@ resolve only if the report's unique primary identity column proves the same root
 The field must still exist in the object describe. Missing mappings and conflicting paths
 remain unresolved.
 
+An Analytics path through an unnamed standard child relation can resolve when its child object
+and terminal entity match exactly, the parent describe exposes only one relation to that child,
+and the child's unique foreign key targets only that parent. Both objects, the foreign key and
+the terminal field remain prerequisites. Ambiguous child joins are not inferred.
+
 Compound aliases (such as `Lead.FirstName` represented by `Lead.Name`) require an explicit
 `compoundFieldName` match and a unique parent field in the target describe. Both local component
 and parent field definitions remain prerequisites; field-name conventions alone are insufficient.

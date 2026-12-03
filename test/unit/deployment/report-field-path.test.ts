@@ -30,6 +30,52 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Analytics report field paths', () => {
+  it('binds an unnamed child relation only with a unique child entity and matching foreign key', async () => {
+    await Promise.all(
+      ['valid', 'multiple', 'wrong-parent', 'missing-child', 'named', 'wrong-entity'].map(async (mode) => {
+        const result = await bindReportFieldPath(
+          'User.LoginHistory.LoginTime',
+          mode === 'wrong-entity' ? 'User.LoginTime' : 'LoginHistory.LoginTime',
+          async (name) => {
+            if (name === 'User')
+              return {
+                name,
+                fields: [],
+                childRelationships: [
+                  {
+                    relationshipName: mode === 'named' ? 'History' : null,
+                    childSObject: 'LoginHistory',
+                    field: 'UserId',
+                  },
+                  ...(mode === 'multiple'
+                    ? [{ relationshipName: null, childSObject: 'LoginHistory', field: 'OtherUserId' }]
+                    : []),
+                ],
+              };
+            if (mode === 'missing-child') return undefined;
+            return {
+              name,
+              fields: [
+                { name: 'LoginTime' },
+                { name: 'UserId', referenceTo: [mode === 'wrong-parent' ? 'Contact' : 'User'] },
+              ],
+            };
+          }
+        );
+        expect(result.status, mode).to.equal(
+          mode === 'valid' ? 'target-present' : mode === 'multiple' ? 'ambiguous' : 'target-unknown'
+        );
+        if (result.status === 'target-present')
+          expect(result.boundReferences).to.have.members([
+            'CustomObject:User',
+            'CustomObject:LoginHistory',
+            'CustomField:LoginHistory.UserId',
+            'CustomField:LoginHistory.LoginTime',
+          ]);
+      })
+    );
+  });
+
   it('requires a unique root identity before binding a non-lookup column without a qualified path', async () => {
     await Promise.all(
       ['valid', 'lookup', 'no-root', 'wrong-root', 'duplicate-root', 'wrong-path'].map(async (mode) => {
