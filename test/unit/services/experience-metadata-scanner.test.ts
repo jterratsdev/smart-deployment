@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { expect } from 'chai';
@@ -34,11 +34,40 @@ describe('experience-metadata-scanner helpers', () => {
       'CustomField:pkg__Review__c.pkg__Book__c',
       'CustomField:pkg__Review__c.pkg__Rating__c',
       'CustomField:Orders__x.customerID__c',
-      'NAME',
-      'Author__c.NAME',
-      'RelatedContactList',
-      'Other__c',
+      'LayoutRelatedListColumn:Book__c:pkg__Review__c.pkg__Book__c:Author__c.NAME',
+      'LayoutRelatedListColumn:Book__c:RelatedContactList:Other__c',
     ]);
+  });
+
+  it('retains related-list configuration without claiming aliases are deployable or valid', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-column-config-'));
+    tempDirectories.push(root);
+    const file = path.join(root, 'Case-Details.layout-meta.xml');
+    const xml = `<Layout>
+      <layoutSections><layoutColumns><layoutItems><field>Status</field></layoutItems></layoutColumns></layoutSections>
+      <relatedLists><relatedList>RelatedSolutionList</relatedList><fields>SOLUTION.ISSUE</fields></relatedLists>
+      <relatedLists><relatedList>RelatedContactList</relatedList><fields>NAME</fields></relatedLists>
+      <relatedLists><relatedList>UnknownStandardList</relatedList><fields>NAME</fields></relatedLists>
+      <relatedLists><relatedList>Unknown__r</relatedList><fields>NAME</fields></relatedLists>
+    </Layout>`;
+    await writeFile(file, xml);
+    const component = await parseLayoutComponent(file);
+    expect([...component!.dependencies]).to.have.members([
+      'CustomObject:Case',
+      'CustomField:Case.Status',
+      'LayoutRelatedList:Case:Unknown__r',
+    ]);
+    expect(component!.facts).to.deep.equal({
+      kind: 'layout',
+      relatedLists: ['RelatedSolutionList', 'RelatedContactList', 'UnknownStandardList', 'Unknown__r'],
+      relatedListColumns: [
+        { relatedList: 'RelatedSolutionList', column: 'SOLUTION.ISSUE' },
+        { relatedList: 'RelatedContactList', column: 'NAME' },
+        { relatedList: 'UnknownStandardList', column: 'NAME' },
+        { relatedList: 'Unknown__r', column: 'NAME' },
+      ],
+    });
+    expect(await readFile(file, 'utf8')).to.equal(xml);
   });
 
   it('retains custom controller objects and unresolved email merge identities as schema dependencies', async () => {

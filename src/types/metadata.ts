@@ -169,6 +169,12 @@ export type DataQualityReference = {
 
 export type MetadataFacts =
   | {
+      /** Configuration retained for native validation; these facts do not assert target validity. */
+      kind: 'layout';
+      relatedLists: string[];
+      relatedListColumns: Array<{ relatedList: string; column: string }>;
+    }
+  | {
       kind: 'custom-object-sharing-model';
       sharingModel?: string;
       externalSharingModel?: string;

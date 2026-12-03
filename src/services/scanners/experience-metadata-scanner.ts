@@ -27,9 +27,13 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
   const optionalDependencies = new Set<string>();
   deps.add(`CustomObject:${parsed.object}`);
   for (const reference of parsed.fieldReferences) {
-    deps.add(layoutFieldReference(parsed.object, reference));
+    const dependency = layoutFieldReference(parsed.object, reference);
+    if (dependency) deps.add(dependency);
   }
-  addAll(deps, parsed.relatedLists.map(layoutRelatedListReference));
+  for (const list of parsed.relatedLists) {
+    const dependency = layoutRelatedListReference(parsed.object, list);
+    if (dependency) deps.add(dependency);
+  }
   addAll(deps, parsed.customButtons);
   addAll(deps, parsed.visualforcePages, 'VisualforcePage');
   addAll(deps, parsed.quickActions, 'QuickAction');
@@ -51,6 +55,13 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
     name: layoutName,
     type: 'Layout' as const,
     filePath,
+    facts: {
+      kind: 'layout',
+      relatedLists: parsed.relatedLists,
+      relatedListColumns: parsed.fieldReferences.flatMap((reference) =>
+        reference.scope === 'related-list' ? [{ relatedList: reference.relatedList, column: reference.field }] : []
+      ),
+    },
     dependencies: deps,
     optionalDependencies,
     dependents: new Set<string>(),

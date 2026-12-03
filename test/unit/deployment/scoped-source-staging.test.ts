@@ -8,6 +8,9 @@ import {
   type DeploymentWorkspace,
 } from '../../../src/deployment/forceignore-staging-service.js';
 import { type MetadataComponent } from '../../../src/types/metadata.js';
+import { parseLayoutComponent } from '../../../src/services/scanners/experience-metadata-scanner.js';
+import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
+import { WaveValidator } from '../../../src/waves/wave-validator.js';
 
 describe('Scoped source staging', () => {
   let projectRoot: string;
@@ -47,6 +50,42 @@ describe('Scoped source staging', () => {
   it('stages an empty selection as empty package directories', async () => {
     await source('classes/Excluded.cls');
     expect(await stage([])).to.deep.equal(['force-app', 'other-package', 'sfdx-project.json']);
+  });
+
+  it('preserves layout configuration and unresolved custom references through graph building and staging', async () => {
+    const xml = `<Layout><relatedLists><relatedList>RelatedSolutionList</relatedList>
+      <fields>SOLUTION.ISSUE</fields><fields>Missing__c</fields>
+    </relatedLists></Layout>`;
+    const relative = await source('layouts/Case-Details.layout-meta.xml', xml);
+    const layout = await parseLayoutComponent(path.join(projectRoot, relative));
+    const builder = new DependencyGraphBuilder();
+    builder.addComponent(layout!);
+    const analysis = builder.build();
+    expect(analysis.components.get('Layout:Case-Details')!.facts).to.deep.equal(layout!.facts);
+    const unresolved = 'LayoutRelatedListColumn:Case:RelatedSolutionList:Missing__c';
+    expect(analysis.graph.get('Layout:Case-Details')!.has(unresolved)).to.equal(true);
+    expect(analysis.graph.has(unresolved)).to.equal(false);
+    const validation = new WaveValidator().validateWaves(
+      [
+        {
+          number: 1,
+          components: ['Layout:Case-Details'],
+          metadata: {
+            componentCount: 1,
+            types: ['Layout'],
+            maxDepth: 0,
+            hasCircularDeps: false,
+            estimatedTime: 0,
+          },
+        },
+      ],
+      analysis.graph
+    );
+    expect(validation.isValid).to.equal(false);
+    expect(validation.errors).to.include(`Unresolved dependency ${unresolved} required by Layout:Case-Details`);
+    expect(analysis.graph.get('Layout:Case-Details')!.has('SOLUTION.ISSUE')).to.equal(false);
+    await stage([layout!]);
+    expect(await readFile(path.join(workspace!.projectRoot, relative), 'utf8')).to.equal(xml);
   });
 
   it('does not recompose excluded children when selecting an object', async () => {

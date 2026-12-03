@@ -5,12 +5,13 @@ function relatedListField(list: string): { owner: string; field: string } | unde
   return match ? { owner: match[1], field: match[2] } : undefined;
 }
 
-export function layoutRelatedListReference(list: string): string {
+export function layoutRelatedListReference(owner: string, list: string): string | undefined {
   const relationship = relatedListField(list);
-  return relationship ? `CustomField:${relationship.owner}.${relationship.field}` : list;
+  if (relationship) return `CustomField:${relationship.owner}.${relationship.field}`;
+  return list.includes('__') ? `LayoutRelatedList:${owner}:${list}` : undefined;
 }
 
-export function layoutFieldReference(owner: string, reference: LayoutFieldReference): string {
+export function layoutFieldReference(owner: string, reference: LayoutFieldReference): string | undefined {
   if (reference.scope === 'owner') {
     return `CustomField:${reference.field.includes('.') ? reference.field : `${owner}.${reference.field}`}`;
   }
@@ -19,5 +20,7 @@ export function layoutFieldReference(owner: string, reference: LayoutFieldRefere
   if (relationship && /^[A-Za-z][A-Za-z0-9_]*__c$/.test(reference.field)) {
     return `CustomField:${relationship.owner}.${reference.field}`;
   }
-  return reference.field;
+  return reference.field.includes('__')
+    ? `LayoutRelatedListColumn:${owner}:${reference.relatedList}:${reference.field}`
+    : undefined;
 }
