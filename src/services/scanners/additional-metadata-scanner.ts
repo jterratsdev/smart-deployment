@@ -28,6 +28,11 @@ type BundleScanner = {
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
   {
+    type: 'StaticResource',
+    pattern: '**/staticresources/*.resource-meta.xml',
+    suffix: '.resource-meta.xml',
+  },
+  {
     type: 'CustomLabels',
     pattern: '**/labels/CustomLabels.labels-meta.xml',
     suffix: '.labels-meta.xml',

@@ -8,6 +8,34 @@ import { scanAdditionalMetadata } from '../../../src/services/scanners/additiona
 describe('additional metadata scanner', () => {
   const tempDirectories: string[] = [];
 
+  it('discovers static resources from descriptors without treating payload files as components', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'static-resource-inventory-'));
+    tempDirectories.push(root);
+    const directory = path.join(root, 'staticresources');
+    await mkdir(path.join(directory, 'Scripts'), { recursive: true });
+    await writeFile(
+      path.join(directory, 'Logo.resource-meta.xml'),
+      '<StaticResource><contentType>image/png</contentType></StaticResource>'
+    );
+    await writeFile(path.join(directory, 'Logo.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    await writeFile(
+      path.join(directory, 'Scripts.resource-meta.xml'),
+      '<StaticResource><contentType>application/zip</contentType></StaticResource>'
+    );
+    await writeFile(path.join(directory, 'Scripts', 'main.js'), 'export const loaded = true;');
+    await writeFile(path.join(directory, 'Scripts', 'Nested.resource-meta.xml'), '<StaticResource/>');
+    const errors: string[] = [];
+    const components = await scanAdditionalMetadata(root, errors, () => false);
+    expect(components.map(({ type, name }) => `${type}:${name}`)).to.have.members([
+      'StaticResource:Logo',
+      'StaticResource:Scripts',
+    ]);
+    expect(components.every((component) => component.filePath.endsWith('.resource-meta.xml'))).to.equal(true);
+    expect(errors).to.deep.equal([]);
+    const filtered = await scanAdditionalMetadata(root, [], (file) => file.endsWith('Logo.resource-meta.xml'));
+    expect(filtered.map((component) => component.name)).to.deep.equal(['Scripts']);
+  });
+
   it('discovers UI definitions with canonical identities and object-scoped names', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'ui-definitions-'));
     tempDirectories.push(root);
