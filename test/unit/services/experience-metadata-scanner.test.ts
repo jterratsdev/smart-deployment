@@ -13,6 +13,25 @@ import {
 describe('experience-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('preserves email folder identities and reads the source-format body', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'email-source-identity-'));
+    tempDirectories.push(root);
+    const templates = [];
+    for (const folder of ['unfiled$public', 'Support']) {
+      const directory = path.join(root, 'email', folder);
+      await mkdir(directory, { recursive: true });
+      const metadataPath = path.join(directory, 'Invitation.email-meta.xml');
+      await writeFile(metadataPath, '<EmailTemplate><name>Display label</name><type>text</type></EmailTemplate>');
+      await writeFile(path.join(directory, 'Invitation.email'), '{!Case.Subject}');
+      templates.push(await parseEmailTemplateComponent(metadataPath, async () => true));
+    }
+    expect(templates.map((template) => template!.name)).to.deep.equal([
+      'unfiled$public/Invitation',
+      'Support/Invitation',
+    ]);
+    for (const template of templates) expect([...template!.dependencies]).to.include('CustomObject:Case');
+  });
+
   it('binds layout and related-list buttons without merging their owners', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-button-owners-'));
     tempDirectories.push(root);
@@ -175,7 +194,7 @@ describe('experience-metadata-scanner helpers', () => {
     expect([...page!.dependencies]).to.have.members(['CustomObject:pkg__Invoice__c', 'ApexClass:InvoiceExtension']);
     const metadataPath = path.join(root, 'Invitation.email-meta.xml');
     await writeFile(metadataPath, '<EmailTemplate><name>Invitation</name><type>text</type></EmailTemplate>');
-    await writeFile(path.join(root, 'Invitation'), '{!Sending_User.Name}');
+    await writeFile(path.join(root, 'Invitation.email'), '{!Sending_User.Name}');
     const email = await parseEmailTemplateComponent(metadataPath, async () => true);
     expect([...email!.dependencies]).to.have.members(['CustomObject:Sending_User']);
   });
@@ -239,7 +258,7 @@ describe('experience-metadata-scanner helpers', () => {
     ]);
 
     await writeFile(
-      path.join(baseDir, 'email', 'CaseUpdate'),
+      path.join(baseDir, 'email', 'CaseUpdate.email'),
       `<messaging:emailTemplate subject="Update {!Case.CaseNumber}" recipientType="Contact" relatedToType="Case">
   Hello {!recipient.Name}, {!relatedTo.Subject}
 </messaging:emailTemplate>`

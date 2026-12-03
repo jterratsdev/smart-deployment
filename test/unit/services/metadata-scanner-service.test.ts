@@ -496,7 +496,7 @@ export default class AccountCard extends LightningElement {
     );
 
     await writeFile(
-      path.join(baseDir, 'email', 'CaseUpdate'),
+      path.join(baseDir, 'email', 'CaseUpdate.email'),
       `<messaging:emailTemplate subject="Update {!Case.CaseNumber}" recipientType="Contact" relatedToType="Case">
   Hello {!recipient.Name}, {!relatedTo.Subject}
 </messaging:emailTemplate>`

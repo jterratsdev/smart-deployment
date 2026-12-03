@@ -114,9 +114,13 @@ export async function parseEmailTemplateComponent(
   filePath: string,
   fileExists: (filePath: string) => Promise<boolean>
 ): Promise<MetadataComponent | undefined> {
-  const templateName = path.basename(filePath, '.email-meta.xml');
+  const sourceSegments = filePath.split(path.sep);
+  const emailDirectory = sourceSegments.lastIndexOf('email');
+  const templateName = (
+    emailDirectory >= 0 ? sourceSegments.slice(emailDirectory + 1).join('/') : path.basename(filePath)
+  ).replace(/\.email-meta\.xml$/, '');
   const metadataContent = await fs.readFile(filePath, 'utf-8');
-  const bodyPath = filePath.replace(/\.email-meta\.xml$/, '');
+  const bodyPath = filePath.replace(/-meta\.xml$/, '');
   const templateContent = (await fileExists(bodyPath)) ? await fs.readFile(bodyPath, 'utf-8') : metadataContent;
   const parsed = await parseEmailTemplate(templateName, templateContent, metadataContent);
 
