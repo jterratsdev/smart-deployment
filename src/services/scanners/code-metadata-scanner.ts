@@ -8,6 +8,7 @@ import { parseLWC } from '../../parsers/lwc-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
 import { buildApexDependencyDetails } from './apex-reference-resolver.js';
+import { auraDeclarationReferences } from './aura-declaration-resolver.js';
 
 const logger = getLogger('CodeMetadataScanner');
 
@@ -173,6 +174,9 @@ export async function parseAuraComponent(
     );
     parsed.childComponents.forEach((childComponent) => dependencies.add(auraReference(childComponent)));
     parsed.events.forEach((event) => dependencies.add(auraReference(event)));
+    parsed.declaredDependencies
+      .flatMap((declaration) => auraDeclarationReferences(componentName, declaration))
+      .forEach((reference) => dependencies.add(reference));
 
     return {
       name: componentName,

@@ -3,6 +3,71 @@ import { describe, it } from 'mocha';
 import { parseAura } from '../../../src/parsers/aura-parser.js';
 
 describe('Aura Parser', () => {
+  describe('Declared resources', () => {
+    it('extracts the Lightning Out resource and defaults only absent type attributes', () => {
+      const result = parseAura(
+        'demoAdapterOut',
+        `<aura:application extends="ltng:outApp">
+        <aura:dependency resource="c:demoAdapter"/>
+        <aura:dependency type='EVENT' resource='c:setStartUrl'/>
+        <aura:dependency resource="c:emptyType" type=""/>
+      </aura:application>`
+      );
+      expect(result.declaredDependencies).to.deep.equal([
+        { resource: 'c:demoAdapter', types: ['COMPONENT'] },
+        { resource: 'c:setStartUrl', types: ['EVENT'] },
+        { resource: 'c:emptyType', types: [''] },
+      ]);
+    });
+
+    it('preserves schemes, namespaces, wildcards and every declared resource type', () => {
+      const result = parseAura(
+        'Example',
+        `<aura:component>
+        <aura:dependency
+          type=" COMPONENT, MODULE ,UNKNOWN " resource="markup://vendor:Widget" />
+        <aura:dependency resource="c:*" type="*"/>
+        <aura:dependency resource="other://vendor:Widget" type="INTERFACE,APPLICATION"/>
+      </aura:component>`
+      );
+      expect(result.declaredDependencies).to.deep.equal([
+        { resource: 'markup://vendor:Widget', types: ['COMPONENT', 'MODULE', 'UNKNOWN'] },
+        { resource: 'c:*', types: ['*'] },
+        { resource: 'other://vendor:Widget', types: ['INTERFACE', 'APPLICATION'] },
+      ]);
+    });
+
+    it('retains missing and malformed declarations instead of silently dropping them', () => {
+      const result = parseAura(
+        'Example',
+        `<aura:component>
+        <aura:dependency type="EVENT"/>
+        <aura:dependency resource="" type="EVENT,,MODULE"/>
+        <aura:dependency resource=c:invalid type=EVENT/>
+      </aura:component>`
+      );
+      expect(result.declaredDependencies).to.deep.equal([
+        { resource: '', types: ['EVENT'] },
+        { resource: '', types: ['EVENT', '', 'MODULE'] },
+        { resource: '', types: [''] },
+      ]);
+    });
+
+    it('ignores commented declarations and does not confuse other quoted attributes with type', () => {
+      const result = parseAura(
+        'Example',
+        `<aura:component>
+        <!-- <aura:dependency resource="c:Commented"/> -->
+        <![CDATA[<aura:dependency resource="c:Literal"/>]]>
+        <aura:dependency description="type='EVENT' > example" resource="c:Real"></aura:dependency>
+        <aura:dependencyOther resource="c:NotADeclaration"/>
+      </aura:component>`
+      );
+      expect(result.declaredDependencies).to.deep.equal([{ resource: 'c:Real', types: ['COMPONENT'] }]);
+      expect(parseAura('Empty', '<aura:component/>').declaredDependencies).to.deep.equal([]);
+    });
+  });
+
   describe('Basic Parsing', () => {
     it('should parse a simple Aura component', () => {
       const cmp = `

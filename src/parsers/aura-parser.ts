@@ -1,6 +1,7 @@
 import { getLogger } from '../utils/logger.js';
 import { ParsingError } from '../errors/parsing-error.js';
 import type { AuraComponentMetadata, AuraComponentType } from '../types/salesforce/aura.js';
+import { extractAuraDependencyDeclarations, type AuraDependencyDeclaration } from './aura-dependency-declarations.js';
 
 const logger = getLogger('AuraParser');
 
@@ -30,6 +31,7 @@ export type AuraParseResult = {
   implementsInterfaces: string[];
   childComponents: string[];
   events: string[];
+  declaredDependencies: AuraDependencyDeclaration[];
   dependencies: AuraDependency[];
   hasController: boolean;
   hasHelper: boolean;
@@ -271,6 +273,7 @@ export function parseAura(
       implementsInterfaces,
       childComponents,
       events,
+      declaredDependencies: extractAuraDependencyDeclarations(cmpContent),
       dependencies,
       hasController,
       hasHelper,

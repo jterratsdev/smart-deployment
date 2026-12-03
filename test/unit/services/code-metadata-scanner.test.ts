@@ -17,6 +17,42 @@ import {
 describe('code-metadata-scanner', () => {
   const tempDirectories: string[] = [];
 
+  it('binds explicit Aura resources by type and preserves unsupported declarations', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'aura-declarations-'));
+    tempDirectories.push(root);
+    const bundle = path.join(root, 'Application');
+    await mkdir(bundle);
+    await writeFile(
+      path.join(bundle, 'Application.app'),
+      `<aura:application>
+      <aura:dependency resource="c:demoAdapter"/>
+      <aura:dependency resource="markup://c:changeEvent" type="EVENT"/>
+      <aura:dependency resource="c:widget" type="MODULE"/>
+      <aura:dependency resource="c:base" type="INTERFACE, APPLICATION"/>
+      <aura:dependency resource="siteforce:registerQueryEventMap" type="EVENT"/>
+      <aura:dependency resource="c:*" type="COMPONENT"/>
+      <aura:dependency resource="c:unknown" type="UNKNOWN"/>
+      <aura:dependency resource="c:empty" type=""/>
+      <aura:dependency resource="unknown://c:widget" type="MODULE"/>
+      <aura:dependency type="EVENT"/>
+      <!-- <aura:dependency resource="c:commented"/> -->
+    </aura:application>`
+    );
+    const component = await parseAuraComponent(bundle, createContext([]));
+    expect([...component!.dependencies]).to.have.members([
+      'AuraDefinitionBundle:demoAdapter',
+      'AuraDefinitionBundle:changeEvent',
+      'LightningComponentBundle:widget',
+      'AuraDefinitionBundle:base',
+      'siteforce:registerQueryEventMap',
+      'AuraDeclaredResource:Application:COMPONENT:c%3A*',
+      'AuraDeclaredResource:Application:UNKNOWN:c%3Aunknown',
+      'AuraDeclaredResource:Application::c%3Aempty',
+      'AuraDeclaredResource:Application:MODULE:unknown%3A%2F%2Fc%3Awidget',
+      'AuraDeclaredResource:Application:EVENT:',
+    ]);
+  });
+
   function createContext(errors: string[]): ScannerContext {
     return {
       fileExists: async (filePath: string) => {

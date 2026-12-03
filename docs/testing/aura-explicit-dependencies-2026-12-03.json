@@ -1,0 +1,82 @@
+{
+  "documentation": "https://developer.salesforce.com/docs/platform/aura-platform/guide/ref-tag-dependency.html",
+  "components": 4167,
+  "unresolvedTargets": 118,
+  "activeDeclarations": 6,
+  "commentedDeclarationsExcluded": 2,
+  "bundles": [
+    {
+      "name": "selfRegister",
+      "declarations": [
+        {
+          "resource": "c:setStartUrl",
+          "types": ["EVENT"]
+        },
+        {
+          "resource": "c:setExpId",
+          "types": ["EVENT"]
+        }
+      ],
+      "dependencies": [
+        "ApexClass:LightningSelfRegisterController",
+        "forceCommunity:availableForAllPageTypes",
+        "AuraDefinitionBundle:setStartUrl",
+        "AuraDefinitionBundle:setExpId"
+      ]
+    },
+    {
+      "name": "loginForm",
+      "declarations": [
+        {
+          "resource": "c:setStartUrl",
+          "types": ["EVENT"]
+        },
+        {
+          "resource": "c:setExpId",
+          "types": ["EVENT"]
+        }
+      ],
+      "dependencies": [
+        "ApexClass:LightningLoginFormController",
+        "forceCommunity:availableForAllPageTypes",
+        "AuraDefinitionBundle:setStartUrl",
+        "AuraDefinitionBundle:setExpId"
+      ]
+    },
+    {
+      "name": "forgotPassword",
+      "declarations": [
+        {
+          "resource": "c:setExpId",
+          "types": ["EVENT"]
+        }
+      ],
+      "dependencies": [
+        "ApexClass:LightningForgotPasswordController",
+        "forceCommunity:availableForAllPageTypes",
+        "AuraDefinitionBundle:setExpId"
+      ]
+    },
+    {
+      "name": "demoAdapterOut",
+      "declarations": [
+        {
+          "resource": "c:demoAdapter",
+          "types": ["COMPONENT"]
+        }
+      ],
+      "dependencies": ["ltng:outApp", "AuraDefinitionBundle:demoAdapter"]
+    }
+  ],
+  "validation": {
+    "fullSuite": "2376 passing, 8 pending",
+    "focused": "76 passing",
+    "build": "source and test compilation passed",
+    "lint": "no errors; existing selector no-await-in-loop warning"
+  },
+  "limitations": [
+    "Wildcard, unknown type, malformed resource and unknown scheme remain explicit unresolved prerequisites",
+    "Default COMPONENT only when type absent; MODULE targets LWC",
+    "Full deployment remains incomplete; no org writes or push"
+  ]
+}
