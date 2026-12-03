@@ -58,7 +58,7 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
     discovery: proven('report-scanner.ts discovers folder-qualified report definitions.'),
     parsing: partial('Report schemas, columns and explicit formulas are retained as source facts.'),
     dependencies: partial(
-      'Folder and custom ReportType edges stay local; exact Analytics schema identities can resolve. Generated schemas, columns and formulas still require binding.'
+      'Local folder, schema and field prerequisites are retained. Exact Analytics columns resolve through verified standard lookup paths; generated schemas, ambiguous/custom paths and formulas remain unresolved.'
     ),
     ordering: partial(
       'Folder and custom schema prerequisites constrain placement; unresolved references block execution.'

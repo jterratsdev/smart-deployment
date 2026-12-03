@@ -1,0 +1,125 @@
+import { expect } from 'chai';
+import { describe, it } from 'mocha';
+import { bindReportFieldPath } from '../../../src/deployment/target-report-field-path.js';
+import {
+  createTargetReportSchemaObserver,
+  type TargetReportSchemaDescription,
+} from '../../../src/deployment/target-report-schema-observer.js';
+import type { ReferenceEvidence } from '../../../src/types/reference-resolution.js';
+import type { TargetDescribe } from '../../../src/deployment/target-object-schema.js';
+
+const describeObject: TargetDescribe = async (name) => ({
+  name,
+  fields:
+    name === 'Opportunity'
+      ? [
+          { name: 'Amount' },
+          { name: 'AccountId', relationshipName: 'Account', referenceTo: ['Account'] },
+          { name: 'RecordTypeId', relationshipName: 'RecordType', referenceTo: ['RecordType'] },
+        ]
+      : [{ name: 'Name' }, { name: 'Region__c' }],
+});
+const evidence: ReferenceEvidence = {
+  orgId: '00D123',
+  principal: '005123',
+  apiVersion: '67.0',
+  resolver: 'test',
+  source: 'test',
+  observedAt: '2026-12-03T00:00:00.000Z',
+  completeness: 'positive-only',
+};
+
+describe('Analytics report field paths', () => {
+  it('retains every intermediate field and the exact terminal field', async () => {
+    const result = await bindReportFieldPath('Opportunity.Account.Region__c', 'Account.Region__c', describeObject);
+    expect(result.status).to.equal('target-present');
+    if (result.status !== 'target-present') throw new Error('Expected binding');
+    expect(result.boundReferences).to.have.members([
+      'CustomObject:Opportunity',
+      'CustomField:Opportunity.AccountId',
+      'CustomObject:Account',
+      'CustomField:Account.Region__c',
+    ]);
+    expect(
+      (await bindReportFieldPath('Opportunity.RecordTypeId', 'Opportunity.RecordType', describeObject)).status
+    ).to.equal('target-present');
+  });
+
+  it('rejects mismatched terminal entities and unsupported relationship semantics', async () => {
+    expect((await bindReportFieldPath('Opportunity.Account.Name', 'User.Name', describeObject)).status).to.equal(
+      'target-unknown'
+    );
+    expect((await bindReportFieldPath('Opportunity.Amount', 'Opportunity.undefined', describeObject)).status).to.equal(
+      'target-unknown'
+    );
+    await Promise.all(
+      ['custom', 'polymorphic', 'duplicate'].map(async (mode) => {
+        const link = {
+          name: mode === 'custom' ? 'Account__c' : 'AccountId',
+          relationshipName: 'Account',
+          referenceTo: mode === 'polymorphic' ? ['Account', 'User'] : ['Account'],
+        };
+        const result = await bindReportFieldPath('Opportunity.Account.Name', 'Account.Name', async (name) => ({
+          name,
+          fields: mode === 'duplicate' ? [link, link] : [link],
+        }));
+        expect(result.status).to.equal(mode === 'duplicate' ? 'ambiguous' : 'target-unknown');
+      })
+    );
+  });
+
+  it('matches exact Analytics column keys and shares schema requests within a resolution', async () => {
+    let calls = 0;
+    const observer = createTargetReportSchemaObserver(async (name) => {
+      calls++;
+      return {
+        attributes: { reportType: name },
+        reportMetadata: { reportType: { type: name } },
+        reportTypeMetadata: {
+          categories: [
+            {
+              columns: {
+                AMOUNT: { fullyQualifiedName: 'Opportunity.Amount', entityColumnName: 'Opportunity.Amount' },
+                ACCOUNT_NAME: { fullyQualifiedName: 'Opportunity.Account.Name', entityColumnName: 'Account.Name' },
+              },
+            },
+          ],
+        },
+      };
+    }, describeObject);
+    const results = await Promise.all(
+      [
+        'ReportSchema:Opportunity',
+        'ReportColumn:Opportunity:AMOUNT',
+        'ReportColumn:Opportunity:ACCOUNT_NAME',
+        'ReportColumn:Opportunity:Amount',
+      ].map((r) => observer(r, evidence))
+    );
+    expect(results.map((r) => r.status)).to.deep.equal([
+      'target-present',
+      'target-present',
+      'target-present',
+      'target-unknown',
+    ]);
+    expect(calls).to.equal(1);
+    expect(results[2].boundReferences).to.include('CustomField:Opportunity.AccountId');
+  });
+
+  it('keeps duplicate column keys ambiguous and missing mapping facts unknown', async () => {
+    const observer = createTargetReportSchemaObserver(
+      async (name): Promise<TargetReportSchemaDescription> => ({
+        attributes: { reportType: name },
+        reportMetadata: { reportType: { type: name } },
+        reportTypeMetadata: {
+          categories: [
+            { columns: { AMOUNT: {}, FORMULA: { entityColumnName: 'Opportunity.Amount' } } },
+            { columns: { AMOUNT: {} } },
+          ],
+        },
+      }),
+      describeObject
+    );
+    expect((await observer('ReportColumn:Opportunity:AMOUNT', evidence)).status).to.equal('ambiguous');
+    expect((await observer('ReportColumn:Opportunity:FORMULA', evidence)).status).to.equal('target-unknown');
+  });
+});

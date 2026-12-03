@@ -54,9 +54,11 @@ as `ReportFolderShare` references, and nested folders depend on their parents. S
 settings are preserved.
 
 With a target org, standard and custom report type names can resolve through exact Analytics
-schema identities. This does not satisfy local `ReportType` dependencies or report column and
-formula references. Generated `CustomEntity$…` schemas remain unresolved until their object and
-relationship bindings are supported.
+schema identities. This does not satisfy local `ReportType` dependencies. Exact Analytics column
+keys can resolve when their qualified field paths and terminal identities match object describes;
+intermediate lookup fields and local terminal fields remain execution prerequisites. Ambiguous,
+polymorphic and custom lookup paths remain unresolved, as do formulas. Generated `CustomEntity$…`
+schemas remain unresolved until their object and relationship bindings are supported.
 
 `start` and `validate` use the same resolution when a target is supplied. Real execution refreshes
 target evidence before starting and checks its five-minute lifetime before each wave, including

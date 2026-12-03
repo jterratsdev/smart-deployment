@@ -167,7 +167,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
     const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
-    const observeReportSchema = createTargetReportSchemaObserver(connection.reportSchema?.bind(connection));
+    const observeReportSchema = createTargetReportSchemaObserver(connection.reportSchema?.bind(connection), describe);
     const tabs = queries.some((query) => query.kind === 'CustomTab')
       ? connection.tabs().catch(() => undefined)
       : Promise.resolve(undefined);
@@ -186,7 +186,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       }
       if (query.kind === 'ReportTypeColumn' || query.kind === 'ReportTypeRelationship')
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
-      if (query.kind === 'ReportSchema')
+      if (query.kind === 'ReportSchema' || query.kind === 'ReportColumn')
         return observeReportSchema(query.reference, this.evidence(target, 'REST:ReportSchema'));
       if (isTargetMetadataType(query.kind))
         return observeMetadata(

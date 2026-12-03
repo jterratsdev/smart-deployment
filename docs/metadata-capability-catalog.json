@@ -5983,7 +5983,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Folder and custom ReportType edges stay local; exact Analytics schema identities can resolve. Generated schemas, columns and formulas still require binding."
+              "detail": "Local folder, schema and field prerequisites are retained. Exact Analytics columns resolve through verified standard lookup paths; generated schemas, ambiguous/custom paths and formulas remain unresolved."
             }
           ]
         },
