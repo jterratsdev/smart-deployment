@@ -30,6 +30,47 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Analytics report field paths', () => {
+  it('binds retrieved custom report root columns only with matching root identity and field evidence', async () => {
+    await Promise.all(
+      ['valid', 'wrong-type', 'wrong-root', 'missing-detail', 'joined', 'duplicate', 'wrong-field'].map(
+        async (mode) => {
+          const column = { fullyQualifiedName: 'Account.Region__c', entityColumnName: 'Account.Region__c' };
+          const observer = createTargetReportSchemaObserver(
+            async (name) => ({
+              attributes: { reportType: name },
+              reportMetadata: { reportType: { type: name } },
+              reportTypeMetadata: {
+                apiCustomReportTypeDetail:
+                  mode === 'missing-detail'
+                    ? undefined
+                    : {
+                        apiName: mode === 'wrong-type' ? 'Other' : 'Accounts',
+                        objects: [{ entityApiName: mode === 'wrong-root' ? 'Contact' : 'Account', joinType: 'root' }],
+                      },
+                categories: [
+                  {
+                    columns: {
+                      'Account.Region__c':
+                        mode === 'wrong-field' ? { ...column, entityColumnName: 'Contact.Name' } : column,
+                    },
+                  },
+                  ...(mode === 'duplicate' ? [{ columns: { 'Account.Region__c': column } }] : []),
+                ],
+              },
+            }),
+            describeObject
+          );
+          const key = mode === 'joined' ? 'Account.Contacts$Region__c' : 'Account$Region__c';
+          const result = await observer(`ReportColumn:Accounts__c:${encodeURIComponent(key)}`, evidence);
+          expect(result.status, mode).to.equal(
+            mode === 'valid' ? 'target-present' : mode === 'duplicate' ? 'ambiguous' : 'target-unknown'
+          );
+          if (mode === 'valid') expect(result.boundReferences).to.include('CustomField:Account.Region__c');
+        }
+      )
+    );
+  });
+
   it('binds Owner.Name to both proven standard owner destinations without choosing one', async () => {
     const result = await bindReportFieldPath('Case.Owner.Name', 'Owner.Name', async (name) => ({
       name,

@@ -67,6 +67,11 @@ fields are verified; all three object definitions and both destination fields re
 Generated `CustomEntity$…` schemas remain unresolved until their object and relationship bindings
 are supported.
 
+Retrieved custom report root columns (`Object$Field`) can match Analytics `Object.Field` keys
+only when the custom report identity and its root object match. The resulting field path still
+requires object describe evidence and preserves local field dependencies. Joined table tokens
+are not inferred from this root mapping.
+
 Compound aliases (such as `Lead.FirstName` represented by `Lead.Name`) require an explicit
 `compoundFieldName` match and a unique parent field in the target describe. Both local component
 and parent field definitions remain prerequisites; field-name conventions alone are insufficient.

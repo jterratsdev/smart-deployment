@@ -6,6 +6,10 @@ export type TargetReportSchemaDescription = {
   attributes?: { reportType?: string };
   reportMetadata?: { reportType?: { type?: string } };
   reportTypeMetadata?: {
+    apiCustomReportTypeDetail?: {
+      apiName: string;
+      objects: Array<{ entityApiName: string; joinType: string }>;
+    };
     categories?: Array<{ columns: Record<string, { entityColumnName?: string; fullyQualifiedName?: string }> }>;
   };
 };
@@ -61,8 +65,9 @@ async function observeColumn(
   describe: TargetDescribe,
   evidence: ReferenceEvidence
 ): Promise<ReferenceResolution> {
+  const columnKey = reportColumnKey(key, schema);
   const matches = schema.reportTypeMetadata!.categories!.flatMap((category) =>
-    Object.entries(category.columns).filter(([name]) => name === key)
+    Object.entries(category.columns).filter(([name]) => name === columnKey)
   );
   const unknown: ReferenceResolution = {
     reference,
@@ -87,4 +92,18 @@ async function observeColumn(
       ].join('; '),
     },
   };
+}
+
+function reportColumnKey(key: string, schema: TargetReportSchemaDescription): string {
+  const rootColumn = /^([A-Za-z][\w]*)\$([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)*)$/.exec(key);
+  const detail = schema.reportTypeMetadata?.apiCustomReportTypeDetail;
+  if (
+    !rootColumn ||
+    !detail ||
+    `${detail.apiName}__c` !== schema.attributes?.reportType ||
+    detail.objects[0]?.joinType !== 'root' ||
+    detail.objects[0].entityApiName !== rootColumn[1]
+  )
+    return key;
+  return `${rootColumn[1]}.${rootColumn[2]}`;
 }
