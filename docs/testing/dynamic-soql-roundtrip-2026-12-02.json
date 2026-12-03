@@ -1,0 +1,43 @@
+{
+  "story": "SD-BUILD-LINK-DEPLOY-20261202",
+  "problem": "Full org roundtrip blocked before deployment by false missing-field findings for standard name constituents and child subquery references",
+  "changes": [
+    {
+      "file": "src/deployment/sf-cli-metadata-lookup.ts",
+      "behavior": "Use object describe instead of FieldDefinition; compare field names case-insensitively; reject failed or malformed responses without declaring metadata missing"
+    },
+    {
+      "file": "src/parsers/dynamic-query-reference.ts",
+      "behavior": "Match FROM and fields at root query scope, preserve fields after subqueries, ignore Id case-insensitively, mark unsupported selections low confidence"
+    }
+  ],
+  "reproduction": {
+    "lookup": "3 failing regression tests before fix; original FieldDefinition Contact.FirstName query returned zero records",
+    "parser": "7 initial failing regressions before fix; final parser suite contains 8 new cases"
+  },
+  "validation": {
+    "focusedLookup": "9 tests pass including existing missing-field guard",
+    "focusedParser": "68 tests pass including existing Apex and custom metadata parser suites",
+    "liveLookup": "Contact/Lead FirstName and LastName found, nonexistent control remains false",
+    "fullRetrieveGuard": {
+      "components": 4118,
+      "scanErrors": [],
+      "checked": true,
+      "unresolvedCount": 10,
+      "missingFields": []
+    },
+    "fullSuite": "yarn test passed: all 3 scripts executed, 0 skipped, 50.7 seconds; includes installed CLI E2E. Earlier sandbox-only run had 2276 passing,8 pending,1 install timeout.",
+    "build": "Final sequential yarn build passed using current cached compile/lint; earlier parallel cache collision resolved. TypeScript and lint also ran in successful full suite."
+  },
+  "independentReview": {
+    "reviewer": "/root/review_code",
+    "blockingFindings": [],
+    "risks": [
+      "Each lookup describes the full object; repeated fields can repeat calls. Default execFile 1 MiB output limit can affect unusually large describes. Not reproduced against target.",
+      "Nested relationship fields and function expressions remain partially analyzed with low confidence; child relationship targets are not inferred."
+    ]
+  },
+  "deployment": "No deployment was retried after the correction. Earlier attempt failed before sending waves. Live correction verification used only reads.",
+  "evidenceRoot": "/tmp/smart-deployment-org-isrhmjsu",
+  "docs": "No CLI flags or persisted contract shape changed. This JSON records behavior and limitations."
+}

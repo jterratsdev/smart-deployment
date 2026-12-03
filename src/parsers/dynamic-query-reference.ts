@@ -26,7 +26,8 @@ export function parseSoqlReference(
     return null;
   }
 
-  const soql = /\bselect\s+(.+?)\s+from\s+([a-zA-Z][a-zA-Z0-9_]*(?:__c|__mdt)?)/i.exec(query);
+  const rootQuery = maskNestedExpressions(query);
+  const soql = /\bselect\b(.*?)\bfrom\s+([a-zA-Z][a-zA-Z0-9_]*)/i.exec(rootQuery);
   if (!soql) {
     return withOptionalSource(
       {
@@ -39,14 +40,20 @@ export function parseSoqlReference(
     );
   }
 
-  const fieldNames = extractFieldNames(soql[1]);
+  const selectStart = soql.index + 'select'.length;
+  const selectClause = query.slice(selectStart, selectStart + soql[1].length);
+  const fieldNames = extractFieldNames(selectClause);
+  const hasUnsupportedSelection = splitRootFields(selectClause).some((candidate) => {
+    const fieldName = candidate.trim();
+    return !isSimpleFieldReference(fieldName) && !/^id$/i.test(fieldName);
+  });
 
   return withOptionalSource(
     {
       objectName: soql[2],
       fieldNames,
       rawQuery: query,
-      confidence: fieldNames.length > 0 ? 'high' : 'low',
+      confidence: fieldNames.length > 0 && !hasUnsupportedSelection ? 'high' : 'low',
       origin,
     },
     source
@@ -94,8 +101,8 @@ function extractFieldNames(selectClause: string): string[] {
   const fields: string[] = [];
   const seen = new Set<string>();
 
-  for (const candidate of selectClause.split(',')) {
-    const fieldName = candidate.trim().split(/\s+/)[0];
+  for (const candidate of splitRootFields(selectClause)) {
+    const fieldName = candidate.trim();
     if (!isSimpleFieldReference(fieldName) || seen.has(fieldName)) {
       continue;
     }
@@ -108,9 +115,39 @@ function extractFieldNames(selectClause: string): string[] {
 }
 
 function isSimpleFieldReference(fieldName: string): boolean {
-  return fieldName !== 'Id' && /^[a-zA-Z][a-zA-Z0-9_]*(?:__c)?$/.test(fieldName);
+  return !/^id$/i.test(fieldName) && /^[a-zA-Z][a-zA-Z0-9_]*(?:__c)?$/.test(fieldName);
 }
 
 function normalizeQueryWhitespace(query: string): string {
   return query.replace(/\s+/g, ' ').trim();
+}
+
+// Preserve offsets while hiding nested scopes and literals from root-level matching.
+function maskNestedExpressions(query: string): string {
+  let depth = 0;
+  return query.replace(/'(?:\\.|[^'\\])*'|[()]|[^'()]+|'/g, (token) => {
+    if (token === '(') {
+      depth += 1;
+      return ' ';
+    }
+    if (token === ')') {
+      depth = Math.max(0, depth - 1);
+      return ' ';
+    }
+    return depth > 0 || token.startsWith("'") ? ' '.repeat(token.length) : token;
+  });
+}
+
+function splitRootFields(selectClause: string): string[] {
+  const masked = maskNestedExpressions(selectClause);
+  const fields: string[] = [];
+  let start = 0;
+  for (let index = 0; index < masked.length; index += 1) {
+    if (masked[index] === ',') {
+      fields.push(selectClause.slice(start, index));
+      start = index + 1;
+    }
+  }
+  fields.push(selectClause.slice(start));
+  return fields;
 }

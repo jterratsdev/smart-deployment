@@ -4,32 +4,35 @@ import type { DynamicQueryTargetLookup } from './dynamic-query-target-validator.
 
 const execFileAsync = promisify(execFile);
 
-type SfDataQueryJson = {
+type QueryExecutor = (file: string, args: string[]) => Promise<{ stdout: string }>;
+
+type SfDescribeJson = {
+  status?: number;
   result?: {
-    records?: unknown[];
+    fields?: Array<{ name?: string }>;
   };
 };
 
 export class SfCliMetadataLookup implements DynamicQueryTargetLookup {
+  public constructor(private readonly execute: QueryExecutor = execFileAsync) {}
+
   public async hasCustomField(targetOrg: string, objectName: string, fieldName: string): Promise<boolean> {
-    const query = [
-      'SELECT QualifiedApiName',
-      'FROM FieldDefinition',
-      `WHERE EntityDefinition.QualifiedApiName = '${objectName}'`,
-      `AND QualifiedApiName = '${fieldName}'`,
-      'LIMIT 1',
-    ].join(' ');
-    const { stdout } = await execFileAsync('sf', [
-      'data',
-      'query',
+    // FieldDefinition can omit compound constituents such as Contact.FirstName.
+    const { stdout } = await this.execute('sf', [
+      'sobject',
+      'describe',
+      '--sobject',
+      objectName,
       '--target-org',
       targetOrg,
-      '--query',
-      query,
       '--json',
     ]);
-    const parsed = JSON.parse(stdout) as SfDataQueryJson;
+    const parsed = JSON.parse(stdout) as SfDescribeJson;
+    const fields = parsed.result?.fields;
+    if (parsed.status !== 0 || !Array.isArray(fields) || fields.some((field) => typeof field?.name !== 'string')) {
+      throw new Error('Unable to verify dynamic SOQL fields: invalid object describe response.');
+    }
 
-    return (parsed.result?.records?.length ?? 0) > 0;
+    return fields.some((field) => field.name!.toLowerCase() === fieldName.toLowerCase());
   }
 }
