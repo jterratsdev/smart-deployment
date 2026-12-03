@@ -292,8 +292,8 @@ export class WaveSplitter {
       this.sortByDependencyOrder(orderedComponents, graph);
     }
 
-    const cmtComponents = orderedComponents.filter((component) => component.startsWith('CustomMetadata:'));
-    const nonCmtComponents = orderedComponents.filter((component) => !component.startsWith('CustomMetadata:'));
+    const cmtComponents = orderedComponents.filter((component) => this.isCustomMetadataComponent(component));
+    const nonCmtComponents = orderedComponents.filter((component) => !this.isCustomMetadataComponent(component));
 
     return {
       orderedComponents,
@@ -325,7 +325,11 @@ export class WaveSplitter {
   }
 
   private countCustomMetadataComponents(components: readonly NodeId[]): number {
-    return components.filter((component) => component.startsWith('CustomMetadata:')).length;
+    return components.filter((component) => this.isCustomMetadataComponent(component)).length;
+  }
+
+  private isCustomMetadataComponent(component: NodeId): boolean {
+    return component.startsWith('CustomMetadata:') || component.startsWith('CustomMetadataRecord:');
   }
 
   /**

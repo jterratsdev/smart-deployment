@@ -141,9 +141,9 @@ describe('WaveSplitter', () => {
       // No dependencies - all independent
       const graph = createGraph([]);
 
-      const splitter = new WaveSplitter({ 
+      const splitter = new WaveSplitter({
         maxComponentsPerWave: 300,
-        maintainDependencyOrder: true 
+        maintainDependencyOrder: true,
       });
       const result = splitter.splitWaves(waveResult, graph);
 
@@ -154,13 +154,7 @@ describe('WaveSplitter', () => {
 
     it('US-039-AC-2: should sort components by dependency order', () => {
       // Create components where some depend on others
-      const components = [
-        'ApexClass:A',
-        'ApexClass:B',
-        'ApexClass:C',
-        'ApexClass:D',
-        'ApexClass:E',
-      ];
+      const components = ['ApexClass:A', 'ApexClass:B', 'ApexClass:C', 'ApexClass:D', 'ApexClass:E'];
 
       const waveResult: WaveResult = {
         waves: [createWave(1, components)],
@@ -186,9 +180,9 @@ describe('WaveSplitter', () => {
       ];
       const graph = createGraph(edges);
 
-      const splitter = new WaveSplitter({ 
-        maxComponentsPerWave: 3,  // Force split
-        maintainDependencyOrder: true 
+      const splitter = new WaveSplitter({
+        maxComponentsPerWave: 3, // Force split
+        maintainDependencyOrder: true,
       });
       const result = splitter.splitWaves(waveResult, graph);
 
@@ -268,36 +262,40 @@ describe('WaveSplitter', () => {
     /**
      * @ac US-039-AC-4: Split CMT waves at 200 records
      */
-    it('US-039-AC-4: should split Custom Metadata at 200 records', () => {
-      const components: string[] = [];
-      for (let i = 0; i < 250; i++) {
-        components.push(`CustomMetadata:Config.Record${i}`);
-      }
+    for (const type of ['CustomMetadata', 'CustomMetadataRecord']) {
+      it(`US-039-AC-4: should split ${type} at 200 records`, () => {
+        const components: string[] = [];
+        for (let i = 0; i < 250; i++) {
+          components.push(`${type}:Config.Record${i}`);
+        }
 
-      const waveResult: WaveResult = {
-        waves: [createWave(1, components)],
-        totalComponents: 250,
-        unplacedComponents: [],
-        circularDependencies: [],
-        stats: {
-          totalWaves: 1,
-          avgComponentsPerWave: 250,
-          largestWaveSize: 250,
-          smallestWaveSize: 250,
-          totalEstimatedTime: 25,
-        },
-      };
+        const waveResult: WaveResult = {
+          waves: [createWave(1, components)],
+          totalComponents: 250,
+          unplacedComponents: [],
+          circularDependencies: [],
+          stats: {
+            totalWaves: 1,
+            avgComponentsPerWave: 250,
+            largestWaveSize: 250,
+            smallestWaveSize: 250,
+            totalEstimatedTime: 25,
+          },
+        };
 
-      const splitter = new WaveSplitter({ 
-        maxCustomMetadataPerWave: 200 
+        const splitter = new WaveSplitter({
+          maxCustomMetadataPerWave: 200,
+        });
+        const graph = createGraph([]);
+        const result = splitter.splitWaves(waveResult, graph);
+
+        // Should be split into 2 sub-waves (200 + 50)
+        expect(result.splitWaves.length).to.be.greaterThan(1);
+        expect(result.decisions[0].reason).to.include('Custom Metadata');
+        expect(result.splitWaves.flatMap((wave) => wave.components)).to.have.members(components);
+        expect(result.splitWaves.every((wave) => wave.components.length <= 200)).to.equal(true);
       });
-      const graph = createGraph([]);
-      const result = splitter.splitWaves(waveResult, graph);
-
-      // Should be split into 2 sub-waves (200 + 50)
-      expect(result.splitWaves.length).to.be.greaterThan(1);
-      expect(result.decisions[0].reason).to.include('Custom Metadata');
-    });
+    }
 
     it('US-039-AC-4: should not split CMT within limit', () => {
       const components: string[] = [];
@@ -319,8 +317,8 @@ describe('WaveSplitter', () => {
         },
       };
 
-      const splitter = new WaveSplitter({ 
-        maxCustomMetadataPerWave: 200 
+      const splitter = new WaveSplitter({
+        maxCustomMetadataPerWave: 200,
       });
       const graph = createGraph([]);
       const result = splitter.splitWaves(waveResult, graph);
@@ -360,7 +358,7 @@ describe('WaveSplitter', () => {
       const result = splitter.splitWaves(waveResult, graph);
 
       expect(result.decisions.length).to.be.greaterThan(0);
-      
+
       const decision = result.decisions[0];
       expect(decision.waveNumber).to.equal(1);
       expect(decision.reason).to.be.a('string');
@@ -394,7 +392,7 @@ describe('WaveSplitter', () => {
       const result = splitter.splitWaves(waveResult, graph);
 
       const report = splitter.generateReport(result);
-      
+
       expect(report).to.include('Wave Split Report');
       expect(report).to.include('Statistics');
       expect(report).to.include('Original Waves');
@@ -427,7 +425,7 @@ describe('WaveSplitter', () => {
       };
 
       const graph = createGraph([]);
-      
+
       const splitter = new WaveSplitter({ maxComponentsPerWave: 300 });
       const result = splitter.splitWaves(waveResult, graph);
 
@@ -437,7 +435,7 @@ describe('WaveSplitter', () => {
 
     it('US-039-AC-6: should detect dependency violations', () => {
       const components = ['ApexClass:A', 'ApexClass:B'];
-      
+
       const waveResult: WaveResult = {
         waves: [createWave(1, components)],
         totalComponents: 2,
@@ -454,7 +452,7 @@ describe('WaveSplitter', () => {
 
       // A depends on B, but they're in wrong order
       const graph = createGraph([['ApexClass:A', 'ApexClass:B']]);
-      
+
       // Manually create invalid split (A before B)
       const result = {
         originalWaves: waveResult.waves,
@@ -495,10 +493,7 @@ describe('WaveSplitter', () => {
       }
 
       const waveResult: WaveResult = {
-        waves: [
-          createWave(1, components.slice(0, 400)),
-          createWave(2, components.slice(400, 600)),
-        ],
+        waves: [createWave(1, components.slice(0, 400)), createWave(2, components.slice(400, 600))],
         totalComponents: 600,
         unplacedComponents: [],
         circularDependencies: [],
@@ -589,9 +584,9 @@ describe('WaveSplitter', () => {
         },
       };
 
-      const splitter = new WaveSplitter({ 
+      const splitter = new WaveSplitter({
         maxComponentsPerWave: 300,
-        maxCustomMetadataPerWave: 200 
+        maxCustomMetadataPerWave: 200,
       });
       const graph = createGraph([]);
       const result = splitter.splitWaves(waveResult, graph);
@@ -601,4 +596,3 @@ describe('WaveSplitter', () => {
     });
   });
 });
-
