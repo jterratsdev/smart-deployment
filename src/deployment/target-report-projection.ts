@@ -13,6 +13,10 @@ export type TargetReportDescription = {
 };
 export type TargetReportDescribe = (name: string) => Promise<TargetReportDescription>;
 
+// NetworkMember.MemberId identifies the member; CreatedById identifies the record's author.
+// https://developer.salesforce.com/docs/platform/field-reference/references/field-reference/salesforce-field-reference-networkmember.html
+const JUNCTION_MEMBER_FIELDS = new Map([['NetworkMember:NetworkMember-User:User', 'MemberId']]);
+
 /** Report junctions can expose the related entity instead of the junction's own fields. */
 export function createTargetReportProjection(
   describe: TargetDescribe,
@@ -43,7 +47,7 @@ export function createTargetReportProjection(
     if (ids.length !== 1) return { status: ids.length > 1 ? 'ambiguous' : 'target-unknown' };
     const owner = /^([A-Za-z][\w]*)\.Id$/.exec(ids[0][1].entityColumnName)?.[1];
     if (!owner || owner.includes('__')) return { status: 'target-unknown' };
-    return bindProjectedEntity(binding, owner, describe);
+    return bindProjectedEntity(binding, owner, table.entityApiName, describe);
   };
 }
 
@@ -69,10 +73,13 @@ export async function matchesReportJoins(
 async function bindProjectedEntity(
   binding: Extract<ReportPathBinding, { status: 'target-present' }>,
   owner: string,
+  projectionAlias: string,
   describe: TargetDescribe
 ): Promise<ReportPathBinding> {
+  const memberField = JUNCTION_MEMBER_FIELDS.get(`${binding.schema.name}:${projectionAlias}:${owner}`);
   const links = binding.schema.fields.filter(
-    (field) => field.referenceTo?.length === 1 && field.referenceTo[0] === owner
+    (field) =>
+      field.referenceTo?.length === 1 && field.referenceTo[0] === owner && (!memberField || field.name === memberField)
   );
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   if (links[0].name.includes('__')) return { status: 'target-unknown' };

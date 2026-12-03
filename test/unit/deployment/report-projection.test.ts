@@ -24,7 +24,7 @@ function report(): TargetReportDescription {
   };
 }
 
-function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambiguous = false) {
+function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambiguous = false, missingMember = false) {
   return new SfTargetReferenceProvider({
     now: () => '2026-12-03T00:00:00.000Z',
     connect: async () => ({
@@ -47,8 +47,9 @@ function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambig
             fields: [
               { name: 'Id' },
               { name: 'NetworkId', relationshipName: 'Network', referenceTo: ['Network'] },
-              { name: 'MemberId', relationshipName: 'Member', referenceTo: ['User'] },
-              ...(ambiguous ? [{ name: 'OtherId', referenceTo: ['User'] }] : []),
+              { name: 'CreatedById', relationshipName: 'CreatedBy', referenceTo: ['User'] },
+              ...(missingMember ? [] : [{ name: 'MemberId', relationshipName: 'Member', referenceTo: ['User'] }]),
+              ...(ambiguous ? [{ name: 'MemberId', referenceTo: ['User'] }] : []),
             ],
           };
         return { name, fields: [{ name: 'Id' }, { name: 'Username' }, { name: 'DB_Region__c' }] };
@@ -59,6 +60,21 @@ function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambig
 const reference = 'ReportTypeColumn:Members:Network.NetworkMembers:Id';
 
 describe('Report junction projections', () => {
+  it('does not substitute CreatedById when the documented member field is unavailable', async () => {
+    const result = await resolver(async () => report(), false, true).resolve([reference], 'org', '67.0');
+    expect(result.observations[0].status).to.equal('target-unknown');
+  });
+
+  it('keeps unrecognized projection aliases ambiguous when multiple fields target User', async () => {
+    const metadata = report();
+    metadata.reportTypeMetadata.apiCustomReportTypeDetail.objects[1].entityApiName = 'Other-User';
+    metadata.reportTypeMetadata.categories[0].columns = {
+      'Other_User.Id': { entityColumnName: 'User.Id', fullyQualifiedName: 'Other_User.Id' },
+    };
+    const result = await resolver(async () => metadata).resolve([reference], 'org', '67.0');
+    expect(result.observations[0].status).to.equal('ambiguous');
+  });
+
   it('retains local custom fields behind joined report columns as execution prerequisites', async () => {
     const alias = 'ReportTypeColumn:Members:Network.NetworkMembers:DB_Region__c';
     const field = 'CustomField:User.DB_Region__c';

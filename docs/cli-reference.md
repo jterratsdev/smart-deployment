@@ -40,7 +40,9 @@ but any bound definitions included in the local plan remain execution prerequisi
 bindings keep the original reference unresolved. Report child joins require matching parent and
 child describe evidence. Joined columns also require matching Analytics report metadata; junction
 projections retain the intermediate foreign key and the exposed object's field. Multiple possible
-links to the exposed object remain ambiguous. Custom relationship paths and lookup traversals
+links to the exposed object remain ambiguous unless an exact documented junction mapping applies.
+The `NetworkMember-User` projection uses the observed `NetworkMember.MemberId` field; it never
+substitutes `CreatedById` if the member field is unavailable. Custom relationship paths and lookup traversals
 remain unresolved.
 
 Exact custom field names on a bound report table can resolve from the target schema. When the
