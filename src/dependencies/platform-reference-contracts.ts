@@ -66,6 +66,47 @@ const contracts: readonly PlatformReferenceContract[] = [
     reason:
       'Documented Experience Builder marker interface; site features and component compatibility remain separate checks.',
   },
+  ...['force:lightningQuickAction', 'lightning:actionOverride'].map(
+    (reference): PlatformReferenceContract => ({
+      reference,
+      resolver: 'salesforce-platform-contract',
+      source: 'https://developer.salesforce.com/docs/platform/aura-platform/guide/components-using-lex-s1.html',
+      reason:
+        'Documented action marker interface; action configuration and runtime compatibility remain separate checks.',
+    })
+  ),
+  {
+    reference: 'force:slds',
+    resolver: 'salesforce-platform-contract',
+    source: 'https://developer.salesforce.com/docs/platform/aura-platform/guide/apps-slds.html',
+    reason: 'Documented platform application base providing SLDS resources; not a local application bundle.',
+  },
+  {
+    reference: 'ltng:outApp',
+    resolver: 'salesforce-platform-contract',
+    source: 'https://developer.salesforce.com/docs/platform/lwc/guide/lightning-out-dependencies',
+    reason: 'Documented Lightning Out application base; declared custom dependencies remain prerequisites.',
+  },
+  {
+    reference: 'forceCommunity:navigationMenuBase',
+    resolver: 'salesforce-platform-contract',
+    source: `${documentationRoot}forceCommunity-navigation-menu-base.html`,
+    reason: 'Documented platform navigation base component; menu data and site compatibility remain separate checks.',
+  },
+  {
+    reference: 'forceCommunity:themeLayout',
+    resolver: 'salesforce-platform-contract',
+    source:
+      'https://developer.salesforce.com/docs/platform/communities-dev/guide/communities-dev-customize-theme-configure.html',
+    reason: 'Documented theme layout marker interface; custom theme components remain separate prerequisites.',
+  },
+  {
+    reference: 'forceCommunity:seoAssistant',
+    resolver: 'salesforce-platform-contract',
+    source:
+      'https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-experiencebundle.html',
+    reason: 'Documented built-in Aura site SEO component; SEO properties remain subject to native validation.',
+  },
   ...['flexipage:tab', 'flexipage:tabset', 'flexipage:richText', 'force:detailPanel', 'force:relatedListContainer'].map(
     (reference): PlatformReferenceContract => ({
       reference,

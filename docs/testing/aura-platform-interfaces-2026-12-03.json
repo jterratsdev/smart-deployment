@@ -1,0 +1,103 @@
+{
+  "apiVersion": "67.0",
+  "components": 4167,
+  "unresolvedBefore": 125,
+  "unresolvedAfter": 118,
+  "resolvedReferences": [
+    {
+      "reference": "forceCommunity:navigationMenuBase",
+      "consumers": ["AuraDefinitionBundle:verticalNav"],
+      "contract": {
+        "reference": "forceCommunity:navigationMenuBase",
+        "resolver": "salesforce-platform-contract",
+        "source": "https://developer.salesforce.com/docs/platform/lightning-component-reference/guide/forceCommunity-navigation-menu-base.html",
+        "reason": "Documented platform navigation base component; menu data and site compatibility remain separate checks."
+      }
+    },
+    {
+      "reference": "force:lightningQuickAction",
+      "consumers": [
+        "AuraDefinitionBundle:quickContact",
+        "AuraDefinitionBundle:SmartHomeCard",
+        "AuraDefinitionBundle:SmartHome"
+      ],
+      "contract": {
+        "reference": "force:lightningQuickAction",
+        "resolver": "salesforce-platform-contract",
+        "source": "https://developer.salesforce.com/docs/platform/aura-platform/guide/components-using-lex-s1.html",
+        "reason": "Documented action marker interface; action configuration and runtime compatibility remain separate checks."
+      }
+    },
+    {
+      "reference": "ltng:outApp",
+      "consumers": ["AuraDefinitionBundle:demoAdapterOut"],
+      "contract": {
+        "reference": "ltng:outApp",
+        "resolver": "salesforce-platform-contract",
+        "source": "https://developer.salesforce.com/docs/platform/lwc/guide/lightning-out-dependencies",
+        "reason": "Documented Lightning Out application base; declared custom dependencies remain prerequisites."
+      }
+    },
+    {
+      "reference": "forceCommunity:themeLayout",
+      "consumers": ["AuraDefinitionBundle:condensedThemeLayout"],
+      "contract": {
+        "reference": "forceCommunity:themeLayout",
+        "resolver": "salesforce-platform-contract",
+        "source": "https://developer.salesforce.com/docs/platform/communities-dev/guide/communities-dev-customize-theme-configure.html",
+        "reason": "Documented theme layout marker interface; custom theme components remain separate prerequisites."
+      }
+    },
+    {
+      "reference": "force:slds",
+      "consumers": ["AuraDefinitionBundle:TestApp"],
+      "contract": {
+        "reference": "force:slds",
+        "resolver": "salesforce-platform-contract",
+        "source": "https://developer.salesforce.com/docs/platform/aura-platform/guide/apps-slds.html",
+        "reason": "Documented platform application base providing SLDS resources; not a local application bundle."
+      }
+    },
+    {
+      "reference": "lightning:actionOverride",
+      "consumers": ["AuraDefinitionBundle:SpeakerForm"],
+      "contract": {
+        "reference": "lightning:actionOverride",
+        "resolver": "salesforce-platform-contract",
+        "source": "https://developer.salesforce.com/docs/platform/aura-platform/guide/components-using-lex-s1.html",
+        "reason": "Documented action marker interface; action configuration and runtime compatibility remain separate checks."
+      }
+    },
+    {
+      "reference": "forceCommunity:seoAssistant",
+      "consumers": [
+        "FlexiPage:cinepolis_poc_Topic_Detail",
+        "FlexiPage:cinepolis_poc_Topic_Catalog",
+        "FlexiPage:cinepolis_poc_Sfdc_Page",
+        "FlexiPage:cinepolis_poc_Search",
+        "FlexiPage:cinepolis_poc_Home",
+        "FlexiPage:cinepolis_poc_File_List",
+        "FlexiPage:cinepolis_poc_File_Detail",
+        "FlexiPage:cinepolis_poc_Error",
+        "FlexiPage:cinepolis_poc_Contact_Support"
+      ],
+      "contract": {
+        "reference": "forceCommunity:seoAssistant",
+        "resolver": "salesforce-platform-contract",
+        "source": "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-experiencebundle.html",
+        "reason": "Documented built-in Aura site SEO component; SEO properties remain subject to native validation."
+      }
+    }
+  ],
+  "validation": {
+    "red": "Two contract regressions failed before registration",
+    "focused": "23 passing",
+    "build": "source and test compilation passed",
+    "lint": "changed files clean"
+  },
+  "limitations": [
+    "Exact symbols only; runtime and feature compatibility still require native validation",
+    "Explicit aura:dependency in demoAdapterOut is not yet parsed; resolving its platform base does not complete that dependency chain",
+    "Full deployment incomplete; no org writes or push"
+  ]
+}
