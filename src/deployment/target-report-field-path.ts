@@ -4,6 +4,14 @@ export type ReportFieldBinding =
   | { status: 'target-present'; boundReferences: string[]; owners: string[] }
   | { status: 'target-unknown' | 'ambiguous' };
 
+// Activity is a metadata supertype; these Analytics columns belong to concrete records in the API.
+// https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-task.html
+const ACTIVITY_COLUMN_OWNERS = new Map<string, readonly string[]>([
+  ['Subject', ['Task', 'Event']],
+  ['Priority', ['Task']],
+  ['Status', ['Task']],
+]);
+
 export async function bindReportFieldPath(
   path: string | undefined,
   entityColumn: string | undefined,
@@ -11,7 +19,27 @@ export async function bindReportFieldPath(
 ): Promise<ReportFieldBinding> {
   if (!path || !/^[A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+$/.test(path) || !entityColumn) return { status: 'target-unknown' };
   const [owner, ...fields] = path.split('.');
+  if (owner === 'Activity' && fields.length === 1 && path === entityColumn && ACTIVITY_COLUMN_OWNERS.has(fields[0]))
+    return bindActivityColumn(fields[0], describe);
   return followFieldPath(owner, fields, entityColumn, describe);
+}
+
+async function bindActivityColumn(field: string, describe: TargetDescribe): Promise<ReportFieldBinding> {
+  const owners = ACTIVITY_COLUMN_OWNERS.get(field)!;
+  const bindings = await Promise.all(
+    owners.map((owner) => followFieldPath(owner, [field], `${owner}.${field}`, describe))
+  );
+  if (bindings.some((binding) => binding.status === 'ambiguous')) return { status: 'ambiguous' };
+  if (bindings.some((binding) => binding.status !== 'target-present')) return { status: 'target-unknown' };
+  return {
+    status: 'target-present',
+    owners: [...owners],
+    boundReferences: [
+      'CustomObject:Activity',
+      `CustomField:Activity.${field}`,
+      ...bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.boundReferences : [])),
+    ],
+  };
 }
 
 async function followFieldPath(

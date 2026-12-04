@@ -30,6 +30,46 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Analytics report field paths', () => {
+  it('binds Activity scalar columns to their concrete Task and Event fields', async () => {
+    const schema: TargetDescribe = async (name) => {
+      if (name === 'Task') return { name, fields: [{ name: 'Subject' }, { name: 'Priority' }, { name: 'Status' }] };
+      if (name === 'Event') return { name, fields: [{ name: 'Subject' }] };
+      return undefined;
+    };
+    const subject = await bindReportFieldPath('Activity.Subject', 'Activity.Subject', schema);
+    expect(subject.status).to.equal('target-present');
+    if (subject.status === 'target-present')
+      expect(subject.boundReferences).to.have.members([
+        'CustomObject:Activity',
+        'CustomField:Activity.Subject',
+        'CustomObject:Task',
+        'CustomField:Task.Subject',
+        'CustomObject:Event',
+        'CustomField:Event.Subject',
+      ]);
+    await Promise.all(
+      ['Priority', 'Status'].map(async (field) => {
+        const result = await bindReportFieldPath(`Activity.${field}`, `Activity.${field}`, schema);
+        expect(result.status).to.equal('target-present');
+        if (result.status === 'target-present')
+          expect(result.boundReferences).to.have.members([
+            'CustomObject:Activity',
+            `CustomField:Activity.${field}`,
+            'CustomObject:Task',
+            `CustomField:Task.${field}`,
+          ]);
+      })
+    );
+    const missing = await bindReportFieldPath('Activity.Subject', 'Activity.Subject', async (name) =>
+      name === 'Task' ? { name, fields: [{ name: 'Subject' }] } : undefined
+    );
+    expect(missing.status).to.equal('target-unknown');
+    const mismatch = await bindReportFieldPath('Activity.Subject', 'Task.Subject', schema);
+    expect(mismatch.status).to.equal('target-unknown');
+    const custom = await bindReportFieldPath('Activity.Custom__c', 'Activity.Custom__c', schema);
+    expect(custom.status).to.equal('target-unknown');
+  });
+
   it('binds an unnamed child relation only with a unique child entity and matching foreign key', async () => {
     await Promise.all(
       ['valid', 'multiple', 'wrong-parent', 'missing-child', 'named', 'wrong-entity'].map(async (mode) => {
