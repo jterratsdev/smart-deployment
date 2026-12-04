@@ -159,7 +159,10 @@ function extractEvents(cmpXml: string): string[] {
 /**
  * Determine component type from XML
  */
-function getComponentType(cmpXml: string): 'component' | 'application' | 'event' | 'interface' {
+function getComponentType(cmpXml: string): AuraComponentType {
+  if (cmpXml.includes('<aura:tokens')) {
+    return 'tokens';
+  }
   if (cmpXml.includes('<aura:application')) {
     return 'application';
   }

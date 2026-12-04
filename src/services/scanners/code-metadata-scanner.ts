@@ -158,7 +158,7 @@ export async function parseAuraComponent(
   context: ScannerContext
 ): Promise<MetadataComponent | undefined> {
   const componentName = path.basename(directoryPath);
-  const cmpFile = await selectBundleSource(directoryPath, ['cmp', 'app', 'intf', 'evt'], context);
+  const cmpFile = await selectBundleSource(directoryPath, ['cmp', 'app', 'intf', 'evt', 'tokens'], context);
   if (!cmpFile) {
     return undefined;
   }

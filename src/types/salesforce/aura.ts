@@ -27,7 +27,7 @@ export type AuraAccess = 'GLOBAL' | 'PUBLIC' | 'PRIVATE' | 'INTERNAL';
 /**
  * Aura component type
  */
-export type AuraComponentType = 'component' | 'application' | 'event' | 'interface';
+export type AuraComponentType = 'component' | 'application' | 'event' | 'interface' | 'tokens';
 
 /**
  * Aura event type

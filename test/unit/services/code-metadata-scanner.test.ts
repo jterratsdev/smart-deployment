@@ -114,6 +114,7 @@ describe('code-metadata-scanner', () => {
     ['app', parseAuraComponent],
     ['intf', parseAuraComponent],
     ['evt', parseAuraComponent],
+    ['tokens', parseAuraComponent],
     ['js', parseLwcComponent],
     ['ts', parseLwcComponent],
   ] as const) {
@@ -136,6 +137,30 @@ describe('code-metadata-scanner', () => {
       expect(errors).to.deep.equal([]);
     });
   }
+
+  it('inventories token bundles and preserves their local or external base', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'aura-token-bundles-'));
+    tempDirectories.push(root);
+    const cases = [
+      ['local', 'c:base', 'AuraDefinitionBundle:base'],
+      ['standard', 'forceCommunity:base', 'forceCommunity:base'],
+      ['external', 'vendor:base', 'vendor:base'],
+    ];
+    const results = await Promise.all(
+      cases.map(async ([name, base, expected]) => {
+        const directory = path.join(root, name);
+        await mkdir(directory);
+        const source = path.join(directory, `${name}.tokens`);
+        await writeFile(source, `<aura:tokens extends="${base}"><aura:token name="space" value="4px"/></aura:tokens>`);
+        const result = await parseAuraComponent(directory, createContext([]));
+        expect(result?.filePath).to.equal(source);
+        expect(result?.type).to.equal('AuraDefinitionBundle');
+        expect([...result!.dependencies]).to.deep.equal([expected]);
+        return result;
+      })
+    );
+    expect(results).to.have.length(3);
+  });
 
   it('inventories Aura interfaces and events and retains their dependency chain', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'aura-interface-chain-'));

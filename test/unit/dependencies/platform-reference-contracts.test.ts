@@ -5,6 +5,7 @@ import type { DependencyGraph } from '../../../src/types/dependency.js';
 
 const now = '2026-11-05T12:00:00.000Z';
 const supported = [
+  'forceCommunity:base',
   'force:hasRecordId',
   'force:hasSObjectName',
   'force:appHostable',
@@ -32,6 +33,9 @@ const supported = [
 describe('Exact Aura platform contracts', () => {
   it('resolves documented intrinsic symbols while preserving resource and unknown prerequisites', () => {
     const unresolved = [
+      'forceCommunity:baseCustom',
+      'vendor:base',
+      'AuraDefinitionBundle:base',
       'force:unknownInterface',
       'flexipage:unknownInterface',
       'ltng:unknown',

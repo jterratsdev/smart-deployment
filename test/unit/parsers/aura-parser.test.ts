@@ -3,6 +3,11 @@ import { describe, it } from 'mocha';
 import { parseAura } from '../../../src/parsers/aura-parser.js';
 
 describe('Aura Parser', () => {
+  it('identifies token declarations and retains their base dependency', () => {
+    const parsed = parseAura('defaultTokens', '<aura:tokens extends="forceCommunity:base"/>');
+    expect(parsed.componentType).to.equal('tokens');
+    expect(parsed.extendsComponent).to.equal('forceCommunity:base');
+  });
   describe('Declared resources', () => {
     it('extracts the Lightning Out resource and defaults only absent type attributes', () => {
       const result = parseAura(

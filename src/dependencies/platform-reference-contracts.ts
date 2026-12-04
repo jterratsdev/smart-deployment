@@ -18,6 +18,12 @@ export const RECORD_ID_PLATFORM_CONTRACT: PlatformReferenceContract = {
 const contracts: readonly PlatformReferenceContract[] = [
   RECORD_ID_PLATFORM_CONTRACT,
   {
+    reference: 'forceCommunity:base',
+    resolver: 'salesforce-platform-contract',
+    source: 'https://developer.salesforce.com/docs/platform/aura-platform/guide/tokens-standard-communities.html',
+    reason: 'Documented Experience Builder token base; token values and site compatibility remain separate checks.',
+  },
+  {
     reference: 'force:hasSObjectName',
     resolver: 'salesforce-platform-contract',
     source: `${documentationRoot}force-has-sobject-name.html`,
