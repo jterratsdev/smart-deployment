@@ -71,8 +71,11 @@ inventory does not prove endpoint availability or infer which Apex callouts use 
 `ContentAsset` inventory treats the `.asset` binary and `.asset-meta.xml` descriptor as one
 component. Both files must exist and be included; partial ignores are rejected. Single
 `Original` versions are supported, while version archives are rejected explicitly.
-Named network, workspace, email-template and insights-application relationships remain
-unresolved `ContentAssetLink` prerequisites. Source visibility and sharing flags are preserved.
+Network names retain exact `Network` prerequisites, including local definitions. Workspace,
+email-template and insights-application relationships retain `ContentAssetLink` prerequisites.
+Only the built-in `sfdc_asset_company_assets` workspace can resolve from an exact, unique target
+`ContentWorkspace.DeveloperName` match with a valid library ID. This proves identity, not link
+permissions or runtime access. Source visibility and sharing flags are preserved.
 
 `Group` and `PermissionSetGroup` definitions are included without changing their labels or
 configuration. Permission set groups retain dependencies on every declared `PermissionSet`

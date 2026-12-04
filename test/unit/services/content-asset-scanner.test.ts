@@ -50,12 +50,12 @@ describe('Content asset inventory', () => {
       .and.include('<members>Logo</members>');
   });
 
-  it('preserves unresolved network and library relationships instead of guessing metadata names', () => {
+  it('binds network identities while retaining unresolved library relationships', () => {
     const xml = definition(
       '<network><access>VIEWER</access><name>Site With Spaces</name></network><workspace><access>INFERRED</access><isManagingWorkspace>true</isManagingWorkspace><name>Company Assets</name></workspace>'
     ).replace('<language>', '<originNetwork>Site With Spaces</originNetwork><language>');
     expect([...parseContentAsset(xml)]).to.have.members([
-      'ContentAssetLink:network:Site%20With%20Spaces',
+      'Network:Site With Spaces',
       'ContentAssetLink:workspace:Company%20Assets',
     ]);
   });

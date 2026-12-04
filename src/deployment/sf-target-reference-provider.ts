@@ -8,6 +8,11 @@ import type {
   ReferenceResolutionReport,
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
+import {
+  createTargetAssetLibraryObserver,
+  type TargetAssetLibrary,
+  type TargetAssetLibraryLookup,
+} from './target-asset-library-observer.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
 import {
@@ -51,6 +56,7 @@ export type TargetReferenceConnection = {
   folderUser?: TargetFolderUserLookup;
   savedReport?: TargetSavedReportLookup;
   standardPermissionSet?: TargetStandardPermissionSetLookup;
+  assetLibrary?: TargetAssetLibraryLookup;
   tabs(): Promise<Array<{ name: string }>>;
   tabDefinitions?(): Promise<TabDefinitionResult>;
   quickActions?: TargetQuickActionLister;
@@ -70,6 +76,11 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
       return { orgId: identity.organization_id, principal: identity.user_id };
     },
     listMetadata: async (type) => connection.metadata.list([{ type }], apiVersion),
+    assetLibrary: async () =>
+      connection
+        .sobject('ContentWorkspace')
+        .find<TargetAssetLibrary>({ DeveloperName: 'sfdc_asset_company_assets' }, ['Id', 'DeveloperName'])
+        .limit(2),
     standardPermissionSet: async (name, namespace) =>
       connection
         .sobject('PermissionSet')
@@ -209,6 +220,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     target: ReferenceTargetContext
   ): Promise<ReferenceResolution[]> {
     const observeMetadata = createTargetMetadataObserver(connection.listMetadata?.bind(connection));
+    const observeAssetLibrary = createTargetAssetLibraryObserver(connection.assetLibrary?.bind(connection));
     const observeStandardPermissionSet = createTargetStandardPermissionSetObserver(
       connection.standardPermissionSet?.bind(connection)
     );
@@ -259,6 +271,11 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         return observeStandardPermissionSet(
           query.reference,
           this.evidence(target, 'SOQL:PermissionSet by exact Name and NamespacePrefix')
+        );
+      if (query.kind === 'ContentAssetLink')
+        return observeAssetLibrary(
+          query.reference,
+          this.evidence(target, 'SOQL:ContentWorkspace by exact DeveloperName')
         );
       if (query.kind === 'CustomTab') return this.tabObservation(query, await tabs, target, await tabDefinitions);
       if (query.kind === 'QuickAction')

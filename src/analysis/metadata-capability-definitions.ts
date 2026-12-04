@@ -62,7 +62,7 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
       'Single Original versions, labels, language and access flags are validated; version archives are unsupported.'
     ),
     dependencies: partial(
-      'Organization links are retained in source; named network, library and other links remain explicit unresolved references.'
+      'Network identities retain local prerequisites. The built-in asset library resolves through exact target DeveloperName and ID; other named links remain unresolved.'
     ),
     ordering: partial(
       'Unverified ContentAssetLink references block placement; inventory does not prove target sharing readiness.'

@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { extractSingleXmlRoot, normalizeArray } from './parser-utils.js';
+import { assertNoIdentitySeparators, extractSingleXmlRoot, normalizeArray } from './parser-utils.js';
 
 type AssetLink = { access?: string; name?: string; isManagingWorkspace?: string };
 type AssetDefinition = {
@@ -53,5 +53,9 @@ function validateBoolean(value: string): void {
 
 function assetLinkReference(kind: string, name: string | undefined): string {
   if (!nonempty(name)) throw new Error('ContentAsset relationship requires an exact target name');
+  if (kind === 'network') {
+    assertNoIdentitySeparators(name, 'ContentAsset network');
+    return `Network:${name}`;
+  }
   return `ContentAssetLink:${kind}:${encodeURIComponent(name)}`;
 }

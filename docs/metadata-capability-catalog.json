@@ -1053,7 +1053,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Organization links are retained in source; named network, library and other links remain explicit unresolved references."
+              "detail": "Network identities retain local prerequisites. The built-in asset library resolves through exact target DeveloperName and ID; other named links remain unresolved."
             }
           ]
         },
