@@ -6,12 +6,13 @@ export type ReportFieldBinding =
 
 // Activity is a metadata supertype; these Analytics columns belong to concrete records in the API.
 // https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-task.html
-const ACTIVITY_COLUMN_OWNERS = new Map<string, readonly string[]>([
-  ['Subject', ['Task', 'Event']],
-  ['ActivityDate', ['Task', 'Event']],
-  ['Priority', ['Task']],
-  ['Status', ['Task']],
-  ['Owner.Name', ['Task', 'Event']],
+const ACTIVITY_COLUMNS = new Map<string, { owners: readonly string[]; field: string }>([
+  ['Subject', { owners: ['Task', 'Event'], field: 'Subject' }],
+  ['ActivityDate', { owners: ['Task', 'Event'], field: 'ActivityDate' }],
+  ['ActivityType', { owners: ['Task', 'Event'], field: 'Type' }],
+  ['Priority', { owners: ['Task'], field: 'Priority' }],
+  ['Status', { owners: ['Task'], field: 'Status' }],
+  ['Owner.Name', { owners: ['Task', 'Event'], field: 'Owner.Name' }],
 ]);
 
 const PARTNER_TITLE_OBJECTS = new Set(['PartnerMarketingBudget', 'PartnerFundRequest', 'PartnerFundClaim']);
@@ -32,16 +33,21 @@ export async function bindReportFieldPath(
   const [owner, ...fields] = path.split('.');
   const fieldPath = fields.join('.');
   const activityEntity = fieldPath === 'Owner.Name' ? fieldPath : path;
-  if (owner === 'Activity' && activityEntity === entityColumn && ACTIVITY_COLUMN_OWNERS.has(fieldPath))
+  if (owner === 'Activity' && activityEntity === entityColumn && ACTIVITY_COLUMNS.has(fieldPath))
     return bindActivityColumn(fieldPath, describe);
   return followFieldPath(owner, fields, entityColumn, describe);
 }
 
 async function bindActivityColumn(field: string, describe: TargetDescribe): Promise<ReportFieldBinding> {
-  const owners = ACTIVITY_COLUMN_OWNERS.get(field)!;
+  const { owners, field: concreteField } = ACTIVITY_COLUMNS.get(field)!;
   const bindings = await Promise.all(
     owners.map((owner) =>
-      followFieldPath(owner, field.split('.'), field === 'Owner.Name' ? field : `${owner}.${field}`, describe)
+      followFieldPath(
+        owner,
+        concreteField.split('.'),
+        concreteField === 'Owner.Name' ? concreteField : `${owner}.${concreteField}`,
+        describe
+      )
     )
   );
   if (bindings.some((binding) => binding.status === 'ambiguous')) return { status: 'ambiguous' };
