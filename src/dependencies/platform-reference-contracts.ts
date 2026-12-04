@@ -17,6 +17,16 @@ export const RECORD_ID_PLATFORM_CONTRACT: PlatformReferenceContract = {
 /** Exact framework symbols only. Feature-specific namespaces require separate evidence. */
 const contracts: readonly PlatformReferenceContract[] = [
   RECORD_ID_PLATFORM_CONTRACT,
+  ...['lightningsnapin:prechatUI', 'lightningsnapin:prechatAPI'].map(
+    (reference): PlatformReferenceContract => ({
+      reference,
+      resolver: 'salesforce-platform-contract',
+      source:
+        'https://developer.salesforce.com/docs/service/embedded-services-web-dev-guide/guide/snapins-web-lightning-components-prechat.html',
+      reason:
+        'Documented Embedded Service pre-chat interface or API component; chat setup, field configuration and runtime availability remain separate prerequisites.',
+    })
+  ),
   {
     reference: 'forceCommunity:base',
     resolver: 'salesforce-platform-contract',

@@ -5,6 +5,8 @@ import type { DependencyGraph } from '../../../src/types/dependency.js';
 
 const now = '2026-11-05T12:00:00.000Z';
 const supported = [
+  'lightningsnapin:prechatUI',
+  'lightningsnapin:prechatAPI',
   'forceCommunity:base',
   'force:hasRecordId',
   'force:hasSObjectName',
@@ -33,6 +35,11 @@ const supported = [
 describe('Exact Aura platform contracts', () => {
   it('resolves documented intrinsic symbols while preserving resource and unknown prerequisites', () => {
     const unresolved = [
+      'lightningsnapin:prechatUi',
+      'lightningsnapin:prechatAPICustom',
+      'lightningsnapin:unknownComponent',
+      'vendor:prechatAPI',
+      'AuraDefinitionBundle:prechatAPI',
       'forceCommunity:baseCustom',
       'vendor:base',
       'AuraDefinitionBundle:base',
@@ -65,6 +72,22 @@ describe('Exact Aura platform contracts', () => {
     ]);
     const result = buildExecutionProjection(graph, resolvePlatformReferences(['ltng:require'], '68.0', now));
     expect(result.graph.get('AuraDefinitionBundle:Card')!.has('ltng:require')).to.equal(true);
+  });
+
+  it('keeps chat configuration and local bundle prerequisites when recognizing pre-chat platform symbols', () => {
+    const symbols = ['lightningsnapin:prechatUI', 'lightningsnapin:prechatAPI'];
+    const prerequisites = [
+      'EmbeddedServiceConfig:Chat',
+      'CustomField:Contact.Required__c',
+      'AuraDefinitionBundle:CustomInput',
+    ];
+    const graph: DependencyGraph = new Map([['AuraDefinitionBundle:PreChat', new Set([...symbols, ...prerequisites])]]);
+    const result = buildExecutionProjection(
+      graph,
+      resolvePlatformReferences([...symbols, ...prerequisites], '67.0', now)
+    );
+    expect([...result.graph.get('AuraDefinitionBundle:PreChat')!]).to.deep.equal(prerequisites);
+    expect([...graph.get('AuraDefinitionBundle:PreChat')!]).to.deep.equal([...symbols, ...prerequisites]);
   });
 
   it('does not satisfy record-page field or action dependencies by recognizing a standard panel', () => {
