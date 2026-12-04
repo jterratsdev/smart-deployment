@@ -2,12 +2,12 @@ import type { MetadataComponent, MetadataDependencyReference } from '../../types
 
 const LOCAL_REFERENCE_PREFIX = 'LightningComponent:';
 
-export function flexiPageComponentReference(name: string): string {
+export function localComponentReference(name: string): string {
   return name.includes(':') && !name.startsWith('c:') ? name : `${LOCAL_REFERENCE_PREFIX}${name}`;
 }
 
 /** Resolve against scanned source, so ignored files never become positive inventory evidence. */
-export function resolveFlexiPageComponentReferences(components: readonly MetadataComponent[]): MetadataComponent[] {
+export function resolveLocalComponentReferences(components: readonly MetadataComponent[]): MetadataComponent[] {
   const inventory = new Map<string, Set<string>>();
   for (const component of components) {
     if (component.type !== 'AuraDefinitionBundle' && component.type !== 'LightningComponentBundle') continue;
@@ -15,7 +15,7 @@ export function resolveFlexiPageComponentReferences(components: readonly Metadat
     inventory.get(component.name)!.add(`${component.type}:${component.name}`);
   }
   return components.map((component) => {
-    if (component.type !== 'FlexiPage') return component;
+    if (component.type !== 'FlexiPage' && component.type !== 'AuraDefinitionBundle') return component;
     const details = completeDependencyDetails(component);
     const resolved = details.map((detail) => resolveReference(detail, inventory));
     return {
@@ -49,7 +49,7 @@ function resolveReference(
     return {
       ...detail,
       nodeId: candidates[0],
-      reason: resolutionReason(detail, `FlexiPage component ${raw} resolved against local bundle inventory.`),
+      reason: resolutionReason(detail, `Component ${raw} resolved against local bundle inventory.`),
     };
   }
   return {
@@ -57,8 +57,8 @@ function resolveReference(
     reason: resolutionReason(
       detail,
       candidates.length
-        ? `FlexiPage component ${raw} is ambiguous: both Aura and LWC definitions exist in scanned source.`
-        : `FlexiPage component ${raw} has no Aura or LWC definition in scanned source.`
+        ? `Component ${raw} is ambiguous: both Aura and LWC definitions exist in scanned source.`
+        : `Component ${raw} has no Aura or LWC definition in scanned source.`
     ),
   };
 }

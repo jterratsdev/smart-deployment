@@ -6,7 +6,7 @@ import { parseLayout } from '../../parsers/layout-parser.js';
 import { parseVisualforce } from '../../parsers/visualforce-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { classicUserMergeReferences } from './email-merge-reference-resolver.js';
-import { flexiPageComponentReference } from './flexipage-reference-resolver.js';
+import { localComponentReference } from './local-component-reference-resolver.js';
 import {
   layoutButtonReference,
   layoutFieldReference,
@@ -79,7 +79,7 @@ export async function parseFlexiPageComponent(filePath: string): Promise<Metadat
   const parsed = await parseFlexiPage(filePath, flexipageName);
 
   const deps = new Set<string>();
-  addAll(deps, parsed.componentReferences.map(flexiPageComponentReference));
+  addAll(deps, parsed.componentReferences.map(localComponentReference));
   const reasons = new Map<string, string>();
   for (const reference of parsed.fieldReferences) {
     const nodeId =
@@ -102,7 +102,7 @@ export async function parseFlexiPageComponent(filePath: string): Promise<Metadat
       nodeId,
       kind: 'hard',
       source: 'parser',
-      ...(parsed.componentReferences.some((reference) => flexiPageComponentReference(reference) === nodeId)
+      ...(parsed.componentReferences.some((reference) => localComponentReference(reference) === nodeId)
         ? { relation: 'page-component' as const }
         : {}),
       reason: reasons.get(nodeId) ?? 'Declared FlexiPage dependency',

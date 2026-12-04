@@ -312,7 +312,7 @@ private class ServiceValidationSpec {
     expect([...result!.dependencies]).not.to.include('ApexClass:MockException');
   });
 
-  it('preserves platform Aura references and normalizes local bundle names once', async () => {
+  it('preserves platform Aura references and leaves local child types for inventory resolution', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'aura-identities-'));
     tempDirectories.push(root);
     const bundle = path.join(root, 'Parent');
@@ -324,7 +324,7 @@ private class ServiceValidationSpec {
     const result = await parseAuraComponent(bundle, createContext([]));
     expect([...result!.dependencies]).to.include.members([
       'ApexClass:Service',
-      'AuraDefinitionBundle:Child',
+      'LightningComponent:c:Child',
       'force:hasRecordId',
     ]);
     expect([...result!.dependencies]).not.to.include('c:c:Child');

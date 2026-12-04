@@ -10,6 +10,7 @@ import { getLogger } from '../../utils/logger.js';
 import { buildApexDependencyDetails } from './apex-reference-resolver.js';
 import { auraDeclarationReferences } from './aura-declaration-resolver.js';
 import { bindInheritedApexTypes } from './apex-inherited-type-resolver.js';
+import { localComponentReference } from './local-component-reference-resolver.js';
 
 const logger = getLogger('CodeMetadataScanner');
 
@@ -177,7 +178,7 @@ export async function parseAuraComponent(
     parsed.implementsInterfaces.forEach((implementedInterface) =>
       dependencies.add(auraReference(implementedInterface))
     );
-    parsed.childComponents.forEach((childComponent) => dependencies.add(auraReference(childComponent)));
+    parsed.childComponents.forEach((childComponent) => dependencies.add(localComponentReference(childComponent)));
     parsed.events.forEach((event) => dependencies.add(auraReference(event)));
     parsed.declaredDependencies
       .flatMap((declaration) => auraDeclarationReferences(componentName, declaration))

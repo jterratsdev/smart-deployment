@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect } from 'chai';
 import { afterEach, describe, it } from 'mocha';
 import { parseFlexiPageComponent } from '../../../src/services/scanners/experience-metadata-scanner.js';
-import { resolveFlexiPageComponentReferences } from '../../../src/services/scanners/flexipage-reference-resolver.js';
+import { resolveLocalComponentReferences } from '../../../src/services/scanners/local-component-reference-resolver.js';
 import type { MetadataComponent } from '../../../src/types/metadata.js';
 
 describe('FlexiPage reference identities', () => {
@@ -40,7 +40,7 @@ describe('FlexiPage reference identities', () => {
 
   it('uses scanned inventory for lowercase Aura and uppercase LWC instead of casing', async () => {
     const original = await page(component('c:accDisplay') + component('UpperWidget'));
-    const [resolved] = resolveFlexiPageComponentReferences([
+    const [resolved] = resolveLocalComponentReferences([
       original,
       bundle('AuraDefinitionBundle', 'accDisplay'),
       bundle('LightningComponentBundle', 'UpperWidget'),
@@ -58,7 +58,7 @@ describe('FlexiPage reference identities', () => {
 
   it('keeps ambiguous and missing local references unresolved with reasons', async () => {
     const original = await page(component('c:duplicate') + component('c:absent'));
-    const [resolved] = resolveFlexiPageComponentReferences([
+    const [resolved] = resolveLocalComponentReferences([
       original,
       bundle('AuraDefinitionBundle', 'duplicate'),
       bundle('LightningComponentBundle', 'duplicate'),
@@ -83,7 +83,7 @@ describe('FlexiPage reference identities', () => {
         reason: 'Reviewed component reference.',
       },
     ];
-    const [resolved] = resolveFlexiPageComponentReferences([original, bundle('AuraDefinitionBundle', 'card')]);
+    const [resolved] = resolveLocalComponentReferences([original, bundle('AuraDefinitionBundle', 'card')]);
     expect([...resolved.dependencies]).to.have.members(['AuraDefinitionBundle:card', 'CustomObject:Account']);
     expect(resolved.dependencyDetails!.find((detail) => detail.nodeId === 'CustomObject:Account')).to.include({
       kind: 'hard',
@@ -105,7 +105,7 @@ describe('FlexiPage reference identities', () => {
       'runtime_sales_activities:activityPanel',
     ];
     const original = await page(names.map(component).join(''));
-    const [resolved] = resolveFlexiPageComponentReferences([original, bundle('LightningComponentBundle', 'widget')]);
+    const [resolved] = resolveLocalComponentReferences([original, bundle('LightningComponentBundle', 'widget')]);
     expect([...resolved.dependencies]).to.have.members(names);
   });
 

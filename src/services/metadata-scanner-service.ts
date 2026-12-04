@@ -58,7 +58,7 @@ import {
   addLocalSharingPrincipalDependencies,
 } from './scanners/security-metadata-scanner.js';
 import { scanAdditionalMetadata } from './scanners/additional-metadata-scanner.js';
-import { resolveFlexiPageComponentReferences } from './scanners/flexipage-reference-resolver.js';
+import { resolveLocalComponentReferences } from './scanners/local-component-reference-resolver.js';
 import { resolveLocalReportColumns } from './scanners/report-column-reference-resolver.js';
 
 const logger = getLogger('MetadataScannerService');
@@ -150,7 +150,7 @@ export class MetadataScannerService {
       warnings,
       schemaObjectNames
     );
-    const components = resolveLocalReportColumns(resolveFlexiPageComponentReferences(scannedComponents));
+    const components = resolveLocalReportColumns(resolveLocalComponentReferences(scannedComponents));
 
     // Build dependency graph
     const graphBuilder = new DependencyGraphBuilder();
