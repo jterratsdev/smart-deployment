@@ -28,7 +28,8 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
 
   const deps = new Set<string>();
   const optionalDependencies = new Set<string>();
-  deps.add(`CustomObject:${owner}`);
+  // Global is the publisher layout context, not a deployable sObject.
+  if (owner !== 'Global') deps.add(`CustomObject:${owner}`);
   for (const reference of parsed.fieldReferences) {
     const dependency = layoutFieldReference(owner, reference);
     if (dependency) deps.add(dependency);

@@ -63,6 +63,23 @@ describe('experience-metadata-scanner helpers', () => {
     expect([...component!.optionalDependencies!]).to.have.members(buttons);
   });
 
+  it('retains global publisher actions without inventing a Global object prerequisite', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'layout-global-publisher-'));
+    tempDirectories.push(root);
+    const file = path.join(root, 'Global-Global Layout.layout-meta.xml');
+    await writeFile(
+      file,
+      `<Layout><platformActionList><actionListContext>Global</actionListContext>
+        <platformActionListItems><actionType>QuickAction</actionType><actionName>New_Battle_Station</actionName></platformActionListItems>
+      </platformActionList><quickActionList><quickActionListItems>
+        <quickActionName>NewContact</quickActionName>
+      </quickActionListItems></quickActionList></Layout>`
+    );
+    const component = await parseLayoutComponent(file);
+    expect(component!.name).to.equal('Global-Global Layout');
+    expect([...component!.dependencies]).to.have.members(['QuickAction:New_Battle_Station', 'QuickAction:NewContact']);
+  });
+
   it('keeps a button in an unknown action context unresolved', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-button-context-'));
     tempDirectories.push(root);
@@ -116,15 +133,17 @@ describe('experience-metadata-scanner helpers', () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-unknown-owner-'));
     tempDirectories.push(root);
     await Promise.all(
-      ['UserAlt__c', 'OtherNamedLayout', 'CaseClose__c', 'LiveChatTranscriptUnknown'].map(async (owner) => {
-        const file = path.join(root, `${owner}-Details.layout-meta.xml`);
-        await writeFile(
-          file,
-          '<Layout><layoutSections><layoutColumns><layoutItems><field>Name</field></layoutItems></layoutColumns></layoutSections></Layout>'
-        );
-        const layout = await parseLayoutComponent(file);
-        expect([...layout!.dependencies]).to.have.members([`CustomObject:${owner}`, `CustomField:${owner}.Name`]);
-      })
+      ['UserAlt__c', 'OtherNamedLayout', 'CaseClose__c', 'LiveChatTranscriptUnknown', 'Global__c'].map(
+        async (owner) => {
+          const file = path.join(root, `${owner}-Details.layout-meta.xml`);
+          await writeFile(
+            file,
+            '<Layout><layoutSections><layoutColumns><layoutItems><field>Name</field></layoutItems></layoutColumns></layoutSections></Layout>'
+          );
+          const layout = await parseLayoutComponent(file);
+          expect([...layout!.dependencies]).to.have.members([`CustomObject:${owner}`, `CustomField:${owner}.Name`]);
+        }
+      )
     );
   });
 
