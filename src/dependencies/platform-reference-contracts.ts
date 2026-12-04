@@ -17,6 +17,16 @@ export const RECORD_ID_PLATFORM_CONTRACT: PlatformReferenceContract = {
 /** Exact framework symbols only. Feature-specific namespaces require separate evidence. */
 const contracts: readonly PlatformReferenceContract[] = [
   RECORD_ID_PLATFORM_CONTRACT,
+  ...['site:previewAsAdmin', 'site:googleAnalyticsTracking'].map(
+    (symbol): PlatformReferenceContract => ({
+      reference: `VisualforceComponent:${symbol}`,
+      resolver: 'salesforce-platform-contract',
+      source:
+        'https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-compref.html',
+      reason:
+        'Documented standard Visualforce Sites component; site enablement, analytics configuration and runtime behavior remain separate checks.',
+    })
+  ),
   ...['lightningsnapin:prechatUI', 'lightningsnapin:prechatAPI'].map(
     (reference): PlatformReferenceContract => ({
       reference,
