@@ -4683,41 +4683,41 @@
       "vendorType": "ListView",
       "canonicalType": "ListView",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type ListView."
-            }
-          ]
-        },
-        "parsing": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type ListView."
-            }
-          ]
-        },
-        "dependencies": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type ListView."
-            }
-          ]
-        },
-        "ordering": {
           "status": "proven",
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "ListView is present in DEPLOYMENT_ORDER."
+              "detail": "Inventories object-qualified decomposed list views, including standard-object views."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Checks identity and required envelope; filter operators and runtime visibility remain native-validated."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Preserves object, custom fields, queues and named sharing principals. Display aliases and unsupported sharing identities remain unresolved references."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Hard edges preserve declared prerequisites; unresolved display aliases block dependent views and pages."
             }
           ]
         },
@@ -4726,16 +4726,16 @@
           "evidence": [
             {
               "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "detail": "Preserves retrieved filters, sharing and queue configuration without rewriting."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type ListView."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Tests cover namespaced fields, display aliases, principals, ignores, malformed input and exact manifest members."
             }
           ]
         }

@@ -11,6 +11,7 @@ import { getLogger } from '../../utils/logger.js';
 import { scanDigitalExperiences } from './digital-experience-scanner.js';
 import { buildScannerError, findFiles } from './scanner-runtime.js';
 import { scanUiDefinitions } from './ui-definition-scanner.js';
+import { scanListViews } from './list-view-scanner.js';
 import { scanPolicyMetadata } from './policy-metadata-scanner.js';
 import { scanModerationMetadata } from './moderation-scanner.js';
 import { scanObjectTranslations } from './object-translation-scanner.js';
@@ -159,6 +160,7 @@ export async function scanAdditionalMetadata(
   );
 
   const uiComponents = await scanUiDefinitions(packagePath, errors, shouldIgnore);
+  const listViews = await scanListViews(packagePath, errors, shouldIgnore);
   const policyComponents = await scanPolicyMetadata(packagePath, errors, shouldIgnore);
   const moderation = await scanModerationMetadata(packagePath, errors, shouldIgnore);
   const translations = await scanObjectTranslations(packagePath, errors, shouldIgnore);
@@ -172,6 +174,7 @@ export async function scanAdditionalMetadata(
     ...fileComponents.flat(),
     ...digitalExperiences,
     ...uiComponents,
+    ...listViews,
     ...policyComponents,
     ...moderation,
     ...translations,

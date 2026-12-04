@@ -66,7 +66,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | KeywordList | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | Layout | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | LightningComponentBundle | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
-| ListView | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| ListView | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | MatchingRules | 67.0 | metadata-api | proven | proven | partial | partial | absent | proven |
 | MessagingChannel | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | MilestoneType | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |

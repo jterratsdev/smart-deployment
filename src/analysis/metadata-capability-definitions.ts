@@ -54,6 +54,22 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('ListView', 'ListView', 'C1', '61.0', {
+    discovery: proven('Inventories object-qualified decomposed list views, including standard-object views.'),
+    parsing: partial(
+      'Checks identity and required envelope; filter operators and runtime visibility remain native-validated.'
+    ),
+    dependencies: partial(
+      'Preserves object, custom fields, queues and named sharing principals. Display aliases and unsupported sharing identities remain unresolved references.'
+    ),
+    ordering: partial(
+      'Hard edges preserve declared prerequisites; unresolved display aliases block dependent views and pages.'
+    ),
+    lifecycle: notApplicable('Preserves retrieved filters, sharing and queue configuration without rewriting.'),
+    fixtures: proven(
+      'Tests cover namespaced fields, display aliases, principals, ignores, malformed input and exact manifest members.'
+    ),
+  }),
   ...(['KeywordList', 'UserCriteria', 'ModerationRule'] as const).map((type) =>
     metadataDefinition(type, type, 'C1', '61.0', {
       discovery: proven('Inventories exact site-qualified moderation and userCriteria source identities.'),

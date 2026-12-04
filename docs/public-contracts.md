@@ -47,6 +47,13 @@ component does not prove that its configured list view exists or that its
 properties are compatible with the target. List views require independent
 inventory or target evidence; an object definition alone is insufficient.
 
+Decomposed ListView inventory preserves explicit custom-field, queue, group and
+role prerequisites. Display-field tokens remain `ListViewField:<object>:<token>`
+references until independently bound to schema; they are not guessed from labels
+or uppercased aliases. Unsupported sharing identities remain
+`ListViewSharing:<scope>:<principal>`. Inventory and manifest inclusion do not
+establish deployment readiness while these references are unresolved.
+
 Before a 2.0 candidate: freeze schemas for every automation-facing command, document
 all exit codes, exercise representative 1.x consumers, run clean installation and
 upgrade/rollback on each supported runtime, verify authorized disposable-org
