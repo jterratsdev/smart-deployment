@@ -63,6 +63,10 @@ and disabled settings retain an object dependency; the plugin preserves their va
 configuration. Permission set groups retain dependencies on every declared `PermissionSet`
 and `MutingPermissionSet`. User memberships and assignments are outside this metadata inventory;
 a retrieved permission set group status does not prove current target recalculation readiness.
+External standard permission sets can be resolved by an exact target `PermissionSet` query
+when the name and namespace match, `Type` is `Standard`, and `IsOwnedByProfile` is false.
+Ambiguous or unavailable results remain unresolved. This lookup does not read or change
+assignments, and local permission set definitions remain deployment prerequisites.
 
 `ExperienceBundle` inventory includes each `.site-meta.xml` descriptor and its resource
 directory as one component. Missing companions, malformed JSON, duplicate resource identities,

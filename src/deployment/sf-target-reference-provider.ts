@@ -11,6 +11,11 @@ import type {
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
 import {
+  createTargetStandardPermissionSetObserver,
+  type TargetStandardPermissionSet,
+  type TargetStandardPermissionSetLookup,
+} from './target-standard-permission-set-observer.js';
+import {
   createTargetDashboardColumnObserver,
   type TargetSavedReport,
   type TargetSavedReportLookup,
@@ -45,6 +50,7 @@ export type TargetReferenceConnection = {
   reportSchema?: TargetReportSchemaDescribe;
   folderUser?: TargetFolderUserLookup;
   savedReport?: TargetSavedReportLookup;
+  standardPermissionSet?: TargetStandardPermissionSetLookup;
   tabs(): Promise<Array<{ name: string }>>;
   tabDefinitions?(): Promise<TabDefinitionResult>;
   quickActions?: TargetQuickActionLister;
@@ -64,6 +70,16 @@ async function connect(targetOrg: string, apiVersion: string): Promise<TargetRef
       return { orgId: identity.organization_id, principal: identity.user_id };
     },
     listMetadata: async (type) => connection.metadata.list([{ type }], apiVersion),
+    standardPermissionSet: async (name, namespace) =>
+      connection
+        .sobject('PermissionSet')
+        .find<TargetStandardPermissionSet>({ Name: name, NamespacePrefix: namespace, IsOwnedByProfile: false }, [
+          'Name',
+          'NamespacePrefix',
+          'IsOwnedByProfile',
+          'Type',
+        ])
+        .limit(2),
     describe: async (objectName) => connection.describe(objectName),
     reportDescribe: async (name) =>
       connection.request<TargetReportDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}__c`),
@@ -193,6 +209,9 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     target: ReferenceTargetContext
   ): Promise<ReferenceResolution[]> {
     const observeMetadata = createTargetMetadataObserver(connection.listMetadata?.bind(connection));
+    const observeStandardPermissionSet = createTargetStandardPermissionSetObserver(
+      connection.standardPermissionSet?.bind(connection)
+    );
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
     const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
@@ -235,6 +254,11 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
           query.kind,
           query.name,
           this.evidence(target, `MetadataAPI:listMetadata:${query.kind}`)
+        );
+      if (query.kind === 'PermissionSet')
+        return observeStandardPermissionSet(
+          query.reference,
+          this.evidence(target, 'SOQL:PermissionSet by exact Name and NamespacePrefix')
         );
       if (query.kind === 'CustomTab') return this.tabObservation(query, await tabs, target, await tabDefinitions);
       if (query.kind === 'QuickAction')
