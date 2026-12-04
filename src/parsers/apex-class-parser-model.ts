@@ -18,6 +18,7 @@ export type ApexDependencyType =
  * Represents a dependency found in an Apex class
  */
 export type ApexDependency = {
+  inheritedTypeOwner?: string;
   type: ApexDependencyType;
   className: string;
   lineNumber?: number;

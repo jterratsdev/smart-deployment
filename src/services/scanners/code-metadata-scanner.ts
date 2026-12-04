@@ -9,6 +9,7 @@ import type { MetadataComponent } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
 import { buildApexDependencyDetails } from './apex-reference-resolver.js';
 import { auraDeclarationReferences } from './aura-declaration-resolver.js';
+import { bindInheritedApexTypes } from './apex-inherited-type-resolver.js';
 
 const logger = getLogger('CodeMetadataScanner');
 
@@ -43,9 +44,13 @@ export async function parseApexClassComponent(
   try {
     const content = await context.readFile(filePath, 'utf-8');
     const parsed = parseApexClass(filePath, content);
+    const boundDependencies = await bindInheritedApexTypes(filePath, parsed.dependencies, context, [
+      parsed.className,
+      ...parsed.innerClasses,
+    ]);
     const declaredDependencyDetails = await buildApexDependencyDetails(
       filePath,
-      parsed.dependencies,
+      boundDependencies,
       context.fileExists,
       context.schemaObjectNames
     );

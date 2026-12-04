@@ -1,6 +1,31 @@
 type SourceRange = { start: number; end: number };
-type Block = SourceRange & { isTypeBody: boolean; isSetter: boolean; typeName?: string; extendsName?: string };
-export type ApexVariableBinding = SourceRange & { name: string; typeName?: string; isInheritableField?: boolean };
+type Block = SourceRange & {
+  isTypeBody: boolean;
+  isSetter: boolean;
+  typeName?: string;
+  extendsName?: string;
+  access?: string;
+};
+export type ApexVariableBinding = SourceRange & {
+  name: string;
+  typeName?: string;
+  isInheritableField?: boolean;
+  inheritedTypeOwner?: string;
+};
+
+export function collectApexTypeScopes(
+  code: string
+): Array<SourceRange & { name: string; parent?: string; access?: string }> {
+  return blocks(maskInlineQueries(maskApexStrings(code)))
+    .filter((block) => block.typeName !== undefined)
+    .map((block) => ({
+      start: block.start,
+      end: block.end,
+      name: block.typeName!,
+      parent: block.extendsName,
+      access: block.access,
+    }));
+}
 
 export function maskApexStrings(code: string): string {
   return code.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, (literal) => literal.replace(/[^\n]/g, ' '));
@@ -50,6 +75,7 @@ function blocks(code: string): Block[] {
       isSetter: /\bset\s*$/i.test(prefix),
       typeName: declaration?.[1],
       extendsName: declaration?.[2],
+      access: prefix.match(/\b(public|global|private|protected)\b/i)?.[1].toLowerCase(),
     };
   });
 }
@@ -189,15 +215,30 @@ export function collectVariableBindings(code: string): ApexVariableBinding[] {
     if (NON_TYPES.has(match[1].toLowerCase())) continue;
     const scope = bindingScope(match.index, masked, scopes, parentheses);
     if (scope) {
+      const inheritedTypeOwner = scopes.find(
+        (block) => block.isTypeBody && block.start < match.index && match.index < block.end
+      )?.extendsName;
       const previousDelimiter = Math.max(...[';', '{', '}'].map((token) => masked.lastIndexOf(token, match.index - 1)));
       const isInheritableField =
         scopes.some((block) => block.isTypeBody && block.start === scope.start) &&
         /\b(?:protected|public|global)\b/i.test(masked.slice(previousDelimiter + 1, match.index));
-      result.push({ ...scope, name: match[2].toLowerCase(), typeName: match[1], isInheritableField });
+      result.push({
+        ...scope,
+        name: match[2].toLowerCase(),
+        typeName: match[1],
+        isInheritableField,
+        ...(inheritedTypeOwner ? { inheritedTypeOwner } : {}),
+      });
       for (const declarator of additionalDeclarators(masked, match.index + match[0].length, initializerRanges)) {
         const declaredScope = bindingScope(declarator.index, masked, scopes, parentheses);
         if (declaredScope) {
-          result.push({ ...declaredScope, name: declarator.name, typeName: match[1], isInheritableField });
+          result.push({
+            ...declaredScope,
+            name: declarator.name,
+            typeName: match[1],
+            isInheritableField,
+            ...(inheritedTypeOwner ? { inheritedTypeOwner } : {}),
+          });
         }
       }
     }

@@ -81,13 +81,17 @@ export function extractVariableDeclarations(code: string): ApexDependency[] {
 
   for (const binding of collectVariableBindings(code)) {
     const className = binding.typeName;
+    const key = `${className ?? ''}:${binding.inheritedTypeOwner ?? ''}`;
 
-    if (!className || seen.has(className) || isStandardClass(className)) {
+    if (!className || seen.has(key) || isStandardClass(className)) {
       continue;
     }
 
-    seen.add(className);
-    dependencies.push(buildDependency('variable_declaration', className));
+    seen.add(key);
+    dependencies.push({
+      ...buildDependency('variable_declaration', className),
+      ...(binding.inheritedTypeOwner ? { inheritedTypeOwner: binding.inheritedTypeOwner } : {}),
+    });
   }
 
   return dependencies;
