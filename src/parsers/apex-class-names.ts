@@ -59,8 +59,10 @@ const STANDARD_APEX_CLASSES = new Set([
   'Type',
 ]);
 const STANDARD_APEX_CLASSES_LOWERCASE = new Set([...STANDARD_APEX_CLASSES].map((name) => name.toLowerCase()));
-// Exact implicit runtime types verified against the Apex Reference Guide; no namespace-wide fallback.
+// Exact implicit runtime types verified against platform documentation or Tooling API; no namespace-wide fallback.
 const IMPLICIT_RUNTIME_TYPES = new Set([
+  // Tooling API completions exposes System.Aura.redirect(PageReference).
+  'aura',
   'aggregateresult',
   'accesslevel',
   'continuation',

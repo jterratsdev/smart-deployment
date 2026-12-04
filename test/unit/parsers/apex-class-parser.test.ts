@@ -284,6 +284,26 @@ describe('Apex Class Parser', () => {
       expect(staticCalls.map((dependency) => dependency.className)).to.deep.equal(['MyUtility', 'lowerCaseUtility']);
     });
 
+    it('recognizes implicit System.Aura without dropping custom qualified types', () => {
+      const result = parseApexClass(
+        'LoginController.cls',
+        `public class LoginController {
+          public void login() {
+            aura.redirect(null);
+            AURA.redirect(null);
+            System.Aura.redirect(null);
+            vendor.Aura.redirect(null);
+            Aura.CustomHandler.redirect(null);
+          }
+        }`
+      );
+      const calls = result.dependencies.filter((dependency) => dependency.type === 'static_method');
+      expect(calls.map((dependency) => `${dependency.namespace}:${dependency.className}`)).to.deep.equal([
+        'vendor:Aura',
+        'Aura:CustomHandler',
+      ]);
+    });
+
     it('should handle namespaced static calls', () => {
       const code = `
         public class MyController {
