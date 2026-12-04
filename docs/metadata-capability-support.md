@@ -47,7 +47,8 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | DigitalExperience | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | DigitalExperienceBundle | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | DigitalExperienceConfig | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
-| Document | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| Document | 67.0 | metadata-api | proven | partial | proven | proven | not-applicable | proven |
+| DocumentFolder | 67.0 | metadata-api | partial | partial | partial | proven | not-applicable | proven |
 | DuplicateRule | 67.0 | metadata-api | proven | proven | partial | partial | absent | proven |
 | EmailTemplate | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | EmbeddedServiceConfig | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |

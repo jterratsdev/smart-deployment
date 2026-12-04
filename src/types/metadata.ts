@@ -52,6 +52,7 @@ export type MetadataType =
   // Tier 3: Code & Resources
   | 'StaticResource'
   | 'Document'
+  | 'DocumentFolder'
   | 'ContentAsset'
   | 'EmailTemplate'
   | 'ApexClass'

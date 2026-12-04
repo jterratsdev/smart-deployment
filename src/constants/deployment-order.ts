@@ -84,6 +84,7 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   // ========== Tier 3: Code & Resources (27-36) ==========
   StaticResource: 27, // Static resources
   Document: 28, // Documents
+  DocumentFolder: 27,
   ContentAsset: 29, // Content assets
   EmailTemplate: 30, // Email templates
   ApexClass: 31, // Apex classes - deploy before triggers

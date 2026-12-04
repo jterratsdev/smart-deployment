@@ -77,6 +77,10 @@ Only the built-in `sfdc_asset_company_assets` workspace can resolve from an exac
 `ContentWorkspace.DeveloperName` match with a valid library ID. This proves identity, not link
 permissions or runtime access. Source visibility and sharing flags are preserved.
 
+`Document` and top-level `DocumentFolder` definitions are inventoried with exact folder-qualified
+identities. Documents retain folder prerequisites; manifests serialize folder members under
+`Document`, matching SDR. Nested folders are explicitly unsupported. Shared folder access and
+explicit sharing retain unresolved `DocumentFolderSharing` guards.
 Document source selection pairs a `.document-meta.xml` descriptor with its uniquely matching
 content file, including extensionless content. Missing or ambiguous content is rejected, and
 rollback recognizes binary changes as changes to that document rather than a neighboring file.

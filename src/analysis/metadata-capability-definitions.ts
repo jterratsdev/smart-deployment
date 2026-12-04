@@ -54,6 +54,28 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('Document', 'Document', 'C1', '61.0', {
+    discovery: proven(
+      'Folder-qualified document descriptors and uniquely matched content files are inventoried together.'
+    ),
+    parsing: partial('Public and internal-use flags are validated; source document contents and labels are preserved.'),
+    dependencies: proven('Documents retain exact DocumentFolder prerequisites.'),
+    ordering: proven('Folder edges require local folders before documents.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Document tests cover native manifest names, source pairing, conflicting flags and orphan files.'),
+  }),
+  metadataDefinition('DocumentFolder', 'DocumentFolder', 'C1', '61.0', {
+    discovery: partial(
+      'Top-level DocumentFolder descriptors are inventoried; nested folders are explicitly unsupported.'
+    ),
+    parsing: partial('Labels and access flags are validated without changing source permissions.'),
+    dependencies: partial('Explicit sharing and Shared access retain unresolved DocumentFolderSharing guards.'),
+    ordering: proven(
+      'Documents depend on their folder definitions; manifests serialize folder members under Document.'
+    ),
+    lifecycle: notApplicable(),
+    fixtures: proven('Folder scanner tests cover public inventory, native manifests and unresolved sharing.'),
+  }),
   metadataDefinition('ContentAsset', 'ContentAsset', 'C1', '61.0', {
     discovery: proven(
       'Content asset binaries and XML descriptors are inventoried as one component; missing companions are errors.'

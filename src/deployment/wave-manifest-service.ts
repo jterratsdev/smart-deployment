@@ -99,7 +99,10 @@ export class WaveManifestService {
       }
 
       const vendorType =
-        metadataCapabilityRegistry.resolve(component.type, apiVersion, 'metadata-api')?.vendorType ?? component.type;
+        component.type === 'DocumentFolder'
+          ? 'Document'
+          : metadataCapabilityRegistry.resolve(component.type, apiVersion, 'metadata-api')?.vendorType ??
+            component.type;
       if (!grouped.has(vendorType)) {
         grouped.set(vendorType, new Set());
       }

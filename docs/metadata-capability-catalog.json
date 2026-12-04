@@ -3068,32 +3068,32 @@
       "vendorType": "Document",
       "canonicalType": "Document",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type Document."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Folder-qualified document descriptors and uniquely matched content files are inventoried together."
             }
           ]
         },
         "parsing": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type Document."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Public and internal-use flags are validated; source document contents and labels are preserved."
             }
           ]
         },
         "dependencies": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type Document."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Documents retain exact DocumentFolder prerequisites."
             }
           ]
         },
@@ -3102,7 +3102,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Document is present in DEPLOYMENT_ORDER."
+              "detail": "Folder edges require local folders before documents."
             }
           ]
         },
@@ -3116,11 +3116,11 @@
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type Document."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Document tests cover native manifest names, source pairing, conflicting flags and orphan files."
             }
           ]
         }
@@ -3145,6 +3145,91 @@
         }
       ],
       "catalogKey": "67.0|metadata-api|Document"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
+      "vendorType": "DocumentFolder",
+      "canonicalType": "DocumentFolder",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Top-level DocumentFolder descriptors are inventoried; nested folders are explicitly unsupported."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Labels and access flags are validated without changing source permissions."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Explicit sharing and Shared access retain unresolved DocumentFolderSharing guards."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Documents depend on their folder definitions; manifests serialize folder members under Document."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Capability does not apply to this deployment channel."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Folder scanner tests cover public inventory, native manifests and unresolved sharing."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|DocumentFolder"
     },
     {
       "apiVersion": "67.0",
