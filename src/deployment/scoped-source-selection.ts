@@ -2,6 +2,7 @@ import { readdir, realpath, stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import { type MetadataComponent } from '../types/metadata.js';
 import { resolveDocumentContentPath } from '../utils/document-source-files.js';
+import { digitalExperienceSource } from '../utils/digital-experience-source.js';
 
 const BUNDLE_DIRECTORIES = new Map<string, string>([
   ['LightningComponentBundle', 'lwc'],
@@ -53,6 +54,8 @@ export async function validateSourcePath(projectRoot: string, source: string): P
 
 async function componentFiles(projectRoot: string, source: string, component: MetadataComponent): Promise<string[]> {
   const info = await stat(source);
+  if (isDigitalExperienceDescriptor(component, info.isFile()))
+    return selectDigitalExperienceFiles(projectRoot, source, component);
   if (component.type === 'Document') {
     if (!info.isFile()) throw new Error('Document requires a concrete descriptor file');
     const content = await resolveDocumentContentPath(source);
@@ -100,6 +103,21 @@ async function componentFiles(projectRoot: string, source: string, component: Me
     await addCompanion(projectRoot, source, '-meta.xml', files);
   }
   return files;
+}
+
+function isDigitalExperienceDescriptor(component: MetadataComponent, isFile: boolean): boolean {
+  return component.type === 'DigitalExperience' || (component.type === 'DigitalExperienceBundle' && isFile);
+}
+
+async function selectDigitalExperienceFiles(
+  projectRoot: string,
+  source: string,
+  component: MetadataComponent
+): Promise<string[]> {
+  const identity = digitalExperienceSource(source);
+  if (!identity || identity.type !== component.type || identity.name !== component.name)
+    throw new Error('Digital Experience source does not match its component identity');
+  return component.type === 'DigitalExperienceBundle' ? [source] : collectBundleFiles(projectRoot, identity.directory);
 }
 
 function findBundleRoot(source: string, directory: string, name: string): string | undefined {

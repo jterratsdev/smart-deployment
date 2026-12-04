@@ -23,6 +23,33 @@ class FakeGitProvider implements RollbackGitProvider {
 }
 
 describe('RollbackPlanningService', () => {
+  it('restores only the DigitalExperience content item whose nested asset changed', async () => {
+    const gitProvider = new FakeGitProvider();
+    gitProvider.listChanges = async () => [
+      {
+        status: 'modified',
+        path: 'force-app/main/default/digitalExperiences/site/Portal/sfdc_cms__view/Home/styles/main.css',
+      },
+    ];
+    const items = (root: string): MetadataComponent[] => [
+      {
+        ...component(root, 'site/Portal', 'DigitalExperienceBundle'),
+        filePath: `${root}/force-app/main/default/digitalExperiences/site/Portal/Portal.digitalExperience-meta.xml`,
+      },
+      ...['Home', 'Home2'].map((name) => ({
+        ...component(root, `site/Portal.sfdc_cms__view/${name}`, 'DigitalExperience'),
+        filePath: `${root}/force-app/main/default/digitalExperiences/site/Portal/sfdc_cms__view/${name}/_meta.json`,
+      })),
+    ];
+    const plan = await new RollbackPlanningService({ gitProvider }).buildExecutionPlan({
+      projectRoot: '/current',
+      fromRef: 'before',
+      toRef: 'after',
+      currentContext: createContext('/current', items('/current')),
+      buildContext: async () => createContext('/rollback-from', items('/rollback-from')),
+    });
+    expect(plan.summary.restoreComponents).to.deep.equal(['DigitalExperience:site/Portal.sfdc_cms__view/Home']);
+  });
   it('restores only the owning document when its binary changes', async () => {
     const gitProvider = new FakeGitProvider();
     gitProvider.listChanges = async () => [

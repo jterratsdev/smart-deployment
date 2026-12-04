@@ -8,6 +8,7 @@ import type { ScanResult } from '../services/metadata-scanner-service.js';
 import type { NodeId } from '../types/dependency.js';
 import type { MetadataComponent } from '../types/metadata.js';
 import { isDocumentContentPath } from '../utils/document-source-files.js';
+import { digitalExperienceSource } from '../utils/digital-experience-source.js';
 import type { Wave } from '../waves/wave-builder.js';
 import type { DeploymentContext } from './deployment-context-service.js';
 
@@ -218,6 +219,13 @@ function isComponentPathMatch(projectRoot: string, component: MetadataComponent,
     ? path.relative(projectRoot, component.filePath)
     : component.filePath;
   const componentPath = normalizePath(relativeComponentPath);
+  if (component.type === 'DigitalExperience' || component.type === 'DigitalExperienceBundle') {
+    const identity = digitalExperienceSource(relativeComponentPath);
+    if (!identity || identity.name !== component.name || identity.type !== component.type) return false;
+    return component.type === 'DigitalExperienceBundle'
+      ? changedPath === componentPath
+      : changedPath.startsWith(`${normalizePath(identity.directory)}/`);
+  }
   if (changedPath === componentPath || changedPath === `${componentPath}-meta.xml`) {
     return true;
   }
@@ -226,12 +234,7 @@ function isComponentPathMatch(projectRoot: string, component: MetadataComponent,
     return changedPath.startsWith(`${componentPath.slice(0, -'.site-meta.xml'.length)}/`);
   }
 
-  const bundleTypes = new Set([
-    'LightningComponentBundle',
-    'AuraDefinitionBundle',
-    'DigitalExperienceBundle',
-    'AiAuthoringBundle',
-  ]);
+  const bundleTypes = new Set(['LightningComponentBundle', 'AuraDefinitionBundle', 'AiAuthoringBundle']);
   if (!bundleTypes.has(component.type)) {
     return false;
   }
