@@ -54,6 +54,20 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('GlobalValueSet', 'GlobalValueSet', 'C1', '61.0', {
+    discovery: proven('Source globalValueSets definitions are discovered with exact file identities.'),
+    parsing: partial(
+      'Required label, sort flag and custom value identities are validated; all source values are preserved.'
+    ),
+    dependencies: notApplicable('Global value set definitions contain values rather than external references.'),
+    ordering: proven('Decomposed CustomField valueSetName references constrain fields after their global value sets.'),
+    lifecycle: partial(
+      'Source values are preserved; target value migration and inactivation effects are not inferred.'
+    ),
+    fixtures: proven(
+      'Global value set scanner fixtures cover inventory, manifest members, field prerequisites and invalid references.'
+    ),
+  }),
   metadataDefinition('Group', 'Group', 'C1', '61.0', {
     discovery: proven('policy-metadata-scanner.ts discovers public group definitions.'),
     parsing: proven('Group label, optional fullName and hierarchy flag are validated; source values are preserved.'),

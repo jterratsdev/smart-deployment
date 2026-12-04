@@ -4173,32 +4173,32 @@
       "vendorType": "GlobalValueSet",
       "canonicalType": "GlobalValueSet",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type GlobalValueSet."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Source globalValueSets definitions are discovered with exact file identities."
             }
           ]
         },
         "parsing": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type GlobalValueSet."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Required label, sort flag and custom value identities are validated; all source values are preserved."
             }
           ]
         },
         "dependencies": {
-          "status": "absent",
+          "status": "not-applicable",
           "evidence": [
             {
               "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type GlobalValueSet."
+              "detail": "Global value set definitions contain values rather than external references."
             }
           ]
         },
@@ -4207,25 +4207,25 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "GlobalValueSet is present in DEPLOYMENT_ORDER."
+              "detail": "Decomposed CustomField valueSetName references constrain fields after their global value sets."
             }
           ]
         },
         "lifecycle": {
-          "status": "not-applicable",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Source values are preserved; target value migration and inactivation effects are not inferred."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type GlobalValueSet."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Global value set scanner fixtures cover inventory, manifest members, field prerequisites and invalid references."
             }
           ]
         }

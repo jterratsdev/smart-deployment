@@ -31,16 +31,26 @@ export async function parseBusinessProcessComponent(filePath: string): Promise<M
 export async function parseCustomFieldComponent(filePath: string): Promise<MetadataComponent> {
   const objectName = path.basename(path.dirname(path.dirname(filePath)));
   const fieldName = path.basename(filePath, '.field-meta.xml');
-  const parsed = await parseSalesforceMetadata<{ CustomField?: { fullName?: string } }>(filePath);
+  const parsed = await parseSalesforceMetadata<{
+    CustomField?: { fullName?: string; valueSet?: { valueSetName?: string } };
+  }>(filePath);
   if (parsed.CustomField?.fullName !== fieldName) {
     throw new Error(`CustomField fullName does not match file name: ${fieldName}`);
+  }
+  const valueSet = parsed.CustomField.valueSet;
+  const valueSetName = valueSet?.valueSetName;
+  if (
+    Array.isArray(valueSet) ||
+    (valueSetName !== undefined && (typeof valueSetName !== 'string' || !/^[A-Za-z][\w]*$/.test(valueSetName)))
+  ) {
+    throw new Error(`Invalid global value set reference for field: ${fieldName}`);
   }
 
   return {
     name: `${objectName}.${fieldName}`,
     type: 'CustomField',
     filePath,
-    dependencies: new Set<string>(),
+    dependencies: new Set<string>(valueSetName ? [`GlobalValueSet:${valueSetName}`] : []),
     dependents: new Set<string>(),
     priorityBoost: 0,
   };

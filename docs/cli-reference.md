@@ -59,6 +59,11 @@ settings are preserved.
 `entityApiName` to match the source identity and `enableTopics` to be a boolean. Both enabled
 and disabled settings retain an object dependency; the plugin preserves their values.
 
+`GlobalValueSet` files retain their source identities, labels and values. Decomposed custom
+fields declaring `valueSetName` retain a prerequisite on that global value set, including
+namespaced references. Inline field value definitions do not create this prerequisite.
+Inventory and ordering do not infer target data migration or value inactivation behavior.
+
 `Group` and `PermissionSetGroup` definitions are included without changing their labels or
 configuration. Permission set groups retain dependencies on every declared `PermissionSet`
 and `MutingPermissionSet`. User memberships and assignments are outside this metadata inventory;

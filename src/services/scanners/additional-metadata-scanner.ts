@@ -2,6 +2,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { parseLegacyAgentforce, type LegacyAgentforceType } from '../../parsers/legacy-agentforce-parser.js';
 import { parseReportTypeDependencies } from '../../parsers/report-type-parser.js';
+import { parseGlobalValueSet } from '../../parsers/global-value-set-parser.js';
 import { parseXml } from '../../utils/xml.js';
 import type { MetadataComponent, MetadataDependencyReference, MetadataType } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
@@ -32,6 +33,12 @@ type BundleScanner = {
 };
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
+  {
+    type: 'GlobalValueSet',
+    pattern: '**/globalValueSets/*.globalValueSet-meta.xml',
+    suffix: '.globalValueSet-meta.xml',
+    parseDependencies: async (filePath) => ({ dependencies: parseGlobalValueSet(await fs.readFile(filePath, 'utf8')) }),
+  },
   {
     type: 'ReportType',
     pattern: '**/reportTypes/*.reportType-meta.xml',

@@ -60,7 +60,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | GenAiPlannerBundle | 67.0 | metadata-api | proven | partial | proven | proven | partial | proven |
 | GenAiPlugin | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | GenAiPromptTemplate | 67.0 | metadata-api | proven | proven | partial | proven | partial | proven |
-| GlobalValueSet | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| GlobalValueSet | 67.0 | metadata-api | proven | partial | not-applicable | proven | partial | proven |
 | Group | 67.0 | metadata-api | proven | proven | not-applicable | proven | not-applicable | proven |
 | Layout | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | LightningComponentBundle | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
