@@ -10,6 +10,8 @@ import type {
 import { createTargetLayoutColumnObserver, type TargetLayoutDescribe } from './target-layout-column-observer.js';
 import { connectTargetReferences } from './target-reference-connection.js';
 import { createTargetQuickActionParentObserver } from './target-quick-action-parent-observer.js';
+import { createTargetListViewColumnObserver } from './target-list-view-column-observer.js';
+import type { TargetListViewLookup } from './target-list-view-lookup.js';
 import { createTargetAssetLibraryObserver, type TargetAssetLibraryLookup } from './target-asset-library-observer.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
@@ -39,6 +41,7 @@ type ObjectDescription = TargetObjectDescription;
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
 export type TargetReferenceConnection = {
+  listView?: TargetListViewLookup;
   layouts?: TargetLayoutDescribe;
   identity(): Promise<{ orgId: string; principal: string }>;
   listMetadata?: TargetMetadataLister;
@@ -156,6 +159,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
     const observeQuickActionParent = createTargetQuickActionParentObserver(describe);
+    const observeListViewColumn = createTargetListViewColumnObserver(describe, connection.listView?.bind(connection));
     const observeLayoutColumn = createTargetLayoutColumnObserver(describe, connection.layouts?.bind(connection));
     const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
     const observeReportSchema = createTargetReportSchemaObserver(connection.reportSchema?.bind(connection), describe);
@@ -189,6 +193,11 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         return observeQuickActionParent(
           query.reference,
           this.evidence(target, 'REST:QuickAction parent object schema')
+        );
+      if (query.kind === 'ListViewColumn')
+        return observeListViewColumn(
+          query.reference,
+          this.evidence(target, 'MetadataAPI:ListView and REST:ListView/object describe')
         );
       if (query.kind === 'ReportTypeColumn' || query.kind === 'ReportTypeRelationship')
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));

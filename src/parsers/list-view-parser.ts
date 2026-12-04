@@ -1,4 +1,5 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import { listViewColumnReference } from '../dependencies/list-view-column-reference.js';
 import { normalizeArray } from './parser-utils.js';
 
 type ListViewXml = {
@@ -36,10 +37,14 @@ export function parseListView(name: string, xml: string): Set<string> {
   }
   const owner = identity[1];
   const dependencies = new Set([`CustomObject:${owner}`]);
-  for (const field of [
-    ...normalizeArray(definition.columns),
-    ...normalizeArray(definition.filters).map((filter) => filter.field),
-  ]) {
+  const columns = normalizeArray(definition.columns);
+  columns.forEach((field, index) => {
+    if (typeof field !== 'string' || !field.trim()) throw new Error('ListView requires nonempty field references');
+    dependencies.add(
+      /^[A-Za-z]\w*__c$/.test(field) ? `CustomField:${owner}.${field}` : listViewColumnReference(name, columns, index)
+    );
+  });
+  for (const field of normalizeArray(definition.filters).map((filter) => filter.field)) {
     if (typeof field !== 'string' || !field.trim()) throw new Error('ListView requires nonempty field references');
     dependencies.add(
       /^[A-Za-z]\w*__c$/.test(field) ? `CustomField:${owner}.${field}` : `ListViewField:${owner}:${field}`

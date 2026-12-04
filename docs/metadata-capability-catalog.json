@@ -4708,7 +4708,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Preserves object, custom fields, queues and named sharing principals. Display aliases and unsupported sharing identities remain unresolved references."
+              "detail": "Preserves objects, custom fields, queues and principals. Explicit columns bind via exact native view identity, matching configuration digest and schema paths; filters and unsupported sharing identities remain unresolved."
             }
           ]
         },
@@ -4735,7 +4735,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Tests cover namespaced fields, display aliases, principals, ignores, malformed input and exact manifest members."
+              "detail": "Tests cover manifests, aliases, principals, ignores, native identity, configuration drift, column-count mismatches, schema ambiguity and retained local prerequisites."
             }
           ]
         }

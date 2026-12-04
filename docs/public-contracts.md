@@ -48,11 +48,19 @@ properties are compatible with the target. List views require independent
 inventory or target evidence; an object definition alone is insufficient.
 
 Decomposed ListView inventory preserves explicit custom-field, queue, group and
-role prerequisites. Display-field tokens remain `ListViewField:<object>:<token>`
-references until independently bound to schema; they are not guessed from labels
-or uppercased aliases. Unsupported sharing identities remain
-`ListViewSharing:<scope>:<principal>`. Inventory and manifest inclusion do not
-establish deployment readiness while these references are unresolved.
+role prerequisites. Custom-field API names remain direct schema references;
+display-column aliases use
+`ListViewColumn:<object>.<view>:<zero-based-index>:<URI-encoded-alias>:<columns-digest>`.
+The digest is SHA-256 of the JSON array of all source column aliases in order.
+Resolution requires an exact native view identity, unchanged Metadata API columns
+before and after REST describe, equal explicit/visible column counts, and the
+same source digest and alias at that position. Every resulting field path must
+bind to the target schema; relationship fields and compound parents remain
+prerequisites, including local definitions. Default columns, partial inventories,
+permission-filtered column counts and ambiguous paths do not establish readiness.
+Filter tokens and older column references remain
+`ListViewField:<object>:<token>` and unresolved until independently bound.
+Unsupported sharing identities remain `ListViewSharing:<scope>:<principal>`.
 
 Before a 2.0 candidate: freeze schemas for every automation-facing command, document
 all exit codes, exercise representative 1.x consumers, run clean installation and

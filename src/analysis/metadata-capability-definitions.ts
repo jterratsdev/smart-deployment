@@ -60,14 +60,14 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
       'Checks identity and required envelope; filter operators and runtime visibility remain native-validated.'
     ),
     dependencies: partial(
-      'Preserves object, custom fields, queues and named sharing principals. Display aliases and unsupported sharing identities remain unresolved references.'
+      'Preserves objects, custom fields, queues and principals. Explicit columns bind via exact native view identity, matching configuration digest and schema paths; filters and unsupported sharing identities remain unresolved.'
     ),
     ordering: partial(
       'Hard edges preserve declared prerequisites; unresolved display aliases block dependent views and pages.'
     ),
     lifecycle: notApplicable('Preserves retrieved filters, sharing and queue configuration without rewriting.'),
     fixtures: proven(
-      'Tests cover namespaced fields, display aliases, principals, ignores, malformed input and exact manifest members.'
+      'Tests cover manifests, aliases, principals, ignores, native identity, configuration drift, column-count mismatches, schema ambiguity and retained local prerequisites.'
     ),
   }),
   ...(['KeywordList', 'UserCriteria', 'ModerationRule'] as const).map((type) =>

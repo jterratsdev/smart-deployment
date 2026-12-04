@@ -7,6 +7,7 @@ import { parseListView } from '../../../src/parsers/list-view-parser.js';
 import { scanListViews } from '../../../src/services/scanners/list-view-scanner.js';
 import { scanAdditionalMetadata } from '../../../src/services/scanners/additional-metadata-scanner.js';
 import { WaveManifestService } from '../../../src/deployment/wave-manifest-service.js';
+import { listViewColumnReference } from '../../../src/dependencies/list-view-column-reference.js';
 
 const xml = (body = '', name = 'Open') =>
   `<ListView><fullName>${name}</fullName><label>Open</label><filterScope>Everything</filterScope>${body}</ListView>`;
@@ -26,7 +27,7 @@ describe('ListView inventory', () => {
       'CustomObject:pkg__Invoice__c',
       'CustomField:pkg__Invoice__c.pkg__Amount__c',
       'CustomField:pkg__Invoice__c.pkg__Status__c',
-      'ListViewField:pkg__Invoice__c:NAME',
+      listViewColumnReference('pkg__Invoice__c.Open', ['pkg__Amount__c', 'NAME'], 1),
       'ListViewField:pkg__Invoice__c:ACCOUNT.PHONE1',
     ]);
   });
