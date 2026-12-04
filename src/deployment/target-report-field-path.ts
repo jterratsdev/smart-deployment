@@ -14,6 +14,15 @@ const ACTIVITY_COLUMN_OWNERS = new Map<string, readonly string[]>([
   ['Owner.Name', ['Task', 'Event']],
 ]);
 
+const PARTNER_TITLE_OBJECTS = new Set(['PartnerMarketingBudget', 'PartnerFundRequest', 'PartnerFundClaim']);
+
+/** Analytics exposes these standard Title name fields as Name. */
+export function getReportNameAliasFields(schema: TargetObjectDescription): TargetObjectDescription['fields'] {
+  if (!PARTNER_TITLE_OBJECTS.has(schema.name)) return [];
+  const names = schema.fields.filter((field) => field.nameField === true);
+  return names.length === 1 && names[0].name !== 'Title' ? [] : names;
+}
+
 export async function bindReportFieldPath(
   path: string | undefined,
   entityColumn: string | undefined,
@@ -147,14 +156,17 @@ async function bindOwnerName(
 }
 
 function bindTerminalField(schema: TargetObjectDescription, name: string, entityColumn: string): ReportFieldBinding {
-  const matches = schema.fields.filter((field) => field.name === name);
+  const exact = schema.fields.filter((field) => field.name === name);
+  const matches = exact.length === 0 && name === 'Name' ? getReportNameAliasFields(schema) : exact;
   if (matches.length !== 1) return { status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
   const field = matches[0];
   const isCompound = Boolean(field.compoundFieldName && entityColumn === `${schema.name}.${field.compoundFieldName}`);
+  const isNameAlias = name === 'Name' && field.name === 'Title' && entityColumn === `${schema.name}.Name`;
   if (
     entityColumn !== `${schema.name}.${field.name}` &&
     !(field.relationshipName && entityColumn === `${schema.name}.${field.relationshipName}`) &&
-    !isCompound
+    !isCompound &&
+    !isNameAlias
   )
     return { status: 'target-unknown' };
   const isCustomComponent = field.name.endsWith('__s') && field.compoundFieldName?.endsWith('__c');

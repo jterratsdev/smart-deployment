@@ -2,7 +2,7 @@ import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-
 import type { TargetDescribe } from './target-object-schema.js';
 import { bindReportTable } from './target-report-relationship.js';
 import { createTargetReportProjection, type TargetReportDescribe } from './target-report-projection.js';
-import { bindReportFieldPath } from './target-report-field-path.js';
+import { bindReportFieldPath, getReportNameAliasFields } from './target-report-field-path.js';
 
 /** Custom paths and lookup traversals remain unresolved until their local bindings are supported. */
 export function createTargetReportColumnObserver(
@@ -29,9 +29,10 @@ export function createTargetReportColumnObserver(
     if (binding.status !== 'target-present') return { ...unknown(), status: binding.status };
     const boundReferences = [...binding.boundReferences];
     if (column) {
-      const matches = binding.schema.fields.filter(
+      const exact = binding.schema.fields.filter(
         (field) => field.name === column[2] || field.relationshipName === column[2]
       );
+      const matches = exact.length === 0 && column[2] === 'Name' ? getReportNameAliasFields(binding.schema) : exact;
       if (matches.length > 1)
         return { ...unknown(), status: 'ambiguous', reason: 'Report column matches multiple schema fields.' };
       if (matches.length !== 1) return unknown();
