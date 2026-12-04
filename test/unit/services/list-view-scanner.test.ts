@@ -8,6 +8,7 @@ import { scanListViews } from '../../../src/services/scanners/list-view-scanner.
 import { scanAdditionalMetadata } from '../../../src/services/scanners/additional-metadata-scanner.js';
 import { WaveManifestService } from '../../../src/deployment/wave-manifest-service.js';
 import { listViewColumnReference } from '../../../src/dependencies/list-view-column-reference.js';
+import { listViewFilterReference } from '../../../src/dependencies/list-view-filter-reference.js';
 
 const xml = (body = '', name = 'Open') =>
   `<ListView><fullName>${name}</fullName><label>Open</label><filterScope>Everything</filterScope>${body}</ListView>`;
@@ -20,7 +21,7 @@ describe('ListView inventory', () => {
     const dependencies = parseListView(
       'pkg__Invoice__c.Open',
       xml(
-        '<columns>pkg__Amount__c</columns><columns>NAME</columns><filters><field>pkg__Status__c</field></filters><filters><field>ACCOUNT.PHONE1</field></filters>'
+        '<columns>pkg__Amount__c</columns><columns>NAME</columns><filters><field>pkg__Status__c</field><operation>equals</operation></filters><filters><field>ACCOUNT.PHONE1</field><operation>equals</operation></filters>'
       )
     );
     expect([...dependencies]).to.have.members([
@@ -28,7 +29,18 @@ describe('ListView inventory', () => {
       'CustomField:pkg__Invoice__c.pkg__Amount__c',
       'CustomField:pkg__Invoice__c.pkg__Status__c',
       listViewColumnReference('pkg__Invoice__c.Open', ['pkg__Amount__c', 'NAME'], 1),
-      'ListViewField:pkg__Invoice__c:ACCOUNT.PHONE1',
+      listViewFilterReference(
+        'pkg__Invoice__c.Open',
+        {
+          scope: 'Everything',
+          logic: '',
+          filters: [
+            { field: 'pkg__Status__c', operation: 'equals' },
+            { field: 'ACCOUNT.PHONE1', operation: 'equals' },
+          ],
+        },
+        1
+      ),
     ]);
   });
 

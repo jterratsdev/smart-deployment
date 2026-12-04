@@ -1,5 +1,6 @@
 import { Org } from '@salesforce/core';
-import { createTargetListViewLookup } from './target-list-view-lookup.js';
+import { createTargetListViewColumnLookup } from './target-list-view-lookup.js';
+import { createTargetListViewSnapshotLookup } from './target-list-view-snapshot.js';
 import type { TargetLayoutDescription } from './target-layout-column-observer.js';
 import type { TargetReferenceConnection } from './sf-target-reference-provider.js';
 import type { TargetAssetLibrary } from './target-asset-library-observer.js';
@@ -16,21 +17,33 @@ export async function connectTargetReferences(
   apiVersion: string
 ): Promise<TargetReferenceConnection> {
   const connection = (await Org.create({ aliasOrUsername: targetOrg })).getConnection(apiVersion);
+  const listViewSnapshot = createTargetListViewSnapshotLookup({
+    list: async (owner) =>
+      connection.request(`/services/data/v${apiVersion}/sobjects/${encodeURIComponent(owner)}/listviews`),
+    metadata: async (fullName) => {
+      const definition = await connection.metadata.read('ListView', fullName);
+      return {
+        fullName: definition.fullName ?? undefined,
+        columns: definition.columns,
+        filterScope: definition.filterScope,
+        booleanFilter: definition.booleanFilter ?? undefined,
+        filters: definition.filters.map((filter) => ({
+          field: filter.field,
+          operation: filter.operation,
+          ...(filter.value == null ? {} : { value: filter.value }),
+        })),
+      };
+    },
+    describe: async (owner, id) =>
+      connection.request(
+        `/services/data/v${apiVersion}/sobjects/${encodeURIComponent(owner)}/listviews/${encodeURIComponent(
+          id
+        )}/describe`
+      ),
+  });
   return {
-    listView: createTargetListViewLookup({
-      list: async (owner) =>
-        connection.request(`/services/data/v${apiVersion}/sobjects/${encodeURIComponent(owner)}/listviews`),
-      metadata: async (fullName) => {
-        const definition = await connection.metadata.read('ListView', fullName);
-        return { fullName: definition.fullName ?? undefined, columns: definition.columns };
-      },
-      describe: async (owner, id) =>
-        connection.request(
-          `/services/data/v${apiVersion}/sobjects/${encodeURIComponent(owner)}/listviews/${encodeURIComponent(
-            id
-          )}/describe`
-        ),
-    }),
+    listViewSnapshot,
+    listView: createTargetListViewColumnLookup(listViewSnapshot),
     layouts: async (owner) =>
       connection.request<TargetLayoutDescription>(
         `/services/data/v${apiVersion}/sobjects/${encodeURIComponent(owner)}/describe/layouts`

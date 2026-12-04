@@ -4708,7 +4708,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Preserves objects, custom fields, queues and principals. Explicit columns bind via exact native view identity, matching configuration digest and schema paths; filters and unsupported sharing identities remain unresolved."
+              "detail": "Preserves objects, custom fields, queues and principals. Columns and simple scalar filters bind via exact native identity, configuration digest and schema paths; ambiguous predicates, transformed values and unsupported sharing identities remain unresolved."
             }
           ]
         },
@@ -4735,7 +4735,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Tests cover manifests, aliases, principals, ignores, native identity, configuration drift, column-count mismatches, schema ambiguity and retained local prerequisites."
+              "detail": "Tests cover manifests, aliases, principals, ignores, native identity, configuration drift, column-count mismatches, predicate ambiguity, unsupported value conversions, schema and retained local prerequisites."
             }
           ]
         }

@@ -58,8 +58,16 @@ same source digest and alias at that position. Every resulting field path must
 bind to the target schema; relationship fields and compound parents remain
 prerequisites, including local definitions. Default columns, partial inventories,
 permission-filtered column counts and ambiguous paths do not establish readiness.
-Filter tokens and older column references remain
-`ListViewField:<object>:<token>` and unresolved until independently bound.
+Filters use `ListViewFilter:<object>.<view>:<zero-based-index>:<URI-encoded-alias>:<filter-digest>`.
+The digest is SHA-256 of the JSON array containing scope, Boolean logic, and ordered
+`[field, operation, value-or-null]` tuples. Exact view identity and a stable native
+snapshot must match this source configuration. A filter binds only when its
+operator and scalar value identify exactly one native predicate and no other
+source filter matches that predicate; predicate order is not evidence. Resulting
+paths must pass schema validation and retain local prerequisites. Boolean/code
+translations, comma-separated values, unsupported escaping and ambiguous matches
+remain unresolved. Older `ListViewField:<object>:<token>` references remain
+unresolved until independently bound.
 Unsupported sharing identities remain `ListViewSharing:<scope>:<principal>`.
 
 Before a 2.0 candidate: freeze schemas for every automation-facing command, document

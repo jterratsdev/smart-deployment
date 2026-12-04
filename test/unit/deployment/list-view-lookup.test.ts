@@ -141,4 +141,19 @@ describe('Target ListView lookup', () => {
     expect(await createTargetListViewLookup(f.client)('../Account')).to.equal(undefined);
     expect(f.calls).to.deep.equal({ list: 0, metadata: 0, describe: 0 });
   });
+
+  it('rejects a filter change during a shared native snapshot read', async () => {
+    const f = fixture();
+    let value = 'THIS_WEEK';
+    f.client.metadata = async () => ({
+      ...f.metadata,
+      filterScope: 'Everything',
+      filters: [{ field: 'ACCOUNT.CREATED_DATE', operation: 'equals', value }],
+    });
+    f.client.describe = async () => {
+      value = 'LAST_WEEK';
+      return f.runtime;
+    };
+    expect(await createTargetListViewLookup(f.client)('Account.All')).to.equal(undefined);
+  });
 });
