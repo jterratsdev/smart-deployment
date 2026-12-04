@@ -2,18 +2,23 @@ import type { TargetDescribe } from './target-object-schema.js';
 import { bindReportFieldPath, type ReportFieldBinding } from './target-report-field-path.js';
 import type { TargetReportSchemaDescription } from './target-report-schema-observer.js';
 
-/** CaseList OPEN is the inverse of CLOSED; Case.Status controls Case.IsClosed. */
-export async function bindComputedReportColumn(
+/** Bind only native derived columns with verified concrete prerequisites. */
+export function bindComputedReportColumn(
   key: string,
   schema: TargetReportSchemaDescription,
   describe: TargetDescribe
 ): Promise<ReportFieldBinding> {
+  if (key === 'TASK') return bindActivityKind(schema, describe);
+  if (key === 'OPEN') return bindCaseOpen(schema, describe);
+  return Promise.resolve({ status: 'target-unknown' });
+}
+
+async function bindCaseOpen(
+  schema: TargetReportSchemaDescription,
+  describe: TargetDescribe
+): Promise<ReportFieldBinding> {
   const unknown: ReportFieldBinding = { status: 'target-unknown' };
-  if (
-    key !== 'OPEN' ||
-    schema.attributes?.reportType !== 'CaseList' ||
-    schema.reportMetadata?.reportType?.type !== 'CaseList'
-  )
+  if (schema.attributes?.reportType !== 'CaseList' || schema.reportMetadata?.reportType?.type !== 'CaseList')
     return unknown;
   const metadata = schema.reportTypeMetadata;
   if (metadata?.objectRelationships?.length !== 1 || metadata.objectRelationships[0].primaryEntityField !== 'CASE_ID')
@@ -45,6 +50,50 @@ export async function bindComputedReportColumn(
     owners: ['Case'],
     boundReferences: [
       ...new Set(bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.boundReferences : []))),
+    ],
+  };
+}
+
+async function bindActivityKind(
+  schema: TargetReportSchemaDescription,
+  describe: TargetDescribe
+): Promise<ReportFieldBinding> {
+  const unknown: ReportFieldBinding = { status: 'target-unknown' };
+  const metadata = schema.reportTypeMetadata;
+  if (
+    schema.attributes?.reportType !== 'Activity' ||
+    schema.reportMetadata?.reportType?.type !== 'Activity' ||
+    metadata?.objectRelationships?.length !== 1 ||
+    metadata.objectRelationships[0].primaryEntityField !== 'ACTIVITY_ID'
+  )
+    return unknown;
+  const columns = metadata.categories?.flatMap((category) => Object.entries(category.columns)) ?? [];
+  const selected = ['TASK', 'ACTIVITY_ID'].map((name) => columns.filter(([column]) => column === name));
+  if (selected.some((matches) => matches.length !== 1)) return unknown;
+  const [kind, identity] = selected.map((matches) => matches[0][1]);
+  if (
+    kind.dataType !== 'boolean' ||
+    kind.isCustom !== false ||
+    kind.isLookup !== false ||
+    kind.entityColumnName !== 'Activity.IsTask' ||
+    kind.fullyQualifiedName !== 'Activity.IsTask' ||
+    identity.entityColumnName !== 'Activity.Id' ||
+    identity.fullyQualifiedName !== 'Activity.Id'
+  )
+    return unknown;
+  const bindings = await Promise.all(
+    ['Task', 'Event'].map((owner) => bindReportFieldPath(`${owner}.Id`, `${owner}.Id`, describe))
+  );
+  if (bindings.some((binding) => binding.status === 'ambiguous')) return { status: 'ambiguous' };
+  if (bindings.some((binding) => binding.status !== 'target-present')) return unknown;
+  return {
+    status: 'target-present',
+    owners: ['Task', 'Event'],
+    boundReferences: [
+      'CustomObject:Activity',
+      'CustomField:Activity.Id',
+      'CustomField:Activity.IsTask',
+      ...bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.boundReferences : [])),
     ],
   };
 }
