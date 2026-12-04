@@ -68,6 +68,12 @@ Inventory and ordering do not infer target data migration or value inactivation 
 and protocol-security flags. The scanner validates required fields without contacting endpoints;
 inventory does not prove endpoint availability or infer which Apex callouts use a setting.
 
+`ContentAsset` inventory treats the `.asset` binary and `.asset-meta.xml` descriptor as one
+component. Both files must exist and be included; partial ignores are rejected. Single
+`Original` versions are supported, while version archives are rejected explicitly.
+Named network, workspace, email-template and insights-application relationships remain
+unresolved `ContentAssetLink` prerequisites. Source visibility and sharing flags are preserved.
+
 `Group` and `PermissionSetGroup` definitions are included without changing their labels or
 configuration. Permission set groups retain dependencies on every declared `PermissionSet`
 and `MutingPermissionSet`. User memberships and assignments are outside this metadata inventory;

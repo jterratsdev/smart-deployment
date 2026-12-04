@@ -54,6 +54,26 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('ContentAsset', 'ContentAsset', 'C1', '61.0', {
+    discovery: proven(
+      'Content asset binaries and XML descriptors are inventoried as one component; missing companions are errors.'
+    ),
+    parsing: partial(
+      'Single Original versions, labels, language and access flags are validated; version archives are unsupported.'
+    ),
+    dependencies: partial(
+      'Organization links are retained in source; named network, library and other links remain explicit unresolved references.'
+    ),
+    ordering: partial(
+      'Unverified ContentAssetLink references block placement; inventory does not prove target sharing readiness.'
+    ),
+    lifecycle: partial(
+      'Source visibility and sharing configuration are preserved; target permissions are not inferred.'
+    ),
+    fixtures: proven(
+      'Asset tests cover manifests, binary source selection, link dependencies and incomplete or ignored pairs.'
+    ),
+  }),
   metadataDefinition('RemoteSiteSetting', 'RemoteSiteSetting', 'C1', '61.0', {
     discovery: proven('Source remoteSiteSettings definitions are inventoried by exact file identity.'),
     parsing: proven(

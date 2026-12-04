@@ -14,6 +14,7 @@ import { scanObjectTranslations } from './object-translation-scanner.js';
 import { scanReports } from './report-scanner.js';
 import { scanDashboards } from './dashboard-scanner.js';
 import { scanExperienceBundles } from './experience-bundle-scanner.js';
+import { scanContentAssets } from './content-asset-scanner.js';
 
 type SimpleFileScanner = {
   type: MetadataType;
@@ -159,6 +160,7 @@ export async function scanAdditionalMetadata(
   const reports = await scanReports(packagePath, errors, shouldIgnore);
   const dashboards = await scanDashboards(packagePath, errors, shouldIgnore);
   const experiences = await scanExperienceBundles(packagePath, errors, shouldIgnore);
+  const assets = await scanContentAssets(packagePath, errors, shouldIgnore);
   return [
     ...fileComponents.flat(),
     ...bundleComponents.flat(),
@@ -168,6 +170,7 @@ export async function scanAdditionalMetadata(
     ...reports,
     ...dashboards,
     ...experiences,
+    ...assets,
   ];
 }
 

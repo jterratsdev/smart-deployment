@@ -1028,59 +1028,59 @@
       "vendorType": "ContentAsset",
       "canonicalType": "ContentAsset",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type ContentAsset."
-            }
-          ]
-        },
-        "parsing": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type ContentAsset."
-            }
-          ]
-        },
-        "dependencies": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type ContentAsset."
-            }
-          ]
-        },
-        "ordering": {
           "status": "proven",
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "ContentAsset is present in DEPLOYMENT_ORDER."
+              "detail": "Content asset binaries and XML descriptors are inventoried as one component; missing companions are errors."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Single Original versions, labels, language and access flags are validated; version archives are unsupported."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Organization links are retained in source; named network, library and other links remain explicit unresolved references."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Unverified ContentAssetLink references block placement; inventory does not prove target sharing readiness."
             }
           ]
         },
         "lifecycle": {
-          "status": "not-applicable",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Source visibility and sharing configuration are preserved; target permissions are not inferred."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type ContentAsset."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Asset tests cover manifests, binary source selection, link dependencies and incomplete or ignored pairs."
             }
           ]
         }
