@@ -90,6 +90,12 @@ export async function parseFlexiPageComponent(filePath: string): Promise<Metadat
     reasons.set(nodeId, reference.unresolvedReason ?? `FlexiPage field ${reference.raw} resolved to ${nodeId}.`);
   }
   addAll(deps, parsed.objects, 'CustomObject');
+  addAll(
+    deps,
+    parsed.listViews.map((view) =>
+      view.objectName ? `ListView:${view.objectName}.${view.name}` : `FlexiPageListView:${view.name}`
+    )
+  );
   addAll(deps, parsed.recordTypeFilters, 'RecordType');
   addAll(deps, parsed.quickActions, 'QuickAction');
 

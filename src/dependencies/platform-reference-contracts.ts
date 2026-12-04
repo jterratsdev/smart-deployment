@@ -156,6 +156,13 @@ const contracts: readonly PlatformReferenceContract[] = [
     reason:
       'Documented standard record-page component; target release, property and action compatibility remain separate checks.',
   },
+  {
+    reference: 'flexipage:filterListCard',
+    resolver: 'salesforce-platform-contract',
+    source: 'https://help.salesforce.com/s/issue?id=a028c00000gAypiAAC&language=en_US',
+    reason:
+      'Standard list-view component documented by Salesforce; the configured object and list view remain prerequisites and compatibility requires native validation.',
+  },
 ];
 
 const contractsByReference = new Map(contracts.map((contract) => [contract.reference, contract]));

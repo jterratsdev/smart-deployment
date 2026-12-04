@@ -7,6 +7,8 @@ export type FlexiPageFieldReference = {
   unresolvedReason?: string;
 };
 
+export type FlexiPageListViewReference = { objectName?: string; name: string };
+
 export function normalizeFlexiPageArray<T>(value: T | T[] | undefined): T[] {
   return value === undefined ? [] : Array.isArray(value) ? value : [value];
 }
@@ -46,20 +48,38 @@ function recentItemsObjects(component: ComponentInstance): string[] {
     });
 }
 
+function listViewFacts(component: ComponentInstance): { objectName?: string; listView?: FlexiPageListViewReference } {
+  if (component.componentName !== 'flexipage:filterListCard') return {};
+  const properties = normalizeFlexiPageArray(component.componentInstanceProperties);
+  const objectName = properties.find((property) => property.name === 'entityName')?.value;
+  const name = properties.find((property) => property.name === 'filterName')?.value;
+  return { objectName, ...(name ? { listView: { objectName, name } } : {}) };
+}
+
 /** XML carries component names, not Aura/LWC ownership; inventory resolution follows scanning. */
 export function extractFlexiPageReferenceFacts(
   regions: readonly FlexiPageRegion[],
   sobjectType?: string
-): { components: string[]; fields: FlexiPageFieldReference[]; objects: string[]; recordTypes: string[] } {
+): {
+  components: string[];
+  fields: FlexiPageFieldReference[];
+  objects: string[];
+  recordTypes: string[];
+  listViews: FlexiPageListViewReference[];
+} {
   const components = new Set<string>();
   const fields = new Map<string, FlexiPageFieldReference>();
   const recordTypes = new Set<string>();
   const objects = new Set<string>();
+  const listViews: FlexiPageListViewReference[] = [];
   for (const region of regions) {
     for (const item of normalizeFlexiPageArray(region.itemInstances)) {
       if (item.componentInstance) {
         components.add(item.componentInstance.componentName);
         recentItemsObjects(item.componentInstance).forEach((name) => objects.add(name));
+        const list = listViewFacts(item.componentInstance);
+        if (list.objectName) objects.add(list.objectName);
+        if (list.listView) listViews.push(list.listView);
         recordTypeFilters(item.componentInstance.visibilityRule).forEach((name) => recordTypes.add(name));
       }
       if (item.fieldInstance?.fieldItem) {
@@ -77,5 +97,6 @@ export function extractFlexiPageReferenceFacts(
     fields: [...fields.values()],
     objects: [...objects],
     recordTypes: [...recordTypes],
+    listViews,
   };
 }

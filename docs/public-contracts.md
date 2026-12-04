@@ -39,6 +39,14 @@ fields as prerequisites; missing or ambiguous links remain unresolved. The obser
 Analytics `LoginHistory` join key `User` maps to Data API `UserId` only when both
 ends of that exact relationship are verified.
 
+FlexiPage `flexipage:filterListCard` properties emit object prerequisites and
+`ListView:<object>.<view>` references, for example `ListView:Account.MyAccounts`.
+A filter without an owning object emits
+`FlexiPageListView:<filterName>` and remains unresolved. Recognizing the standard
+component does not prove that its configured list view exists or that its
+properties are compatible with the target. List views require independent
+inventory or target evidence; an object definition alone is insufficient.
+
 Before a 2.0 candidate: freeze schemas for every automation-facing command, document
 all exit codes, exercise representative 1.x consumers, run clean installation and
 upgrade/rollback on each supported runtime, verify authorized disposable-org

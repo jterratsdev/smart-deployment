@@ -19,6 +19,7 @@ import {
   extractFlexiPageReferenceFacts,
   normalizeFlexiPageArray as normalizeArray,
   type FlexiPageFieldReference,
+  type FlexiPageListViewReference,
 } from './flexipage-reference-facts.js';
 
 /**
@@ -36,6 +37,7 @@ export type FlexiPageParseResult = {
   /** Raw names; the project inventory determines Aura/LWC ownership. */
   componentReferences: string[];
   fieldReferences: FlexiPageFieldReference[];
+  listViews: FlexiPageListViewReference[];
   /** @deprecated XML does not identify component implementation; use componentReferences. */
   lwcComponents: string[];
   /** @deprecated XML does not identify component implementation; use componentReferences. */
@@ -52,6 +54,7 @@ export type FlexiPageParseResult = {
   dependencies: {
     componentReferences: string[];
     fieldReferences: FlexiPageFieldReference[];
+    listViews: FlexiPageListViewReference[];
     lwcComponents: string[];
     auraComponents: string[];
     objects: string[];
@@ -137,6 +140,7 @@ export async function parseFlexiPage(filePath: string, flexiPageName: string): P
     fields: fieldReferences,
     objects: regionObjects,
     recordTypes,
+    listViews,
   } = extractFlexiPageReferenceFacts(regions, metadata.sobjectType);
 
   // Extract objects
@@ -158,6 +162,7 @@ export async function parseFlexiPage(filePath: string, flexiPageName: string): P
     sobjectType: metadata.sobjectType,
     componentReferences,
     fieldReferences,
+    listViews,
     lwcComponents: [],
     auraComponents: [],
     objects: uniqueObjects,
@@ -167,6 +172,7 @@ export async function parseFlexiPage(filePath: string, flexiPageName: string): P
     dependencies: {
       componentReferences,
       fieldReferences,
+      listViews,
       lwcComponents: [],
       auraComponents: [],
       objects: uniqueObjects,
