@@ -24,8 +24,8 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | ChannelLayout | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | CompactLayout | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | ContentAsset | 67.0 | metadata-api | proven | partial | partial | partial | partial | proven |
-| CorsWhitelistOrigin | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
-| CspTrustedSite | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| CorsWhitelistOrigin | 67.0 | metadata-api | proven | partial | not-applicable | partial | not-applicable | proven |
+| CspTrustedSite | 67.0 | metadata-api | proven | partial | not-applicable | partial | not-applicable | proven |
 | CustomApplication | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | CustomField | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | CustomLabels | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |

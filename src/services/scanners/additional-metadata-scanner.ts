@@ -4,6 +4,7 @@ import { parseLegacyAgentforce, type LegacyAgentforceType } from '../../parsers/
 import { parseReportTypeDependencies } from '../../parsers/report-type-parser.js';
 import { parseGlobalValueSet } from '../../parsers/global-value-set-parser.js';
 import { parseRemoteSite } from '../../parsers/remote-site-parser.js';
+import { parseTrustedOrigin } from '../../parsers/trusted-origin-parser.js';
 import { parseXml } from '../../utils/xml.js';
 import type { MetadataComponent, MetadataDependencyReference, MetadataType } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
@@ -31,6 +32,22 @@ type ParsedDependencies = {
 };
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
+  {
+    type: 'CorsWhitelistOrigin',
+    pattern: '**/corsWhitelistOrigins/*.corsWhitelistOrigin-meta.xml',
+    suffix: '.corsWhitelistOrigin-meta.xml',
+    parseDependencies: async (filePath) => ({
+      dependencies: parseTrustedOrigin(await fs.readFile(filePath, 'utf8'), 'CorsWhitelistOrigin'),
+    }),
+  },
+  {
+    type: 'CspTrustedSite',
+    pattern: '**/cspTrustedSites/*.cspTrustedSite-meta.xml',
+    suffix: '.cspTrustedSite-meta.xml',
+    parseDependencies: async (filePath) => ({
+      dependencies: parseTrustedOrigin(await fs.readFile(filePath, 'utf8'), 'CspTrustedSite'),
+    }),
+  },
   {
     type: 'RemoteSiteSetting',
     pattern: '**/remoteSiteSettings/*.remoteSite-meta.xml',

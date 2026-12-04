@@ -126,6 +126,24 @@ const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
       'Remote site scanner tests cover active and inactive settings, manifests, invalid definitions and ignores.'
     ),
   }),
+  ...(['CorsWhitelistOrigin', 'CspTrustedSite'] as const).map((type) =>
+    metadataDefinition(type, type, 'C1', '61.0', {
+      discovery: proven('Source CORS and CSP definitions are inventoried by exact file identity.'),
+      parsing: partial(
+        'Validates a single XML root, required origin text and CSP boolean flags; vendor URL syntax and directive semantics remain target-validated.'
+      ),
+      dependencies: notApplicable('Origin patterns reference external endpoints rather than deployable metadata.'),
+      ordering: partial(
+        'Uses security foundation priority; network reachability and runtime permissions are not inferred.'
+      ),
+      lifecycle: notApplicable(
+        'Original origins, activation flags, contexts and directives are preserved without rewriting.'
+      ),
+      fixtures: proven(
+        'Scanner tests cover wildcard and extension origins, inactive CSP, exact manifests, malformed roots and ignores.'
+      ),
+    })
+  ),
   metadataDefinition('GlobalValueSet', 'GlobalValueSet', 'C1', '61.0', {
     discovery: proven('Source globalValueSets definitions are discovered with exact file identities.'),
     parsing: partial(

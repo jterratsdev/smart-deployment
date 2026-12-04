@@ -1113,41 +1113,41 @@
       "vendorType": "CorsWhitelistOrigin",
       "canonicalType": "CorsWhitelistOrigin",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type CorsWhitelistOrigin."
-            }
-          ]
-        },
-        "parsing": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type CorsWhitelistOrigin."
-            }
-          ]
-        },
-        "dependencies": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type CorsWhitelistOrigin."
-            }
-          ]
-        },
-        "ordering": {
           "status": "proven",
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "CorsWhitelistOrigin is present in DEPLOYMENT_ORDER."
+              "detail": "Source CORS and CSP definitions are inventoried by exact file identity."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Validates a single XML root, required origin text and CSP boolean flags; vendor URL syntax and directive semantics remain target-validated."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Origin patterns reference external endpoints rather than deployable metadata."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Uses security foundation priority; network reachability and runtime permissions are not inferred."
             }
           ]
         },
@@ -1156,16 +1156,16 @@
           "evidence": [
             {
               "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "detail": "Original origins, activation flags, contexts and directives are preserved without rewriting."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type CorsWhitelistOrigin."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Scanner tests cover wildcard and extension origins, inactive CSP, exact manifests, malformed roots and ignores."
             }
           ]
         }
@@ -1198,41 +1198,41 @@
       "vendorType": "CspTrustedSite",
       "canonicalType": "CspTrustedSite",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type CspTrustedSite."
-            }
-          ]
-        },
-        "parsing": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type CspTrustedSite."
-            }
-          ]
-        },
-        "dependencies": {
-          "status": "absent",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type CspTrustedSite."
-            }
-          ]
-        },
-        "ordering": {
           "status": "proven",
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "CspTrustedSite is present in DEPLOYMENT_ORDER."
+              "detail": "Source CORS and CSP definitions are inventoried by exact file identity."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Validates a single XML root, required origin text and CSP boolean flags; vendor URL syntax and directive semantics remain target-validated."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Origin patterns reference external endpoints rather than deployable metadata."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Uses security foundation priority; network reachability and runtime permissions are not inferred."
             }
           ]
         },
@@ -1241,16 +1241,16 @@
           "evidence": [
             {
               "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "detail": "Original origins, activation flags, contexts and directives are preserved without rewriting."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type CspTrustedSite."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Scanner tests cover wildcard and extension origins, inactive CSP, exact manifests, malformed roots and ignores."
             }
           ]
         }
