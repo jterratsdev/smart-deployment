@@ -121,8 +121,9 @@ function extractDynamicInstantiations(code: string): ApexDependency[] {
 function extractSignatureDependencies(symbols: ApexSymbolExtraction): ApexDependency[] {
   const dependencies: ApexDependency[] = [];
 
-  if (symbols.extendsClass && !isStandardClass(symbols.extendsClass)) {
-    dependencies.push(buildDependency('extends', symbols.extendsClass));
+  const extendedClasses = symbols.extendedClasses ?? (symbols.extendsClass ? [symbols.extendsClass] : []);
+  for (const parent of extendedClasses) {
+    if (!isStandardClass(parent)) dependencies.push(buildDependency('extends', parent));
   }
 
   for (const iface of symbols.implementsList) {

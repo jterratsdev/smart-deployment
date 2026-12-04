@@ -7,15 +7,12 @@ import { maskApexStrings, maskInlineQueries } from './apex-variable-bindings.js'
  *
  * @ac US-013-AC-1: Extract extends relationships
  */
-function extractExtends(code: string): string | undefined {
-  const extendsPattern = /class\s+\w+\s+extends\s+([a-zA-Z][a-zA-Z0-9_<>.,\s]*?)(?:\s+implements|\s*\{)/i;
-  const match = code.match(extendsPattern);
-
-  if (match) {
-    return match[1].replace(/<.*?>/g, '').trim();
-  }
-
-  return undefined;
+function extractExtends(code: string): Array<{ owner: string; parent: string }> {
+  const extendsPattern = /\bclass\s+(\w+)\s+extends\s+([a-zA-Z][a-zA-Z0-9_<>.,\s]*?)(?:\s+implements|\s*\{)/gi;
+  return [...code.matchAll(extendsPattern)].map((match) => ({
+    owner: match[1],
+    parent: match[2].replace(/<.*?>/g, '').trim(),
+  }));
 }
 
 /**
@@ -65,10 +62,12 @@ function extractInnerClasses(code: string, outerClassName: string): string[] {
 export function extractSymbols(context: ApexLexicalContext): ApexSymbolExtraction {
   const { namespace } = extractNamespace(context.className);
   const declarations = maskInlineQueries(maskApexStrings(context.cleanCode));
+  const inheritance = extractExtends(declarations);
 
   return {
     namespace,
-    extendsClass: extractExtends(declarations),
+    extendsClass: inheritance.find(({ owner }) => owner.toLowerCase() === context.className.toLowerCase())?.parent,
+    extendedClasses: [...new Set(inheritance.map(({ parent }) => parent))],
     implementsList: extractImplements(declarations),
     innerClasses: extractInnerClasses(declarations, context.className),
   };

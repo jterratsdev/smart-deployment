@@ -54,6 +54,7 @@ export type ApexLexicalPreparation = Pick<ApexLexicalContext, 'originalCode' | '
 export type ApexSymbolExtraction = {
   namespace?: string;
   extendsClass?: string;
+  extendedClasses?: string[];
   implementsList: string[];
   innerClasses: string[];
 };
