@@ -30,6 +30,15 @@ resolution and scheduling; they do not establish real-org deployment support.
 Salesforce CLI/provider version ranges and a multi-Node installation matrix remain
 unverified. Provider availability depends on installed CLI plugins and target org.
 
+Report-type join references emitted by the scanner use
+`ReportTypeRelationship:<reportType>:<tablePath>` so Analytics evidence is scoped to
+the correct report definition. Legacy `ReportTypeRelationship:<tablePath>` references
+still support directly described relationships, but cannot infer report-specific
+junction projections. Projection bindings retain the underlying objects and join
+fields as prerequisites; missing or ambiguous links remain unresolved. The observed
+Analytics `LoginHistory` join key `User` maps to Data API `UserId` only when both
+ends of that exact relationship are verified.
+
 Before a 2.0 candidate: freeze schemas for every automation-facing command, document
 all exit codes, exercise representative 1.x consumers, run clean installation and
 upgrade/rollback on each supported runtime, verify authorized disposable-org

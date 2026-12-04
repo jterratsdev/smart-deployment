@@ -1,5 +1,6 @@
 import type { TargetDescribe } from './target-object-schema.js';
 import type { ReportPathBinding } from './target-report-relationship.js';
+import { findReportJoinFields } from './target-report-join-field.js';
 
 export type TargetReportDescription = {
   reportTypeMetadata: {
@@ -61,9 +62,7 @@ export async function matchesReportJoins(
       const foreignKey = tables?.[index + 1]?.foreignKeyField;
       if (!foreignKey) return false;
       const schema = await describe(owner);
-      const fields = schema?.fields.filter(
-        (field) => field.name === foreignKey || field.relationshipName === foreignKey
-      );
+      const fields = schema ? findReportJoinFields(schema, foreignKey) : [];
       return fields?.length === 1 && binding.boundReferences.includes(`CustomField:${owner}.${fields[0].name}`);
     })
   );

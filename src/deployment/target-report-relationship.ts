@@ -1,4 +1,5 @@
 import type { TargetDescribe, TargetObjectDescription } from './target-object-schema.js';
+import { findReportJoinFields } from './target-report-join-field.js';
 
 export type ReportPathBinding =
   | { status: 'target-present'; schema: TargetObjectDescription; boundReferences: string[]; owners: string[] }
@@ -23,7 +24,7 @@ async function followRelationships(
   describe: TargetDescribe
 ): Promise<ReportPathBinding> {
   if (binding.status !== 'target-present' || relationships.length === 0) return binding;
-  const child = await bindChild(binding.schema, relationships[0], describe);
+  const child = await bindReportChild(binding.schema, relationships[0], describe);
   if (child.status !== 'target-present') return child;
   return followRelationships(
     {
@@ -36,12 +37,19 @@ async function followRelationships(
   );
 }
 
-async function bindChild(
+export async function bindReportChild(
   parent: TargetObjectDescription,
   relationship: string,
-  describe: TargetDescribe
+  describe: TargetDescribe,
+  reportJoin?: { childObject: string; foreignKey: string }
 ): Promise<ReportPathBinding> {
-  const matches = parent.childRelationships?.filter((item) => item.relationshipName === relationship) ?? [];
+  let matches = parent.childRelationships?.filter((item) => item.relationshipName === relationship) ?? [];
+  if (matches.length === 0 && reportJoin?.childObject === relationship) {
+    matches =
+      parent.childRelationships?.filter(
+        (item) => !item.relationshipName && item.childSObject === reportJoin.childObject
+      ) ?? [];
+  }
   if (matches.length > 1) return { status: 'ambiguous' };
   const child = matches[0];
   if (
@@ -51,6 +59,12 @@ async function bindChild(
     return { status: 'target-unknown' };
   const schema = await describe(child.childSObject);
   if (schema?.name !== child.childSObject || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
+  if (reportJoin) {
+    const keys = findReportJoinFields(schema, reportJoin.foreignKey);
+    if (keys.length > 1) return { status: 'ambiguous' };
+    if (schema.name !== reportJoin.childObject || keys.length !== 1 || keys[0].name !== child.field)
+      return { status: 'target-unknown' };
+  }
   const fields = schema.fields.filter((field) => field.name === child.field);
   if (fields.length > 1) return { status: 'ambiguous' };
   if (fields.length !== 1 || !fields[0].referenceTo?.includes(parent.name)) return { status: 'target-unknown' };

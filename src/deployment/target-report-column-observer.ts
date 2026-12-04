@@ -1,7 +1,8 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
 import type { TargetDescribe } from './target-object-schema.js';
-import { bindReportTable } from './target-report-relationship.js';
-import { createTargetReportProjection, type TargetReportDescribe } from './target-report-projection.js';
+import { bindReportTable, type ReportPathBinding } from './target-report-relationship.js';
+import type { TargetReportDescribe } from './target-report-projection.js';
+import { createTargetReportTableBinder } from './target-report-table-binder.js';
 import { bindReportFieldPath, getReportNameAliasFields } from './target-report-field-path.js';
 
 /** Custom paths and lookup traversals remain unresolved until their local bindings are supported. */
@@ -9,7 +10,7 @@ export function createTargetReportColumnObserver(
   describe: TargetDescribe,
   reportDescribe?: TargetReportDescribe
 ): (reference: string, evidence: ReferenceEvidence) => Promise<ReferenceResolution> {
-  const project = createTargetReportProjection(describe, reportDescribe);
+  const bindTable = createTargetReportTableBinder(describe, reportDescribe);
   return async (reference, evidence) => {
     const unknown = (): ReferenceResolution => ({
       reference,
@@ -20,12 +21,17 @@ export function createTargetReportColumnObserver(
     const column = /^ReportTypeColumn:[A-Za-z][\w]*:([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)*):([A-Za-z][\w]*)$/.exec(
       reference
     );
-    const relationship = /^ReportTypeRelationship:([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+)$/.exec(reference);
-    const table = column?.[1] ?? relationship?.[1];
+    const relationship = /^ReportTypeRelationship:(?:([A-Za-z][\w]*):)?([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+)$/.exec(
+      reference
+    );
+    const table = column?.[1] ?? relationship?.[2];
     if (!table) return unknown();
-    const path = await bindReportTable(table, describe);
-    const reportName = reference.split(':')[1];
-    const binding = column ? await project(reportName, path) : path;
+    const reportName = column ? reference.split(':')[1] : relationship?.[1];
+    const { binding, usesReportMetadata } = await bindReferenceTable(
+      { table, reportName, isColumn: column !== null },
+      describe,
+      bindTable
+    );
     if (binding.status !== 'target-present') return { ...unknown(), status: binding.status };
     const boundReferences = [...binding.boundReferences];
     if (column) {
@@ -53,11 +59,27 @@ export function createTargetReportColumnObserver(
         ...evidence,
         source: [
           ...binding.owners.map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`),
-          ...(column && table.includes('.')
+          ...(usesReportMetadata && reportName
             ? [`/services/data/v${evidence.apiVersion}/analytics/reportTypes/${reportName}__c`]
             : []),
         ].join('; '),
       },
     };
+  };
+}
+
+async function bindReferenceTable(
+  reference: { table: string; reportName?: string; isColumn: boolean },
+  describe: TargetDescribe,
+  bindTable: ReturnType<typeof createTargetReportTableBinder>
+): Promise<{ binding: ReportPathBinding; usesReportMetadata: boolean }> {
+  if (!reference.isColumn) {
+    const direct = await bindReportTable(reference.table, describe);
+    if (direct.status !== 'target-unknown') return { binding: direct, usesReportMetadata: false };
+  }
+  if (!reference.reportName) return { binding: { status: 'target-unknown' }, usesReportMetadata: false };
+  return {
+    binding: await bindTable(reference.reportName, reference.table),
+    usesReportMetadata: reference.table.includes('.'),
   };
 }

@@ -23,7 +23,7 @@ export function parseReportTypeDependencies(name: string, xml: string): Set<stri
   while (join) {
     if (!join.relationship?.trim()) throw new Error('ReportType join requires a relationship');
     joinPath += `.${join.relationship}`;
-    dependencies.add(`ReportTypeRelationship:${joinPath}`);
+    dependencies.add(`ReportTypeRelationship:${name}:${joinPath}`);
     join = join.join;
   }
   for (const section of normalizeArray(definition?.sections)) {
