@@ -9,6 +9,7 @@ import type {
 } from '../types/reference-resolution.js';
 import { createTargetLayoutColumnObserver, type TargetLayoutDescribe } from './target-layout-column-observer.js';
 import { connectTargetReferences } from './target-reference-connection.js';
+import { createTargetQuickActionParentObserver } from './target-quick-action-parent-observer.js';
 import { createTargetAssetLibraryObserver, type TargetAssetLibraryLookup } from './target-asset-library-observer.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
@@ -154,6 +155,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     );
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
+    const observeQuickActionParent = createTargetQuickActionParentObserver(describe);
     const observeLayoutColumn = createTargetLayoutColumnObserver(describe, connection.layouts?.bind(connection));
     const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
     const observeReportSchema = createTargetReportSchemaObserver(connection.reportSchema?.bind(connection), describe);
@@ -182,6 +184,11 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
         return observeLayoutColumn(
           query.reference,
           this.evidence(target, 'REST:Layout and object schema descriptions')
+        );
+      if (query.kind === 'QuickActionParentField')
+        return observeQuickActionParent(
+          query.reference,
+          this.evidence(target, 'REST:QuickAction parent object schema')
         );
       if (query.kind === 'ReportTypeColumn' || query.kind === 'ReportTypeRelationship')
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));

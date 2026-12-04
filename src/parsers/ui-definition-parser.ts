@@ -54,7 +54,7 @@ export function parseUiDefinition(type: UiDefinitionType, name: string, xml: str
   for (const tab of many(definition.tabs)) add('CustomTab', tab);
   add('CustomTab', definition.defaultLandingTab);
   const target = definition.targetObject ?? owner;
-  addSchemaReferences(definition, owner, target, add);
+  addSchemaReferences(definition, owner, target, add, type);
   addOverrideReferences(definition, add);
   return dependencies;
 }
@@ -63,7 +63,8 @@ function addSchemaReferences(
   definition: UiDefinition,
   owner: string | undefined,
   target: string | undefined,
-  add: (kind: string, value?: string) => void
+  add: (kind: string, value?: string) => void,
+  type: UiDefinitionType
 ): void {
   if (definition.targetRecordType) {
     add(
@@ -73,7 +74,11 @@ function addSchemaReferences(
         : `${target}.${definition.targetRecordType}`
     );
   }
-  if (target && definition.targetParentField) add('CustomField', `${target}.${definition.targetParentField}`);
+  if (target && definition.targetParentField) {
+    const field = definition.targetParentField;
+    if (type === 'QuickAction' && !/(?:__c|Id)$/.test(field)) add('QuickActionParentField', `${target}:${field}`);
+    else add('CustomField', `${target}.${field}`);
+  }
   if (owner && definition.businessProcess) add('BusinessProcess', `${owner}.${definition.businessProcess}`);
   for (const values of many(definition.picklistValues)) {
     if (owner && values.picklist) add('CustomField', `${owner}.${values.picklist}`);
