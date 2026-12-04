@@ -1,4 +1,3 @@
-import { Org } from '@salesforce/core';
 import { resolvePlatformReferences } from '../dependencies/reference-resolution.js';
 import type { NodeId } from '../types/dependency.js';
 import type {
@@ -8,33 +7,24 @@ import type {
   ReferenceResolutionReport,
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
-import {
-  createTargetAssetLibraryObserver,
-  type TargetAssetLibrary,
-  type TargetAssetLibraryLookup,
-} from './target-asset-library-observer.js';
+import { createTargetLayoutColumnObserver, type TargetLayoutDescribe } from './target-layout-column-observer.js';
+import { connectTargetReferences } from './target-reference-connection.js';
+import { createTargetAssetLibraryObserver, type TargetAssetLibraryLookup } from './target-asset-library-observer.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
 import {
   createTargetStandardPermissionSetObserver,
-  type TargetStandardPermissionSet,
   type TargetStandardPermissionSetLookup,
 } from './target-standard-permission-set-observer.js';
 import {
   createTargetDashboardColumnObserver,
-  type TargetSavedReport,
   type TargetSavedReportLookup,
 } from './target-dashboard-column-observer.js';
-import type { TargetReportDescribe, TargetReportDescription } from './target-report-projection.js';
-import {
-  createTargetReportSchemaObserver,
-  type TargetReportSchemaDescribe,
-  type TargetReportSchemaDescription,
-} from './target-report-schema-observer.js';
+import type { TargetReportDescribe } from './target-report-projection.js';
+import { createTargetReportSchemaObserver, type TargetReportSchemaDescribe } from './target-report-schema-observer.js';
 import { createTargetDescribeCache, type TargetObjectDescription } from './target-object-schema.js';
 import {
   createTargetReportFolderShareObserver,
-  type TargetFolderUser,
   type TargetFolderUserLookup,
 } from './target-report-folder-share-observer.js';
 
@@ -48,6 +38,7 @@ type ObjectDescription = TargetObjectDescription;
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
 export type TargetReferenceConnection = {
+  layouts?: TargetLayoutDescribe;
   identity(): Promise<{ orgId: string; principal: string }>;
   listMetadata?: TargetMetadataLister;
   describe(objectName: string): Promise<ObjectDescription>;
@@ -67,69 +58,6 @@ type ProviderOptions = {
   now?: () => string;
 };
 type ReferenceQuery = { reference: NodeId; kind: string; name: string; owner?: string; field?: string };
-
-async function connect(targetOrg: string, apiVersion: string): Promise<TargetReferenceConnection> {
-  const connection = (await Org.create({ aliasOrUsername: targetOrg })).getConnection(apiVersion);
-  return {
-    identity: async (): Promise<{ orgId: string; principal: string }> => {
-      const identity = await connection.identity();
-      return { orgId: identity.organization_id, principal: identity.user_id };
-    },
-    listMetadata: async (type) => connection.metadata.list([{ type }], apiVersion),
-    assetLibrary: async () =>
-      connection
-        .sobject('ContentWorkspace')
-        .find<TargetAssetLibrary>({ DeveloperName: 'sfdc_asset_company_assets' }, ['Id', 'DeveloperName'])
-        .limit(2),
-    standardPermissionSet: async (name, namespace) =>
-      connection
-        .sobject('PermissionSet')
-        .find<TargetStandardPermissionSet>({ Name: name, NamespacePrefix: namespace, IsOwnedByProfile: false }, [
-          'Name',
-          'NamespacePrefix',
-          'IsOwnedByProfile',
-          'Type',
-        ])
-        .limit(2),
-    describe: async (objectName) => connection.describe(objectName),
-    reportDescribe: async (name) =>
-      connection.request<TargetReportDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}__c`),
-    reportSchema: async (name) =>
-      connection.request<TargetReportSchemaDescription>(
-        `/services/data/v${apiVersion}/analytics/reportTypes/${encodeURIComponent(name)}`
-      ),
-    folderUser: async (username) =>
-      connection
-        .sobject('User')
-        .find<TargetFolderUser>({ Username: username }, ['Id', 'Username', 'IsActive'])
-        .limit(2),
-    savedReport: async (fullName): Promise<TargetSavedReport | undefined> => {
-      const folder = fullName.slice(0, fullName.lastIndexOf('/'));
-      const records = await connection.metadata.list([{ type: 'Report', folder }], apiVersion);
-      const matches = records.filter((record) => record.type === 'Report' && record.fullName === fullName);
-      if (matches.length !== 1 || !/^00O[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$/.test(matches[0].id)) return undefined;
-      const description = await connection.request<Pick<TargetSavedReport, 'reportMetadata'>>(
-        `/services/data/v${apiVersion}/analytics/reports/${matches[0].id}/describe`
-      );
-      return { fullName, id: matches[0].id, reportMetadata: description.reportMetadata };
-    },
-    tabs: async () => connection.request<Array<{ name: string }>>(`/services/data/v${apiVersion}/tabs`),
-    quickActions: async (owner) =>
-      connection.request<Array<{ name: string }>>(
-        `/services/data/v${apiVersion}/${owner ? `sobjects/${owner}/` : ''}quickActions`
-      ),
-    tabDefinitions: async (): Promise<TabDefinitionResult> => {
-      const result = await connection.tooling.query<{ Name: string }>('SELECT Name FROM TabDefinition');
-      return { records: result.records, done: result.done };
-    },
-    matchingRules: async (): Promise<{ records: MatchingRuleRecord[]; done: boolean }> => {
-      const result = await connection.query<MatchingRuleRecord>(
-        'SELECT DeveloperName, SobjectType, RuleStatus FROM MatchingRule'
-      );
-      return { records: result.records, done: result.done };
-    },
-  };
-}
 
 function queryFor(reference: NodeId): ReferenceQuery {
   const separator = reference.indexOf(':');
@@ -173,7 +101,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
   private readonly now: NonNullable<ProviderOptions['now']>;
 
   public constructor(options: ProviderOptions = {}) {
-    this.connect = options.connect ?? connect;
+    this.connect = options.connect ?? connectTargetReferences;
     this.now = options.now ?? ((): string => new Date().toISOString());
   }
 
@@ -226,6 +154,7 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     );
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
+    const observeLayoutColumn = createTargetLayoutColumnObserver(describe, connection.layouts?.bind(connection));
     const observeReportColumn = createTargetReportColumnObserver(describe, connection.reportDescribe?.bind(connection));
     const observeReportSchema = createTargetReportSchemaObserver(connection.reportSchema?.bind(connection), describe);
     const observeDashboardColumn = createTargetDashboardColumnObserver(
@@ -249,6 +178,11 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       if (query.owner) {
         return this.schemaObservation(query, await describe(query.owner), target);
       }
+      if (query.kind === 'LayoutRelatedListColumn')
+        return observeLayoutColumn(
+          query.reference,
+          this.evidence(target, 'REST:Layout and object schema descriptions')
+        );
       if (query.kind === 'ReportTypeColumn' || query.kind === 'ReportTypeRelationship')
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (query.kind === 'ReportSchema' || query.kind === 'ReportColumn')
