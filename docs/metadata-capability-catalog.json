@@ -6210,6 +6210,91 @@
       "apiVersion": "67.0",
       "minimumApiVersion": "61.0",
       "deploymentChannel": "metadata-api",
+      "vendorType": "RemoteSiteSetting",
+      "canonicalType": "RemoteSiteSetting",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Source remoteSiteSettings definitions are inventoried by exact file identity."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Single XML root, activation and protocol flags and HTTP/HTTPS URL are validated without rewriting source."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Remote site definitions reference endpoint URLs rather than deployable metadata."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Uses the security foundation priority; endpoint availability and callout dependencies are not inferred."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Activation and protocol-security configuration are preserved from source."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Remote site scanner tests cover active and inactive settings, manifests, invalid definitions and ignores."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|RemoteSiteSetting"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
       "vendorType": "Report",
       "canonicalType": "Report",
       "internalAliases": [],

@@ -64,6 +64,10 @@ fields declaring `valueSetName` retain a prerequisite on that global value set, 
 namespaced references. Inline field value definitions do not create this prerequisite.
 Inventory and ordering do not infer target data migration or value inactivation behavior.
 
+`RemoteSiteSetting` inventory includes active and inactive definitions, preserving their URLs
+and protocol-security flags. The scanner validates required fields without contacting endpoints;
+inventory does not prove endpoint availability or infer which Apex callouts use a setting.
+
 `Group` and `PermissionSetGroup` definitions are included without changing their labels or
 configuration. Permission set groups retain dependencies on every declared `PermissionSet`
 and `MutingPermissionSet`. User memberships and assignments are outside this metadata inventory;

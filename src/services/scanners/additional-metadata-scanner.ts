@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { parseLegacyAgentforce, type LegacyAgentforceType } from '../../parsers/legacy-agentforce-parser.js';
 import { parseReportTypeDependencies } from '../../parsers/report-type-parser.js';
 import { parseGlobalValueSet } from '../../parsers/global-value-set-parser.js';
+import { parseRemoteSite } from '../../parsers/remote-site-parser.js';
 import { parseXml } from '../../utils/xml.js';
 import type { MetadataComponent, MetadataDependencyReference, MetadataType } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
@@ -33,6 +34,12 @@ type BundleScanner = {
 };
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
+  {
+    type: 'RemoteSiteSetting',
+    pattern: '**/remoteSiteSettings/*.remoteSite-meta.xml',
+    suffix: '.remoteSite-meta.xml',
+    parseDependencies: async (filePath) => ({ dependencies: parseRemoteSite(await fs.readFile(filePath, 'utf8')) }),
+  },
   {
     type: 'GlobalValueSet',
     pattern: '**/globalValueSets/*.globalValueSet-meta.xml',

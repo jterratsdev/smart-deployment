@@ -84,6 +84,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | QueueRoutingConfig | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | QuickAction | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | RecordType | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
+| RemoteSiteSetting | 67.0 | metadata-api | proven | proven | not-applicable | partial | not-applicable | proven |
 | Report | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | ReportFolder | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | ReportType | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |

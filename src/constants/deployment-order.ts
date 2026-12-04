@@ -72,6 +72,7 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   OrgSettings: 17, // Org-wide settings
   CorsWhitelistOrigin: 18, // CORS settings
   CspTrustedSite: 19, // CSP trusted sites
+  RemoteSiteSetting: 19,
   Role: 20, // Role hierarchy
   DelegateGroup: 21, // Delegate groups
   Group: 22, // Public groups

@@ -54,6 +54,20 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('RemoteSiteSetting', 'RemoteSiteSetting', 'C1', '61.0', {
+    discovery: proven('Source remoteSiteSettings definitions are inventoried by exact file identity.'),
+    parsing: proven(
+      'Single XML root, activation and protocol flags and HTTP/HTTPS URL are validated without rewriting source.'
+    ),
+    dependencies: notApplicable('Remote site definitions reference endpoint URLs rather than deployable metadata.'),
+    ordering: partial(
+      'Uses the security foundation priority; endpoint availability and callout dependencies are not inferred.'
+    ),
+    lifecycle: notApplicable('Activation and protocol-security configuration are preserved from source.'),
+    fixtures: proven(
+      'Remote site scanner tests cover active and inactive settings, manifests, invalid definitions and ignores.'
+    ),
+  }),
   metadataDefinition('GlobalValueSet', 'GlobalValueSet', 'C1', '61.0', {
     discovery: proven('Source globalValueSets definitions are discovered with exact file identities.'),
     parsing: partial(

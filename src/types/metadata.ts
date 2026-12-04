@@ -41,6 +41,7 @@ export type MetadataType =
   | 'OrgSettings'
   | 'CorsWhitelistOrigin'
   | 'CspTrustedSite'
+  | 'RemoteSiteSetting'
   | 'Role'
   | 'DelegateGroup'
   | 'Group'
