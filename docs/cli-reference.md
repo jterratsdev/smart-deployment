@@ -77,6 +77,10 @@ Only the built-in `sfdc_asset_company_assets` workspace can resolve from an exac
 `ContentWorkspace.DeveloperName` match with a valid library ID. This proves identity, not link
 permissions or runtime access. Source visibility and sharing flags are preserved.
 
+Document source selection pairs a `.document-meta.xml` descriptor with its uniquely matching
+content file, including extensionless content. Missing or ambiguous content is rejected, and
+rollback recognizes binary changes as changes to that document rather than a neighboring file.
+
 `Group` and `PermissionSetGroup` definitions are included without changing their labels or
 configuration. Permission set groups retain dependencies on every declared `PermissionSet`
 and `MutingPermissionSet`. User memberships and assignments are outside this metadata inventory;

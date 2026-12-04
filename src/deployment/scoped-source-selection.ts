@@ -1,6 +1,7 @@
 import { readdir, realpath, stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import { type MetadataComponent } from '../types/metadata.js';
+import { resolveDocumentContentPath } from '../utils/document-source-files.js';
 
 const BUNDLE_DIRECTORIES = new Map<string, string>([
   ['LightningComponentBundle', 'lwc'],
@@ -52,6 +53,12 @@ export async function validateSourcePath(projectRoot: string, source: string): P
 
 async function componentFiles(projectRoot: string, source: string, component: MetadataComponent): Promise<string[]> {
   const info = await stat(source);
+  if (component.type === 'Document') {
+    if (!info.isFile()) throw new Error('Document requires a concrete descriptor file');
+    const content = await resolveDocumentContentPath(source);
+    await validateSourcePath(projectRoot, content);
+    return [source, content];
+  }
   if (component.type === 'ExperienceBundle' && source.endsWith('.site-meta.xml')) {
     return [source, ...(await collectBundleFiles(projectRoot, source.slice(0, -'.site-meta.xml'.length)))];
   }

@@ -7,6 +7,7 @@ import { DependencyGraphBuilder } from '../dependencies/dependency-graph-builder
 import type { ScanResult } from '../services/metadata-scanner-service.js';
 import type { NodeId } from '../types/dependency.js';
 import type { MetadataComponent } from '../types/metadata.js';
+import { isDocumentContentPath } from '../utils/document-source-files.js';
 import type { Wave } from '../waves/wave-builder.js';
 import type { DeploymentContext } from './deployment-context-service.js';
 
@@ -220,6 +221,7 @@ function isComponentPathMatch(projectRoot: string, component: MetadataComponent,
   if (changedPath === componentPath || changedPath === `${componentPath}-meta.xml`) {
     return true;
   }
+  if (component.type === 'Document') return isDocumentContentPath(componentPath, changedPath);
   if (component.type === 'ExperienceBundle' && componentPath.endsWith('.site-meta.xml')) {
     return changedPath.startsWith(`${componentPath.slice(0, -'.site-meta.xml'.length)}/`);
   }

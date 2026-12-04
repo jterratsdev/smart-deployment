@@ -23,6 +23,27 @@ class FakeGitProvider implements RollbackGitProvider {
 }
 
 describe('RollbackPlanningService', () => {
+  it('restores only the owning document when its binary changes', async () => {
+    const gitProvider = new FakeGitProvider();
+    gitProvider.listChanges = async () => [
+      { status: 'modified', path: 'force-app/main/default/documents/Images/Banner.jpg' },
+    ];
+    const document = (root: string, name: string): MetadataComponent => ({
+      ...component(root, `Images/${name}`, 'Document'),
+      filePath: `${root}/force-app/main/default/documents/Images/${name}.document-meta.xml`,
+    });
+    const plan = await new RollbackPlanningService({ gitProvider }).buildExecutionPlan({
+      projectRoot: '/current',
+      fromRef: 'before',
+      toRef: 'after',
+      currentContext: createContext('/current', [document('/current', 'Banner'), document('/current', 'Banner2')]),
+      buildContext: async () =>
+        createContext('/rollback-from', [document('/rollback-from', 'Banner'), document('/rollback-from', 'Banner2')]),
+    });
+    expect(plan.summary.restoreComponents).to.deep.equal(['Document:Images/Banner']);
+    expect(plan.summary.destructiveComponents).to.deep.equal([]);
+  });
+
   it('restores only the owning experience bundle when a nested resource changes', async () => {
     const gitProvider = new FakeGitProvider();
     gitProvider.listChanges = async () => [
