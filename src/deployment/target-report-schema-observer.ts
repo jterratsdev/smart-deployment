@@ -3,6 +3,7 @@ import type { TargetDescribe } from './target-object-schema.js';
 import { bindReportFieldPath, type ReportFieldBinding } from './target-report-field-path.js';
 import { bindReportTable } from './target-report-relationship.js';
 import { matchesReportJoins } from './target-report-projection.js';
+import { bindComputedReportColumn } from './target-report-computed-column.js';
 
 export type TargetReportSchemaDescription = {
   attributes?: { reportType?: string };
@@ -18,6 +19,8 @@ export type TargetReportSchemaDescription = {
   };
 };
 type TargetReportColumn = {
+  dataType?: string;
+  isCustom?: boolean;
   entityColumnName?: string;
   fullyQualifiedName?: string;
   isLookup?: boolean;
@@ -130,13 +133,17 @@ async function observeColumn(
   if (matches.length !== 1) return { ...unknown, status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
   const column = matches[0][1];
   const path = column.fullyQualifiedName ?? verifiedRootFieldPath(column, schema);
-  const binding = await bindReportFieldPath(path, column.entityColumnName, describe);
+  const fieldBinding = await bindReportFieldPath(path, column.entityColumnName, describe);
+  const binding =
+    fieldBinding.status === 'target-unknown'
+      ? await bindComputedReportColumn(columnKey, schema, describe)
+      : fieldBinding;
   if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
   return {
     reference,
     status: 'target-present',
     boundReferences: [...new Set([...table.boundReferences, ...binding.boundReferences])],
-    reason: 'Exact Analytics column and object field path verified; local definitions remain prerequisites.',
+    reason: 'Analytics column and concrete schema prerequisites verified; local definitions remain prerequisites.',
     evidence: {
       ...evidence,
       source: [
