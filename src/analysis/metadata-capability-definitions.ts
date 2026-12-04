@@ -54,6 +54,24 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('Group', 'Group', 'C1', '61.0', {
+    discovery: proven('policy-metadata-scanner.ts discovers public group definitions.'),
+    parsing: proven('Group label, optional fullName and hierarchy flag are validated; source values are preserved.'),
+    dependencies: notApplicable(
+      'Group metadata has no member assignments; runtime memberships are outside metadata inventory.'
+    ),
+    ordering: proven('Group uses its declared metadata deployment priority.'),
+    lifecycle: notApplicable(),
+    fixtures: proven('Policy parser and security group scanner fixtures cover definitions and manifests.'),
+  }),
+  metadataDefinition('PermissionSetGroup', 'PermissionSetGroup', 'C1', '61.0', {
+    discovery: proven('policy-metadata-scanner.ts discovers permission set group definitions.'),
+    parsing: proven('Label, optional identity, activation flag, status and permission set references are validated.'),
+    dependencies: proven('PermissionSet and MutingPermissionSet references are retained without changing assignments.'),
+    ordering: proven('Member permission sets constrain placement before the group.'),
+    lifecycle: partial('Source status is retained; target recalculation readiness is not inferred.'),
+    fixtures: proven('Policy parser and security group scanner fixtures cover member references and malformed source.'),
+  }),
   metadataDefinition('ExperienceBundle', 'ExperienceBundle', 'C1', '61.0', {
     discovery: proven('experience-bundle-scanner.ts discovers descriptors and complete resource directories.'),
     parsing: partial(

@@ -4258,32 +4258,32 @@
       "vendorType": "Group",
       "canonicalType": "Group",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type Group."
+              "sourceId": "smart-deployment-repository",
+              "detail": "policy-metadata-scanner.ts discovers public group definitions."
             }
           ]
         },
         "parsing": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type Group."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Group label, optional fullName and hierarchy flag are validated; source values are preserved."
             }
           ]
         },
         "dependencies": {
-          "status": "absent",
+          "status": "not-applicable",
           "evidence": [
             {
               "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type Group."
+              "detail": "Group metadata has no member assignments; runtime memberships are outside metadata inventory."
             }
           ]
         },
@@ -4292,7 +4292,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Group is present in DEPLOYMENT_ORDER."
+              "detail": "Group uses its declared metadata deployment priority."
             }
           ]
         },
@@ -4306,11 +4306,11 @@
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type Group."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Policy parser and security group scanner fixtures cover definitions and manifests."
             }
           ]
         }
@@ -5618,32 +5618,32 @@
       "vendorType": "PermissionSetGroup",
       "canonicalType": "PermissionSetGroup",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type PermissionSetGroup."
+              "sourceId": "smart-deployment-repository",
+              "detail": "policy-metadata-scanner.ts discovers permission set group definitions."
             }
           ]
         },
         "parsing": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type PermissionSetGroup."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Label, optional identity, activation flag, status and permission set references are validated."
             }
           ]
         },
         "dependencies": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type PermissionSetGroup."
+              "sourceId": "smart-deployment-repository",
+              "detail": "PermissionSet and MutingPermissionSet references are retained without changing assignments."
             }
           ]
         },
@@ -5652,25 +5652,25 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "PermissionSetGroup is present in DEPLOYMENT_ORDER."
+              "detail": "Member permission sets constrain placement before the group."
             }
           ]
         },
         "lifecycle": {
-          "status": "not-applicable",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Source status is retained; target recalculation readiness is not inferred."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type PermissionSetGroup."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Policy parser and security group scanner fixtures cover member references and malformed source."
             }
           ]
         }

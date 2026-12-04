@@ -59,6 +59,11 @@ settings are preserved.
 `entityApiName` to match the source identity and `enableTopics` to be a boolean. Both enabled
 and disabled settings retain an object dependency; the plugin preserves their values.
 
+`Group` and `PermissionSetGroup` definitions are included without changing their labels or
+configuration. Permission set groups retain dependencies on every declared `PermissionSet`
+and `MutingPermissionSet`. User memberships and assignments are outside this metadata inventory;
+a retrieved permission set group status does not prove current target recalculation readiness.
+
 `ExperienceBundle` inventory includes each `.site-meta.xml` descriptor and its resource
 directory as one component. Missing companions, malformed JSON, duplicate resource identities,
 broken internal links and partially ignored bundles are rejected. Component references remain

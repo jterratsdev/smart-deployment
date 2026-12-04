@@ -61,7 +61,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | GenAiPlugin | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | GenAiPromptTemplate | 67.0 | metadata-api | proven | proven | partial | proven | partial | proven |
 | GlobalValueSet | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
-| Group | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| Group | 67.0 | metadata-api | proven | proven | not-applicable | proven | not-applicable | proven |
 | Layout | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | LightningComponentBundle | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | ListView | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
@@ -77,7 +77,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | OrgSettings | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | PathAssistant | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | PermissionSet | 67.0 | metadata-api | proven | proven | partial | proven | not-applicable | proven |
-| PermissionSetGroup | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| PermissionSetGroup | 67.0 | metadata-api | proven | proven | proven | proven | partial | proven |
 | PresenceUserConfig | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | Profile | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | Queue | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |

@@ -3,6 +3,49 @@ import { describe, it } from 'mocha';
 import { parsePolicyMetadata } from '../../../src/parsers/policy-metadata-parser.js';
 
 describe('Policy metadata parser', () => {
+  it('keeps public group labels separate from source identities and preserves both permission set reference kinds', () => {
+    expect([
+      ...parsePolicyMetadata(
+        'Group',
+        'Support',
+        '<Group><name>Support Team</name><doesIncludeBosses>false</doesIncludeBosses></Group>'
+      ),
+    ]).to.deep.equal([]);
+    expect([
+      ...parsePolicyMetadata(
+        'PermissionSetGroup',
+        'Seller',
+        `<PermissionSetGroup><label>Seller</label>
+      <permissionSets>Read</permissionSets><permissionSets>pkg__Edit</permissionSets><permissionSets>Read</permissionSets>
+      <mutingPermissionSets>Restricted</mutingPermissionSets><hasActivationRequired>false</hasActivationRequired><status>Updated</status></PermissionSetGroup>`
+      ),
+    ]).to.have.members(['PermissionSet:Read', 'PermissionSet:pkg__Edit', 'MutingPermissionSet:Restricted']);
+  });
+
+  it('rejects malformed group definitions and member references', () => {
+    for (const xml of [
+      '<Group/>',
+      '<Group><name>Label</name><doesIncludeBosses>yes</doesIncludeBosses></Group>',
+      '<Group><name>Label</name><doesIncludeBosses>true</doesIncludeBosses><fullName>Other</fullName></Group>',
+    ])
+      expect(() => parsePolicyMetadata('Group', 'Support', xml)).to.throw();
+    for (const content of [
+      '<permissionSets/>',
+      '<permissionSets><name>Read</name></permissionSets>',
+      '<mutingPermissionSets>../Other</mutingPermissionSets>',
+      '<hasActivationRequired>yes</hasActivationRequired>',
+      '<status>Ready</status>',
+      '<fullName>Other</fullName>',
+    ])
+      expect(() =>
+        parsePolicyMetadata(
+          'PermissionSetGroup',
+          'Seller',
+          `<PermissionSetGroup><label>Seller</label>${content}</PermissionSetGroup>`
+        )
+      ).to.throw();
+  });
+
   it('retains object dependencies for enabled and disabled topic settings', () => {
     for (const value of ['true', 'false', '1', '0']) {
       expect([
