@@ -1,0 +1,41 @@
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
+
+function xmlRoot(xml: string, name: string): Record<string, unknown> {
+  if (XMLValidator.validate(xml) !== true) throw new Error(`Invalid ${name} XML`);
+  const document = new XMLParser({ parseTagValue: false }).parse(xml) as Record<string, unknown>;
+  return record(document[name], name);
+}
+
+function record(value: unknown, name: string): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`Invalid ${name} object`);
+  return value as Record<string, unknown>;
+}
+
+function requiredText(value: unknown, name: string): string {
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`Missing ${name}`);
+  return value;
+}
+
+export function parseDigitalWorkspace(xml: string): void {
+  const root = xmlRoot(xml, 'DigitalExperienceBundle');
+  requiredText(root.label, 'workspace label');
+}
+
+export function parseDigitalContentMetadata(json: string, contentType: string, apiName: string): void {
+  const root = record(JSON.parse(json), 'DigitalExperience descriptor');
+  if (root.type !== contentType || root.apiName !== apiName || typeof root.path !== 'string')
+    throw new Error('DigitalExperience descriptor does not match its source identity');
+}
+
+export function parseDigitalContent(json: string, contentType: string): void {
+  const root = record(JSON.parse(json), 'DigitalExperience content');
+  if (root.type !== contentType) throw new Error('DigitalExperience content type does not match its descriptor');
+}
+
+export function parseDigitalConfig(xml: string): string {
+  const root = xmlRoot(xml, 'DigitalExperienceConfig');
+  requiredText(root.label, 'configuration label');
+  const space = requiredText(root.space, 'configuration space');
+  if (!/^(?:site|marketing|general)\/[^./\\:]+$/.test(space)) throw new Error('Invalid DigitalExperienceConfig space');
+  return space;
+}

@@ -764,7 +764,7 @@ export default class AccountCard extends LightningElement {
       mkdir(path.join(baseDir, 'sites'), { recursive: true }),
       mkdir(path.join(baseDir, 'networks'), { recursive: true }),
       mkdir(path.join(baseDir, 'EmbeddedServiceConfig'), { recursive: true }),
-      mkdir(path.join(baseDir, 'digitalExperiences', 'Pacific_Haven'), { recursive: true }),
+      mkdir(path.join(baseDir, 'digitalExperiences', 'site', 'Pacific_Haven'), { recursive: true }),
       mkdir(path.join(baseDir, 'aiAuthoringBundles', 'PHP_Pacific_Haven_Agent'), { recursive: true }),
     ]);
 
@@ -799,8 +799,8 @@ export default class AccountCard extends LightningElement {
 </EmbeddedServiceConfig>`
     );
     await writeFile(
-      path.join(baseDir, 'digitalExperiences', 'Pacific_Haven', 'config.json'),
-      JSON.stringify({ site: 'Pacific_Haven', network: 'Pacific_Haven' }, null, 2)
+      path.join(baseDir, 'digitalExperiences', 'site', 'Pacific_Haven', 'Pacific_Haven.digitalExperience-meta.xml'),
+      '<DigitalExperienceBundle><label>Pacific Haven</label></DigitalExperienceBundle>'
     );
     await writeFile(
       path.join(baseDir, 'aiAuthoringBundles', 'PHP_Pacific_Haven_Agent', 'PHP_Pacific_Haven_Agent.agent'),
@@ -1060,7 +1060,7 @@ export default class AccountCard extends LightningElement {
       'EmbeddedServiceConfig:Pacific_Haven',
       'Queue:Case_Support',
       'BrandingSet:Pacific_Haven',
-      'DigitalExperienceBundle:Pacific_Haven',
+      'DigitalExperienceBundle:site/Pacific_Haven',
       'Network:Pacific_Haven',
       'CustomSite:Pacific_Haven',
     ]);
@@ -1079,10 +1079,9 @@ export default class AccountCard extends LightningElement {
       'AiAuthoringBundle:PHP_Pacific_Haven_Agent',
     ]);
     expect([...network!.dependencies]).to.include('CustomSite:Pacific_Haven');
-    expect([...digitalExperience!.dependencies]).to.include.members([
-      'CustomSite:Pacific_Haven',
-      'Network:Pacific_Haven',
-    ]);
+    expect([...digitalExperience!.dependencies]).to.include(
+      'DigitalExperienceWorkspaceConfiguration:site%2FPacific_Haven'
+    );
   });
 
   it('respects .forceignore directory patterns for additional metadata', async () => {

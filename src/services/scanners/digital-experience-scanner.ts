@@ -1,0 +1,123 @@
+import { lstat, readFile } from 'node:fs/promises';
+import * as path from 'node:path';
+import {
+  parseDigitalWorkspace,
+  parseDigitalContentMetadata,
+  parseDigitalContent,
+  parseDigitalConfig,
+} from '../../parsers/digital-experience-parser.js';
+import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
+import type { MetadataComponent } from '../../types/metadata.js';
+import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
+
+type Ignore = (file: string) => boolean;
+
+export async function scanDigitalExperiences(
+  packagePath: string,
+  errors: string[],
+  shouldIgnore: Ignore
+): Promise<MetadataComponent[]> {
+  const [directories, configs] = await Promise.all([
+    findDirectories(packagePath, '**/digitalExperiences/*/*'),
+    findFiles(packagePath, '**/digitalExperienceConfigs/*.digitalExperienceConfig-meta.xml'),
+  ]);
+  const groups = await Promise.all(
+    [...directories, ...configs].map(async (file) => {
+      if (shouldIgnore(file)) return [];
+      try {
+        return configs.includes(file) ? [await configComponent(file)] : await workspaceComponents(file, shouldIgnore);
+      } catch (error) {
+        errors.push(buildScannerError('DigitalExperienceBundle', file, error));
+        return [];
+      }
+    })
+  );
+  return groups.flat();
+}
+
+async function workspaceComponents(directory: string, shouldIgnore: Ignore): Promise<MetadataComponent[]> {
+  const descriptor = path.join(directory, `${path.basename(directory)}.digitalExperience-meta.xml`);
+  const identity = digitalExperienceSource(descriptor);
+  if (identity?.type !== 'DigitalExperienceBundle')
+    throw new Error('Unsupported Digital Experience workspace source path');
+  const files = await regularFiles(directory);
+  if (files.length && files.every(shouldIgnore)) return [];
+  if (shouldIgnore(descriptor))
+    throw new Error('Digital Experience workspace descriptor is ignored while content is included');
+  parseDigitalWorkspace(await readFile(descriptor, 'utf8'));
+  const items = new Map<string, string[]>();
+  for (const file of files.filter((candidate) => candidate !== descriptor)) {
+    const parts = path.relative(directory, file).split(path.sep);
+    if (parts.length < 3) throw new Error('Digital Experience content is outside a content item');
+    const item = path.join(directory, parts[0], parts[1]);
+    if (!items.has(item)) items.set(item, []);
+    items.get(item)!.push(file);
+  }
+  const contents = await Promise.all(
+    [...items].map(([item, resources]) => contentComponent(item, resources, shouldIgnore))
+  );
+  return [
+    component(
+      'DigitalExperienceBundle',
+      identity.name,
+      descriptor,
+      new Set([`DigitalExperienceWorkspaceConfiguration:${encodeURIComponent(identity.name)}`])
+    ),
+    ...contents.filter((item): item is MetadataComponent => item !== undefined),
+  ];
+}
+
+async function regularFiles(directory: string): Promise<string[]> {
+  const paths = await findFiles(directory, '**/*');
+  const entries = await Promise.all(paths.map(async (file) => ({ file, info: await lstat(file) })));
+  if (entries.some((entry) => entry.info.isSymbolicLink()))
+    throw new Error('Digital Experience source contains a symbolic link');
+  return entries.filter((entry) => entry.info.isFile()).map((entry) => entry.file);
+}
+
+async function contentComponent(
+  directory: string,
+  files: string[],
+  shouldIgnore: Ignore
+): Promise<MetadataComponent | undefined> {
+  if (shouldIgnore(directory) || files.every(shouldIgnore)) return undefined;
+  if (files.some(shouldIgnore)) throw new Error('Partial Digital Experience content items are unsupported');
+  const descriptor = path.join(directory, '_meta.json');
+  const identity = digitalExperienceSource(descriptor);
+  if (identity?.type !== 'DigitalExperience' || !files.includes(descriptor))
+    throw new Error('Digital Experience content descriptor is missing');
+  if (files.length < 2) throw new Error('Digital Experience content item has no content');
+  const contentType = path.basename(path.dirname(directory));
+  parseDigitalContentMetadata(await readFile(descriptor, 'utf8'), contentType, path.basename(directory));
+  const json = path.join(directory, 'content.json');
+  if (files.includes(json)) parseDigitalContent(await readFile(json, 'utf8'), contentType);
+  return component(
+    'DigitalExperience',
+    identity.name,
+    descriptor,
+    new Set([
+      `DigitalExperienceBundle:${identity.workspace}`,
+      `DigitalExperienceContentConfiguration:${encodeURIComponent(identity.name)}`,
+    ])
+  );
+}
+
+async function configComponent(filePath: string): Promise<MetadataComponent> {
+  const workspace = parseDigitalConfig(await readFile(filePath, 'utf8'));
+  const name = path.basename(filePath, '.digitalExperienceConfig-meta.xml');
+  return component(
+    'DigitalExperienceConfig',
+    name,
+    filePath,
+    new Set([`DigitalExperienceBundle:${workspace}`, `DigitalExperienceSiteContext:${encodeURIComponent(name)}`])
+  );
+}
+
+function component(
+  type: MetadataComponent['type'],
+  name: string,
+  filePath: string,
+  dependencies: Set<string>
+): MetadataComponent {
+  return { type, name, filePath, dependencies, dependents: new Set(), priorityBoost: 0 };
+}

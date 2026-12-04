@@ -54,6 +54,22 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  ...['DigitalExperienceBundle', 'DigitalExperience', 'DigitalExperienceConfig'].map((type) =>
+    metadataDefinition(type, type, 'C1', '61.0', {
+      discovery: proven('Native workspace and individual content descriptors are inventoried separately.'),
+      parsing: partial(
+        'Descriptor identities, workspace labels and config space are validated; component-specific content remains guarded.'
+      ),
+      dependencies: partial(
+        'Content and config retain workspace edges; unverified workspace, content and site configuration blocks execution.'
+      ),
+      ordering: proven('Workspace dependencies preserve prerequisite ordering regardless of type priority.'),
+      lifecycle: partial('Inventory does not prove site readiness or publication.'),
+      fixtures: proven(
+        'Tests cover native identities, source selection, rollback boundaries, descriptor mismatch and partial ignores.'
+      ),
+    })
+  ),
   metadataDefinition('Document', 'Document', 'C1', '61.0', {
     discovery: proven(
       'Folder-qualified document descriptors and uniquely matched content files are inventoried together.'

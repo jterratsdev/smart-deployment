@@ -7,7 +7,8 @@ import { parseRemoteSite } from '../../parsers/remote-site-parser.js';
 import { parseXml } from '../../utils/xml.js';
 import type { MetadataComponent, MetadataDependencyReference, MetadataType } from '../../types/metadata.js';
 import { getLogger } from '../../utils/logger.js';
-import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
+import { scanDigitalExperiences } from './digital-experience-scanner.js';
+import { buildScannerError, findFiles } from './scanner-runtime.js';
 import { scanUiDefinitions } from './ui-definition-scanner.js';
 import { scanPolicyMetadata } from './policy-metadata-scanner.js';
 import { scanObjectTranslations } from './object-translation-scanner.js';
@@ -27,12 +28,6 @@ type SimpleFileScanner = {
 type ParsedDependencies = {
   dependencies: Set<string>;
   dependencyDetails?: MetadataDependencyReference[];
-};
-
-type BundleScanner = {
-  type: MetadataType;
-  pattern: string;
-  parseDependencies?: (directoryPath: string) => Promise<Set<string>>;
 };
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
@@ -132,14 +127,6 @@ const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
   },
 ];
 
-const BUNDLE_SCANNERS: BundleScanner[] = [
-  {
-    type: 'DigitalExperienceBundle',
-    pattern: '**/digitalExperiences/*',
-    parseDependencies: parseDigitalExperienceBundleDependencies,
-  },
-];
-
 const logger = getLogger('AdditionalMetadataScanner');
 
 type ParsedXml = Record<string, unknown>;
@@ -152,9 +139,6 @@ export async function scanAdditionalMetadata(
   const fileComponents = await Promise.all(
     SIMPLE_FILE_SCANNERS.map((scanner) => scanSimpleFileMetadata(packagePath, scanner, errors, shouldIgnore))
   );
-  const bundleComponents = await Promise.all(
-    BUNDLE_SCANNERS.map((scanner) => scanBundleMetadata(packagePath, scanner, errors, shouldIgnore))
-  );
 
   const uiComponents = await scanUiDefinitions(packagePath, errors, shouldIgnore);
   const policyComponents = await scanPolicyMetadata(packagePath, errors, shouldIgnore);
@@ -164,9 +148,10 @@ export async function scanAdditionalMetadata(
   const experiences = await scanExperienceBundles(packagePath, errors, shouldIgnore);
   const assets = await scanContentAssets(packagePath, errors, shouldIgnore);
   const documents = await scanDocuments(packagePath, errors, shouldIgnore);
+  const digitalExperiences = await scanDigitalExperiences(packagePath, errors, shouldIgnore);
   return [
     ...fileComponents.flat(),
-    ...bundleComponents.flat(),
+    ...digitalExperiences,
     ...uiComponents,
     ...policyComponents,
     ...translations,
@@ -204,38 +189,6 @@ async function scanSimpleFileMetadata(
           });
         } catch (error) {
           const errorMessage = buildScannerError(scanner.type, filePath, error);
-          logger.warn(errorMessage);
-          errors.push(errorMessage);
-          return undefined;
-        }
-      })
-  );
-
-  return components.filter(isDefined);
-}
-
-async function scanBundleMetadata(
-  packagePath: string,
-  scanner: BundleScanner,
-  errors: string[],
-  shouldIgnore: (directoryPath: string) => boolean
-): Promise<MetadataComponent[]> {
-  const directories = await findDirectories(packagePath, scanner.pattern);
-  const components = await Promise.all(
-    directories
-      .filter((directoryPath) => !shouldIgnore(directoryPath))
-      .map(async (directoryPath) => {
-        try {
-          return createComponent({
-            name: path.basename(directoryPath),
-            type: scanner.type,
-            filePath: directoryPath,
-            dependencies: scanner.parseDependencies
-              ? await scanner.parseDependencies(directoryPath)
-              : new Set<string>(),
-          });
-        } catch (error) {
-          const errorMessage = buildScannerError(scanner.type, directoryPath, error);
           logger.warn(errorMessage);
           errors.push(errorMessage);
           return undefined;
@@ -308,19 +261,6 @@ async function parseDataPackageKitObjectDependencies(filePath: string): Promise<
   };
 }
 
-async function parseDigitalExperienceBundleDependencies(directoryPath: string): Promise<Set<string>> {
-  const dependencies = new Set<string>();
-  const files = await findFiles(directoryPath, '**/*.{json,xml}');
-
-  const contents = await Promise.all(files.map((filePath) => fs.readFile(filePath, 'utf-8')));
-  for (const content of contents) {
-    collectTextReferences(dependencies, content, 'site', 'CustomSite');
-    collectTextReferences(dependencies, content, 'network', 'Network');
-  }
-
-  return dependencies;
-}
-
 function parseMetadataXml(content: string): ParsedXml {
   return parseXml<ParsedXml>(content);
 }
@@ -370,22 +310,4 @@ function extractTextValues(value: unknown): string[] {
 
   const textValue = (value as { '#text'?: unknown })['#text'];
   return typeof textValue === 'string' && textValue.length > 0 ? [textValue] : [];
-}
-
-function collectTextReferences(
-  dependencies: Set<string>,
-  content: string,
-  propertyName: string,
-  metadataType: MetadataType
-): void {
-  const quotedProperty = new RegExp(`"${propertyName}"\\s*:\\s*"([^"]+)"`, 'gu');
-  const xmlElement = new RegExp(`<${propertyName}>([^<]+)</${propertyName}>`, 'gu');
-
-  for (const match of content.matchAll(quotedProperty)) {
-    dependencies.add(`${metadataType}:${match[1]}`);
-  }
-
-  for (const match of content.matchAll(xmlElement)) {
-    dependencies.add(`${metadataType}:${match[1]}`);
-  }
 }

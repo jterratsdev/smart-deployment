@@ -44,9 +44,9 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | DataPackageKitObject | 67.0 | metadata-api | proven | proven | proven | proven | partial | proven |
 | DataSourceObject | 67.0 | metadata-api | proven | partial | absent | proven | partial | proven |
 | DelegateGroup | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
-| DigitalExperience | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
-| DigitalExperienceBundle | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
-| DigitalExperienceConfig | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| DigitalExperience | 67.0 | metadata-api | proven | partial | partial | proven | partial | proven |
+| DigitalExperienceBundle | 67.0 | metadata-api | proven | partial | partial | proven | partial | proven |
+| DigitalExperienceConfig | 67.0 | metadata-api | proven | partial | partial | proven | partial | proven |
 | Document | 67.0 | metadata-api | proven | partial | proven | proven | not-applicable | proven |
 | DocumentFolder | 67.0 | metadata-api | partial | partial | partial | proven | not-applicable | proven |
 | DuplicateRule | 67.0 | metadata-api | proven | proven | partial | partial | absent | proven |

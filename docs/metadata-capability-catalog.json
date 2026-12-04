@@ -2813,32 +2813,32 @@
       "vendorType": "DigitalExperience",
       "canonicalType": "DigitalExperience",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type DigitalExperience."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Native workspace and individual content descriptors are inventoried separately."
             }
           ]
         },
         "parsing": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type DigitalExperience."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Descriptor identities, workspace labels and config space are validated; component-specific content remains guarded."
             }
           ]
         },
         "dependencies": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type DigitalExperience."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Content and config retain workspace edges; unverified workspace, content and site configuration blocks execution."
             }
           ]
         },
@@ -2847,25 +2847,25 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "DigitalExperience is present in DEPLOYMENT_ORDER."
+              "detail": "Workspace dependencies preserve prerequisite ordering regardless of type priority."
             }
           ]
         },
         "lifecycle": {
-          "status": "not-applicable",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Inventory does not prove site readiness or publication."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type DigitalExperience."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Tests cover native identities, source selection, rollback boundaries, descriptor mismatch and partial ignores."
             }
           ]
         }
@@ -2898,14 +2898,14 @@
       "vendorType": "DigitalExperienceBundle",
       "canonicalType": "DigitalExperienceBundle",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
           "status": "proven",
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Existing metadata scanner coverage."
+              "detail": "Native workspace and individual content descriptors are inventoried separately."
             }
           ]
         },
@@ -2914,7 +2914,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Parser depth varies by metadata family."
+              "detail": "Descriptor identities, workspace labels and config space are validated; component-specific content remains guarded."
             }
           ]
         },
@@ -2923,7 +2923,7 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Dependency evidence varies by metadata family."
+              "detail": "Content and config retain workspace edges; unverified workspace, content and site configuration blocks execution."
             }
           ]
         },
@@ -2932,25 +2932,25 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "DigitalExperienceBundle is present in DEPLOYMENT_ORDER."
+              "detail": "Workspace dependencies preserve prerequisite ordering regardless of type priority."
             }
           ]
         },
         "lifecycle": {
-          "status": "not-applicable",
-          "evidence": [
-            {
-              "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
-            }
-          ]
-        },
-        "fixtures": {
           "status": "partial",
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "Focused fixture coverage varies by metadata family."
+              "detail": "Inventory does not prove site readiness or publication."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Tests cover native identities, source selection, rollback boundaries, descriptor mismatch and partial ignores."
             }
           ]
         }
@@ -2983,32 +2983,32 @@
       "vendorType": "DigitalExperienceConfig",
       "canonicalType": "DigitalExperienceConfig",
       "internalAliases": [],
-      "canonicalOwner": "legacy-repository",
+      "canonicalOwner": "C1",
       "capabilities": {
         "discovery": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No scanner is registered for ordered type DigitalExperienceConfig."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Native workspace and individual content descriptors are inventoried separately."
             }
           ]
         },
         "parsing": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No parser is registered for ordered type DigitalExperienceConfig."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Descriptor identities, workspace labels and config space are validated; component-specific content remains guarded."
             }
           ]
         },
         "dependencies": {
-          "status": "absent",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No dependency extractor is registered for ordered type DigitalExperienceConfig."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Content and config retain workspace edges; unverified workspace, content and site configuration blocks execution."
             }
           ]
         },
@@ -3017,25 +3017,25 @@
           "evidence": [
             {
               "sourceId": "smart-deployment-repository",
-              "detail": "DigitalExperienceConfig is present in DEPLOYMENT_ORDER."
+              "detail": "Workspace dependencies preserve prerequisite ordering regardless of type priority."
             }
           ]
         },
         "lifecycle": {
-          "status": "not-applicable",
+          "status": "partial",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "Capability does not apply to this deployment channel."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Inventory does not prove site readiness or publication."
             }
           ]
         },
         "fixtures": {
-          "status": "absent",
+          "status": "proven",
           "evidence": [
             {
-              "sourceId": "metadata-catalog-research",
-              "detail": "No focused fixture proves support for ordered-only type DigitalExperienceConfig."
+              "sourceId": "smart-deployment-repository",
+              "detail": "Tests cover native identities, source selection, rollback boundaries, descriptor mismatch and partial ignores."
             }
           ]
         }
