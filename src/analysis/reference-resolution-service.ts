@@ -2,6 +2,7 @@ import type { DependencyAnalysisResult } from '../types/dependency.js';
 import type { ReferenceResolutionProvider } from '../types/reference-resolution.js';
 import { buildExecutionProjection, resolvePlatformReferences } from '../dependencies/reference-resolution.js';
 import { SfTargetReferenceProvider } from '../deployment/sf-target-reference-provider.js';
+import { refreshExpiredReferenceEvidence } from './reference-evidence-refresh.js';
 
 /** Resolve external facts without changing the source reference graph. */
 export async function resolveAnalysisReferences(
@@ -26,14 +27,18 @@ export async function resolveAnalysisReferences(
   const now = new Date().toISOString();
   const excluded = new Set(result.scopeExcludedLocalReferences ?? []);
   for (const reference of excluded) references.delete(reference);
-  const report =
+  const provider = options.provider ?? new SfTargetReferenceProvider();
+  let report =
     options.targetOrg && references.size > 0
-      ? await (options.provider ?? new SfTargetReferenceProvider()).resolve(
-          [...references],
-          options.targetOrg,
-          options.apiVersion
-        )
+      ? await provider.resolve([...references], options.targetOrg, options.apiVersion)
       : resolvePlatformReferences([...references], options.apiVersion, now);
+  if (options.targetOrg)
+    report = await refreshExpiredReferenceEvidence(report, {
+      provider,
+      targetOrg: options.targetOrg,
+      apiVersion: options.apiVersion,
+      now: Date.now(),
+    });
   report.observations = [
     ...report.observations.filter((observation) => !excluded.has(observation.reference)),
     ...[...excluded].map((reference) => ({
