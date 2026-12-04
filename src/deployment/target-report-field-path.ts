@@ -10,6 +10,7 @@ const ACTIVITY_COLUMN_OWNERS = new Map<string, readonly string[]>([
   ['Subject', ['Task', 'Event']],
   ['Priority', ['Task']],
   ['Status', ['Task']],
+  ['Owner.Name', ['Task', 'Event']],
 ]);
 
 export async function bindReportFieldPath(
@@ -19,25 +20,31 @@ export async function bindReportFieldPath(
 ): Promise<ReportFieldBinding> {
   if (!path || !/^[A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+$/.test(path) || !entityColumn) return { status: 'target-unknown' };
   const [owner, ...fields] = path.split('.');
-  if (owner === 'Activity' && fields.length === 1 && path === entityColumn && ACTIVITY_COLUMN_OWNERS.has(fields[0]))
-    return bindActivityColumn(fields[0], describe);
+  const fieldPath = fields.join('.');
+  const activityEntity = fieldPath === 'Owner.Name' ? fieldPath : path;
+  if (owner === 'Activity' && activityEntity === entityColumn && ACTIVITY_COLUMN_OWNERS.has(fieldPath))
+    return bindActivityColumn(fieldPath, describe);
   return followFieldPath(owner, fields, entityColumn, describe);
 }
 
 async function bindActivityColumn(field: string, describe: TargetDescribe): Promise<ReportFieldBinding> {
   const owners = ACTIVITY_COLUMN_OWNERS.get(field)!;
   const bindings = await Promise.all(
-    owners.map((owner) => followFieldPath(owner, [field], `${owner}.${field}`, describe))
+    owners.map((owner) =>
+      followFieldPath(owner, field.split('.'), field === 'Owner.Name' ? field : `${owner}.${field}`, describe)
+    )
   );
   if (bindings.some((binding) => binding.status === 'ambiguous')) return { status: 'ambiguous' };
   if (bindings.some((binding) => binding.status !== 'target-present')) return { status: 'target-unknown' };
   return {
     status: 'target-present',
-    owners: [...owners],
+    owners: [...new Set(bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.owners : [])))],
     boundReferences: [
-      'CustomObject:Activity',
-      `CustomField:Activity.${field}`,
-      ...bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.boundReferences : [])),
+      ...new Set([
+        'CustomObject:Activity',
+        `CustomField:Activity.${field === 'Owner.Name' ? 'OwnerId' : field}`,
+        ...bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.boundReferences : [])),
+      ]),
     ],
   };
 }
@@ -118,7 +125,9 @@ async function bindOwnerName(
   targets: string[] | null | undefined,
   describe: TargetDescribe
 ): Promise<ReportFieldBinding> {
-  if (targets?.length !== 2 || !targets.includes('User') || !targets.includes('Group'))
+  // Event owners can be public calendars; Task/Case queue owners are Groups.
+  const otherOwner = owner === 'Event' ? 'Calendar' : 'Group';
+  if (targets?.length !== 2 || !targets.includes('User') || !targets.includes(otherOwner))
     return { status: 'target-unknown' };
   const bindings = await Promise.all(
     targets.map((target) => followFieldPath(target, ['Name'], `${target}.Name`, describe))

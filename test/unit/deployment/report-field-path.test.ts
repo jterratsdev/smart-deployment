@@ -30,6 +30,50 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Analytics report field paths', () => {
+  it('retains all Task and Event owner branches for Activity.Owner.Name', async () => {
+    await Promise.all(
+      ['valid', 'missing-calendar', 'wrong-event-owner', 'duplicate-name'].map(async (mode) => {
+        const result = await bindReportFieldPath('Activity.Owner.Name', 'Owner.Name', async (name) => {
+          if (name === 'Activity' || (name === 'Calendar' && mode === 'missing-calendar')) return undefined;
+          if (name === 'Task' || name === 'Event')
+            return {
+              name,
+              fields: [
+                {
+                  name: 'OwnerId',
+                  relationshipName: 'Owner',
+                  referenceTo:
+                    name === 'Task' || mode === 'wrong-event-owner' ? ['User', 'Group'] : ['User', 'Calendar'],
+                },
+              ],
+            };
+          return {
+            name,
+            fields: mode === 'duplicate-name' ? [{ name: 'Name' }, { name: 'Name' }] : [{ name: 'Name' }],
+          };
+        });
+        expect(result.status, mode).to.equal(
+          mode === 'valid' ? 'target-present' : mode === 'duplicate-name' ? 'ambiguous' : 'target-unknown'
+        );
+        if (result.status === 'target-present')
+          expect(result.boundReferences).to.have.members([
+            'CustomObject:Activity',
+            'CustomField:Activity.OwnerId',
+            'CustomObject:Task',
+            'CustomField:Task.OwnerId',
+            'CustomObject:Event',
+            'CustomField:Event.OwnerId',
+            'CustomObject:User',
+            'CustomField:User.Name',
+            'CustomObject:Group',
+            'CustomField:Group.Name',
+            'CustomObject:Calendar',
+            'CustomField:Calendar.Name',
+          ]);
+      })
+    );
+  });
+
   it('binds Activity scalar columns to their concrete Task and Event fields', async () => {
     const schema: TargetDescribe = async (name) => {
       if (name === 'Task') return { name, fields: [{ name: 'Subject' }, { name: 'Priority' }, { name: 'Status' }] };
