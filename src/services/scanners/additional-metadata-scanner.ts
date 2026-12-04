@@ -20,7 +20,7 @@ import { scanDocuments } from './document-scanner.js';
 type SimpleFileScanner = {
   type: MetadataType;
   pattern: string;
-  suffix: string;
+  suffix: string | RegExp;
   parseDependencies?: (filePath: string) => Promise<ParsedDependencies>;
 };
 
@@ -88,8 +88,9 @@ const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
   },
   {
     type: 'EmbeddedServiceConfig',
-    pattern: '**/{EmbeddedServiceConfig,embeddedServiceConfigs}/**/*.embeddedServiceConfig-meta.xml',
-    suffix: '.embeddedServiceConfig-meta.xml',
+    pattern:
+      '**/{EmbeddedServiceConfig,embeddedServiceConfigs}/**/*.{EmbeddedServiceConfig,embeddedServiceConfig}-meta.xml',
+    suffix: /\.embeddedServiceConfig-meta\.xml$/i,
     parseDependencies: parseEmbeddedServiceConfigDependencies,
   },
   {
@@ -193,7 +194,10 @@ async function scanSimpleFileMetadata(
             ? await scanner.parseDependencies(filePath)
             : { dependencies: new Set<string>() };
           return createComponent({
-            name: path.basename(filePath, scanner.suffix),
+            name:
+              typeof scanner.suffix === 'string'
+                ? path.basename(filePath, scanner.suffix)
+                : path.basename(filePath).replace(scanner.suffix, ''),
             type: scanner.type,
             filePath,
             ...parsedDependencies,
