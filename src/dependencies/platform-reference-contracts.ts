@@ -143,6 +143,13 @@ const contracts: readonly PlatformReferenceContract[] = [
     })
   ),
   {
+    reference: 'flexipage:recentItems',
+    resolver: 'salesforce-platform-contract',
+    source: 'https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_meta.pdf',
+    reason:
+      'Standard component in the documented FlexiPage example; configured entityNames remain object prerequisites and properties require native validation.',
+  },
+  {
     reference: 'force:highlightsPanel',
     resolver: 'salesforce-platform-contract',
     source: 'https://help.salesforce.com/s/articleView?id=000389818&type=1',

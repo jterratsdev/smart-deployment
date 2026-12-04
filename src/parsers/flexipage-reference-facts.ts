@@ -1,4 +1,4 @@
-import type { FlexiPageRegion, UiFormulaRule } from '../types/salesforce/flexipage.js';
+import type { ComponentInstance, FlexiPageRegion, UiFormulaRule } from '../types/salesforce/flexipage.js';
 
 export type FlexiPageFieldReference = {
   raw: string;
@@ -34,6 +34,18 @@ function fieldReference(raw: string, sobjectType?: string): FlexiPageFieldRefere
   return { raw, objectName, fieldName: segments[0] };
 }
 
+function recentItemsObjects(component: ComponentInstance): string[] {
+  if (component.componentName !== 'flexipage:recentItems') return [];
+  return normalizeFlexiPageArray(component.componentInstanceProperties)
+    .filter((property) => property.name === 'entityNames')
+    .flatMap((property) => {
+      const values = property.valueList
+        ? normalizeFlexiPageArray(property.valueList.valueListItems).map((item) => item.value)
+        : (property.value ?? '').split(',');
+      return values.map((value) => value.trim()).filter(Boolean);
+    });
+}
+
 /** XML carries component names, not Aura/LWC ownership; inventory resolution follows scanning. */
 export function extractFlexiPageReferenceFacts(
   regions: readonly FlexiPageRegion[],
@@ -42,10 +54,12 @@ export function extractFlexiPageReferenceFacts(
   const components = new Set<string>();
   const fields = new Map<string, FlexiPageFieldReference>();
   const recordTypes = new Set<string>();
+  const objects = new Set<string>();
   for (const region of regions) {
     for (const item of normalizeFlexiPageArray(region.itemInstances)) {
       if (item.componentInstance) {
         components.add(item.componentInstance.componentName);
+        recentItemsObjects(item.componentInstance).forEach((name) => objects.add(name));
         recordTypeFilters(item.componentInstance.visibilityRule).forEach((name) => recordTypes.add(name));
       }
       if (item.fieldInstance?.fieldItem) {
@@ -55,7 +69,9 @@ export function extractFlexiPageReferenceFacts(
       }
     }
   }
-  const objects = new Set([...fields.values()].flatMap((field) => (field.objectName ? [field.objectName] : [])));
+  fields.forEach((field) => {
+    if (field.objectName) objects.add(field.objectName);
+  });
   return {
     components: [...components],
     fields: [...fields.values()],
