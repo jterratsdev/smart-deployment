@@ -76,21 +76,28 @@ describe('Analytics report field paths', () => {
 
   it('binds Activity scalar columns to their concrete Task and Event fields', async () => {
     const schema: TargetDescribe = async (name) => {
-      if (name === 'Task') return { name, fields: [{ name: 'Subject' }, { name: 'Priority' }, { name: 'Status' }] };
-      if (name === 'Event') return { name, fields: [{ name: 'Subject' }] };
+      if (name === 'Task')
+        return { name, fields: ['Subject', 'ActivityDate', 'Priority', 'Status'].map((field) => ({ name: field })) };
+      if (name === 'Event') return { name, fields: [{ name: 'Subject' }, { name: 'ActivityDate' }] };
       return undefined;
     };
-    const subject = await bindReportFieldPath('Activity.Subject', 'Activity.Subject', schema);
-    expect(subject.status).to.equal('target-present');
-    if (subject.status === 'target-present')
-      expect(subject.boundReferences).to.have.members([
-        'CustomObject:Activity',
-        'CustomField:Activity.Subject',
-        'CustomObject:Task',
-        'CustomField:Task.Subject',
-        'CustomObject:Event',
-        'CustomField:Event.Subject',
-      ]);
+    for (const field of ['Subject', 'ActivityDate']) {
+      const result = await bindReportFieldPath(`Activity.${field}`, `Activity.${field}`, schema);
+      expect(result.status, field).to.equal('target-present');
+      if (result.status === 'target-present')
+        expect(result.boundReferences).to.have.members([
+          'CustomObject:Activity',
+          `CustomField:Activity.${field}`,
+          'CustomObject:Task',
+          `CustomField:Task.${field}`,
+          'CustomObject:Event',
+          `CustomField:Event.${field}`,
+        ]);
+      const missing = await bindReportFieldPath(`Activity.${field}`, `Activity.${field}`, async (name) =>
+        name === 'Task' ? { name, fields: [{ name: field }] } : undefined
+      );
+      expect(missing.status, field).to.equal('target-unknown');
+    }
     await Promise.all(
       ['Priority', 'Status'].map(async (field) => {
         const result = await bindReportFieldPath(`Activity.${field}`, `Activity.${field}`, schema);
@@ -104,10 +111,6 @@ describe('Analytics report field paths', () => {
           ]);
       })
     );
-    const missing = await bindReportFieldPath('Activity.Subject', 'Activity.Subject', async (name) =>
-      name === 'Task' ? { name, fields: [{ name: 'Subject' }] } : undefined
-    );
-    expect(missing.status).to.equal('target-unknown');
     const mismatch = await bindReportFieldPath('Activity.Subject', 'Task.Subject', schema);
     expect(mismatch.status).to.equal('target-unknown');
     const custom = await bindReportFieldPath('Activity.Custom__c', 'Activity.Custom__c', schema);

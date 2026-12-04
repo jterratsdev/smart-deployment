@@ -8,6 +8,7 @@ export type ReportFieldBinding =
 // https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-task.html
 const ACTIVITY_COLUMN_OWNERS = new Map<string, readonly string[]>([
   ['Subject', ['Task', 'Event']],
+  ['ActivityDate', ['Task', 'Event']],
   ['Priority', ['Task']],
   ['Status', ['Task']],
   ['Owner.Name', ['Task', 'Event']],
