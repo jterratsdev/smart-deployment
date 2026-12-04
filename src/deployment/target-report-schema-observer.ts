@@ -17,7 +17,12 @@ export type TargetReportSchemaDescription = {
     categories?: Array<{ columns: Record<string, TargetReportColumn> }>;
   };
 };
-type TargetReportColumn = { entityColumnName?: string; fullyQualifiedName?: string; isLookup?: boolean };
+type TargetReportColumn = {
+  entityColumnName?: string;
+  fullyQualifiedName?: string;
+  isLookup?: boolean;
+  lookupParentEntity?: string;
+};
 export type TargetReportSchemaDescribe = (name: string) => Promise<TargetReportSchemaDescription>;
 const GENERATED_REPORT_TYPE = /^CustomEntity\$([A-Za-z][\w]*__c)(?:@\1\.([A-Za-z][\w]*__c))?$/;
 
@@ -119,9 +124,9 @@ async function observeColumn(
   const table = await bindJoinedReportColumn(key, schema, describe);
   if (table.status !== 'target-present') return { ...unknown, status: table.status };
   const columnKey = table.key ?? reportColumnKey(key, schema);
-  const matches = schema.reportTypeMetadata!.categories!.flatMap((category) =>
-    Object.entries(category.columns).filter(([name]) => name === columnKey)
-  );
+  const columns = schema.reportTypeMetadata!.categories!.flatMap((category) => Object.entries(category.columns));
+  const exact = columns.filter(([name]) => name === columnKey);
+  const matches = exact.length ? exact : await lookupDisplayColumns(columnKey, columns, describe);
   if (matches.length !== 1) return { ...unknown, status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
   const column = matches[0][1];
   const path = column.fullyQualifiedName ?? verifiedRootFieldPath(column, schema);
@@ -144,6 +149,33 @@ async function observeColumn(
       ].join('; '),
     },
   };
+}
+
+async function lookupDisplayColumns(
+  key: string,
+  columns: Array<[string, TargetReportColumn]>,
+  describe: TargetDescribe
+): Promise<Array<[string, TargetReportColumn]>> {
+  const path = /^([A-Za-z][\w]*)\.([A-Za-z][\w]*)$/.exec(key);
+  if (!path) return [];
+  const owner = await describe(path[1]);
+  if (owner?.name !== path[1]) return [];
+  const links = owner.fields.filter((field) => field.relationshipName === path[2]);
+  if (links.length !== 1 || links[0].referenceTo?.length !== 1) return [];
+  const targetName = links[0].referenceTo[0];
+  const target = await describe(targetName);
+  if (target?.name !== targetName) return [];
+  const names = target.fields.filter((field) => field.nameField === true);
+  if (names.length !== 1) return [];
+  const displayKey = `${key}.${names[0].name}`;
+  return columns.filter(
+    ([name, column]) =>
+      name === displayKey &&
+      column.fullyQualifiedName === displayKey &&
+      column.isLookup === true &&
+      column.lookupParentEntity === targetName &&
+      column.entityColumnName === `${targetName}.${names[0].name}`
+  );
 }
 
 async function bindJoinedReportColumn(

@@ -24,6 +24,60 @@ function provider(
 }
 
 describe('Analytics report schema evidence', () => {
+  it('binds lookup shorthand only to the uniquely verified display-name column', async () => {
+    await Promise.all(
+      ['valid', 'wrong-target', 'not-name', 'polymorphic', 'wrong-path', 'not-lookup'].map(async (mode) => {
+        const result = await provider(
+          async (name) => ({
+            attributes: { reportType: name },
+            reportMetadata: { reportType: { type: name } },
+            reportTypeMetadata: {
+              apiCustomReportTypeDetail: {
+                apiName: 'ScreenLogs',
+                objects: [{ entityApiName: 'FlowInterviewLog', joinType: 'root' }],
+              },
+              categories: [
+                {
+                  columns: {
+                    'FlowInterviewLog.CreatedBy.Name': {
+                      fullyQualifiedName:
+                        mode === 'wrong-path' ? 'Other.CreatedBy.Name' : 'FlowInterviewLog.CreatedBy.Name',
+                      entityColumnName: 'User.Name',
+                      isLookup: mode !== 'not-lookup',
+                      lookupParentEntity: mode === 'wrong-target' ? 'Contact' : 'User',
+                    },
+                  },
+                },
+              ],
+            },
+          }),
+          async (name) =>
+            name === 'FlowInterviewLog'
+              ? {
+                  name,
+                  fields: [
+                    {
+                      name: 'CreatedById',
+                      relationshipName: 'CreatedBy',
+                      referenceTo: mode === 'polymorphic' ? ['User', 'Group'] : ['User'],
+                    },
+                  ],
+                }
+              : { name, fields: [{ name: 'Name', nameField: mode !== 'not-name' }] }
+        ).resolve(['ReportColumn:ScreenLogs__c:FlowInterviewLog%24CreatedBy'], 'org', '67.0');
+        const observation = result.observations[0];
+        expect(observation.status, mode).to.equal(mode === 'valid' ? 'target-present' : 'target-unknown');
+        if (mode === 'valid')
+          expect(observation.boundReferences).to.have.members([
+            'CustomObject:FlowInterviewLog',
+            'CustomField:FlowInterviewLog.CreatedById',
+            'CustomObject:User',
+            'CustomField:User.Name',
+          ]);
+      })
+    );
+  });
+
   it('proves generated single-object schemas and preserves their local object and field definitions', async () => {
     await Promise.all(
       ['valid', 'wrong-root', 'missing-object', 'missing-identity'].map(async (mode) => {

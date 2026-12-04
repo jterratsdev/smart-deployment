@@ -5,6 +5,7 @@ export type TargetObjectDescription = {
     relationshipName?: string | null;
     referenceTo?: string[] | null;
     compoundFieldName?: string | null;
+    nameField?: boolean;
   }>;
   childRelationships?: Array<{ relationshipName?: string | null; childSObject: string; field: string }>;
 };
