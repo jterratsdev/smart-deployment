@@ -5,6 +5,7 @@ import { parseFlexiPage } from '../../parsers/flexipage-parser.js';
 import { parseLayout } from '../../parsers/layout-parser.js';
 import { parseVisualforce } from '../../parsers/visualforce-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
+import { classicUserMergeReferences } from './email-merge-reference-resolver.js';
 import { flexiPageComponentReference } from './flexipage-reference-resolver.js';
 import {
   layoutButtonReference,
@@ -135,9 +136,11 @@ export async function parseEmailTemplateComponent(
         deps.add(`CustomObject:${dependency.name}`);
         break;
       case 'merge_field':
-        if (dependency.objectName) {
-          deps.add(`CustomObject:${dependency.objectName}`);
-        }
+        addAll(
+          deps,
+          classicUserMergeReferences(dependency.name, parsed) ??
+            (dependency.objectName ? [`CustomObject:${dependency.objectName}`] : [])
+        );
         break;
       default:
         break;

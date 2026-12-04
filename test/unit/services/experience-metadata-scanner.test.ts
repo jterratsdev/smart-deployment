@@ -213,9 +213,51 @@ describe('experience-metadata-scanner helpers', () => {
     expect([...page!.dependencies]).to.have.members(['CustomObject:pkg__Invoice__c', 'ApexClass:InvoiceExtension']);
     const metadataPath = path.join(root, 'Invitation.email-meta.xml');
     await writeFile(metadataPath, '<EmailTemplate><name>Invitation</name><type>text</type></EmailTemplate>');
-    await writeFile(path.join(root, 'Invitation.email'), '{!Sending_User.Name}');
+    await writeFile(path.join(root, 'Invitation.email'), '{!Sending_User.Unknown__c}');
     const email = await parseEmailTemplateComponent(metadataPath, async () => true);
     expect([...email!.dependencies]).to.have.members(['CustomObject:Sending_User']);
+  });
+
+  it('binds documented Classic user merge fields without assuming the recipient context', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'email-user-context-'));
+    tempDirectories.push(root);
+    const metadataPath = path.join(root, 'Invitation.email-meta.xml');
+    await writeFile(
+      metadataPath,
+      '<EmailTemplate><name>Invitation</name><type>text</type><uiType>Aloha</uiType></EmailTemplate>'
+    );
+    await writeFile(
+      path.join(root, 'Invitation.email'),
+      '{!Receiving_User.FirstName} {!Receiving_User.Username} {!Sending_User.Name}'
+    );
+    const email = await parseEmailTemplateComponent(metadataPath, async () => true);
+    expect([...email!.dependencies]).to.have.members([
+      'CustomObject:User',
+      'CustomObject:Contact',
+      'CustomField:User.FirstName',
+      'CustomField:Contact.FirstName',
+      'CustomField:User.Username',
+      'CustomField:User.Name',
+    ]);
+  });
+
+  it('preserves unverified user merge fields and templates outside Classic', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'email-unknown-context-'));
+    tempDirectories.push(root);
+    for (const [type, uiType, body] of [
+      ['visualforce', 'Aloha', '{!Receiving_User.FirstName}'],
+      ['text', 'SFX', '{!Receiving_User.FirstName}'],
+      ['text', 'Aloha', '{!Receiving_User.Unknown__c} {!Receiving_User.Manager.FirstName}'],
+    ]) {
+      const metadataPath = path.join(root, 'Invitation.email-meta.xml');
+      await writeFile(
+        metadataPath,
+        `<EmailTemplate><name>Invitation</name><type>${type}</type><uiType>${uiType}</uiType></EmailTemplate>`
+      );
+      await writeFile(path.join(root, 'Invitation.email'), body);
+      const email = await parseEmailTemplateComponent(metadataPath, async () => true);
+      expect([...email!.dependencies]).to.have.members(['CustomObject:Receiving_User']);
+    }
   });
 
   it('qualifies layout web links with the owner while preserving explicit identities', async () => {

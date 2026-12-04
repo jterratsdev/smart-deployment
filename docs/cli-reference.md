@@ -75,6 +75,13 @@ explicit as `ExperienceComponent`; `ExperienceSiteContext` and `ExperienceConfig
 unverified network, template and component configuration requirements. These references block
 execution until supported. Component attributes are preserved, and source files are unchanged.
 
+For Classic (`Aloha`) non-Visualforce email templates, the exact merge fields
+`Receiving_User.Username` and `Sending_User.Name` retain `User` object/field prerequisites.
+`Receiving_User.FirstName` conservatively requires both `User.FirstName` and `Contact.FirstName`,
+because the recipient context varies between workflow and Experience Cloud emails.
+Other fields, traversals and template contexts remain unresolved as before. This schema check
+does not prove send-time merge behavior; template contents remain unchanged.
+
 Arithmetic summary formulas using `:SUM`, `RowCount`, numeric constants, parentheses and
 `+`, `-`, `*`, `/` retain dependencies on every summed report column. Unsupported syntax and
 row-level formulas retain unresolved `ReportFormula` references. This extracts dependencies;
