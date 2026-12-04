@@ -138,6 +138,9 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   DigitalExperienceBundle: 67, // Digital experience bundles
   NetworkBranding: 68, // Network branding
   Network: 69, // Networks (communities)
+  KeywordList: 70,
+  UserCriteria: 70,
+  ModerationRule: 71,
   EmbeddedServiceConfig: 70, // Embedded service
   MessagingChannel: 71, // Messaging channels
 

@@ -103,6 +103,9 @@ export type MetadataType =
   | 'ExperienceBundle'
   | 'NetworkBranding'
   | 'Network'
+  | 'KeywordList'
+  | 'UserCriteria'
+  | 'ModerationRule'
   | 'EmbeddedServiceConfig'
   | 'MessagingChannel'
   // Tier 8: Advanced

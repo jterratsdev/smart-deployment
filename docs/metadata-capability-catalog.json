@@ -4425,6 +4425,91 @@
       "apiVersion": "67.0",
       "minimumApiVersion": "61.0",
       "deploymentChannel": "metadata-api",
+      "vendorType": "KeywordList",
+      "canonicalType": "KeywordList",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Inventories exact site-qualified moderation and userCriteria source identities."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Validates root, label and rule reference shapes; moderation selectors, limits and keyword content remain target-validated."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Preserves Network ownership, Profile criteria and exact KeywordList/UserCriteria references. Moderation-specific selectors are not ordinary API fields."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Hard prerequisite edges preserve local ownership and criteria ordering; runtime moderation behavior remains target-validated."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Preserves original active flags, moderation actions, keywords and member criteria without rewriting."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Scanner tests cover qualified identities, reference edges, manifests, inactive rules, malformed definitions and ignores."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|KeywordList"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
       "vendorType": "Layout",
       "canonicalType": "Layout",
       "internalAliases": [],
@@ -4930,6 +5015,91 @@
         }
       ],
       "catalogKey": "67.0|metadata-api|MilestoneType"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
+      "vendorType": "ModerationRule",
+      "canonicalType": "ModerationRule",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Inventories exact site-qualified moderation and userCriteria source identities."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Validates root, label and rule reference shapes; moderation selectors, limits and keyword content remain target-validated."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Preserves Network ownership, Profile criteria and exact KeywordList/UserCriteria references. Moderation-specific selectors are not ordinary API fields."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Hard prerequisite edges preserve local ownership and criteria ordering; runtime moderation behavior remains target-validated."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Preserves original active flags, moderation actions, keywords and member criteria without rewriting."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Scanner tests cover qualified identities, reference edges, manifests, inactive rules, malformed definitions and ignores."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|ModerationRule"
     },
     {
       "apiVersion": "67.0",
@@ -7735,6 +7905,91 @@
         }
       ],
       "catalogKey": "67.0|metadata-api|Translations"
+    },
+    {
+      "apiVersion": "67.0",
+      "minimumApiVersion": "61.0",
+      "deploymentChannel": "metadata-api",
+      "vendorType": "UserCriteria",
+      "canonicalType": "UserCriteria",
+      "internalAliases": [],
+      "canonicalOwner": "C1",
+      "capabilities": {
+        "discovery": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Inventories exact site-qualified moderation and userCriteria source identities."
+            }
+          ]
+        },
+        "parsing": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Validates root, label and rule reference shapes; moderation selectors, limits and keyword content remain target-validated."
+            }
+          ]
+        },
+        "dependencies": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Preserves Network ownership, Profile criteria and exact KeywordList/UserCriteria references. Moderation-specific selectors are not ordinary API fields."
+            }
+          ]
+        },
+        "ordering": {
+          "status": "partial",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Hard prerequisite edges preserve local ownership and criteria ordering; runtime moderation behavior remains target-validated."
+            }
+          ]
+        },
+        "lifecycle": {
+          "status": "not-applicable",
+          "evidence": [
+            {
+              "sourceId": "metadata-catalog-research",
+              "detail": "Preserves original active flags, moderation actions, keywords and member criteria without rewriting."
+            }
+          ]
+        },
+        "fixtures": {
+          "status": "proven",
+          "evidence": [
+            {
+              "sourceId": "smart-deployment-repository",
+              "detail": "Scanner tests cover qualified identities, reference edges, manifests, inactive rules, malformed definitions and ignores."
+            }
+          ]
+        }
+      },
+      "evidenceSources": [
+        {
+          "id": "metadata-catalog-research",
+          "kind": "repository",
+          "locator": "docs/research/metadata-catalog",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "salesforce-metadata-coverage-67",
+          "kind": "vendor-documentation",
+          "locator": "https://developer.salesforce.com/docs/success/metadata-coverage-report/references/coverage-report/v67.0",
+          "retrievedAt": "2026-07-23"
+        },
+        {
+          "id": "smart-deployment-repository",
+          "kind": "repository",
+          "locator": "smart-deployment source and focused tests"
+        }
+      ],
+      "catalogKey": "67.0|metadata-api|UserCriteria"
     },
     {
       "apiVersion": "67.0",

@@ -63,12 +63,14 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | GenAiPromptTemplate | 67.0 | metadata-api | proven | proven | partial | proven | partial | proven |
 | GlobalValueSet | 67.0 | metadata-api | proven | partial | not-applicable | proven | partial | proven |
 | Group | 67.0 | metadata-api | proven | proven | not-applicable | proven | not-applicable | proven |
+| KeywordList | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | Layout | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | LightningComponentBundle | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | ListView | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | MatchingRules | 67.0 | metadata-api | proven | proven | partial | partial | absent | proven |
 | MessagingChannel | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | MilestoneType | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| ModerationRule | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | MutingPermissionSet | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | NamedCredential | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | Network | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
@@ -102,6 +104,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | Territory2 | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | TopicsForObjects | 67.0 | metadata-api | proven | proven | proven | proven | not-applicable | proven |
 | Translations | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| UserCriteria | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | ValidationRule | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | WebLink | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | WorkflowRule | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |

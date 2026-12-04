@@ -54,6 +54,26 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  ...(['KeywordList', 'UserCriteria', 'ModerationRule'] as const).map((type) =>
+    metadataDefinition(type, type, 'C1', '61.0', {
+      discovery: proven('Inventories exact site-qualified moderation and userCriteria source identities.'),
+      parsing: partial(
+        'Validates root, label and rule reference shapes; moderation selectors, limits and keyword content remain target-validated.'
+      ),
+      dependencies: partial(
+        'Preserves Network ownership, Profile criteria and exact KeywordList/UserCriteria references. Moderation-specific selectors are not ordinary API fields.'
+      ),
+      ordering: partial(
+        'Hard prerequisite edges preserve local ownership and criteria ordering; runtime moderation behavior remains target-validated.'
+      ),
+      lifecycle: notApplicable(
+        'Preserves original active flags, moderation actions, keywords and member criteria without rewriting.'
+      ),
+      fixtures: proven(
+        'Scanner tests cover qualified identities, reference edges, manifests, inactive rules, malformed definitions and ignores.'
+      ),
+    })
+  ),
   ...['DigitalExperienceBundle', 'DigitalExperience', 'DigitalExperienceConfig'].map((type) =>
     metadataDefinition(type, type, 'C1', '61.0', {
       discovery: proven('Native workspace and individual content descriptors are inventoried separately.'),

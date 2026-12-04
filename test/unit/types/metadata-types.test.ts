@@ -74,7 +74,7 @@ describe('Metadata Type Definitions', () => {
     const metadataTypes = Object.keys(DEPLOYMENT_ORDER);
 
     expect(metadataTypes.length).to.be.at.least(50);
-    expect(metadataTypes.length).to.equal(95); // Current count
+    expect(metadataTypes.length).to.equal(98); // Current count
 
     // Verify some key types exist
     expect(metadataTypes).to.include('CustomObject');
@@ -85,6 +85,7 @@ describe('Metadata Type Definitions', () => {
     expect(metadataTypes).to.include('AiAuthoringBundle');
     expect(metadataTypes).to.include('AiEvaluationDefinition');
     expect(metadataTypes).to.include('Profile');
+    expect(metadataTypes).to.include.members(['KeywordList', 'UserCriteria', 'ModerationRule']);
   });
 
   /**
