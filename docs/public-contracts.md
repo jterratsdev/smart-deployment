@@ -30,6 +30,13 @@ resolution and scheduling; they do not establish real-org deployment support.
 Salesforce CLI/provider version ranges and a multi-Node installation matrix remain
 unverified. Provider availability depends on installed CLI plugins and target org.
 
+Dynamic SOQL preflight distinguishes an unavailable Data API object schema from a
+field absent in a successful describe. A structured CLI `NOT_FOUND` blocks with
+the consumer and prerequisite identities and asks for API-context/access review;
+it does not establish a missing field or trigger a Tooling API fallback. Other CLI
+failures still propagate. API provenance for configured query strings remains an
+unresolved limitation.
+
 Report-type join references emitted by the scanner use
 `ReportTypeRelationship:<reportType>:<tablePath>` so Analytics evidence is scoped to
 the correct report definition. Legacy `ReportTypeRelationship:<tablePath>` references

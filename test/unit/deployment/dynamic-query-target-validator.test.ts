@@ -6,6 +6,7 @@ import {
   type DynamicQueryTargetLookup,
 } from '../../../src/deployment/dynamic-query-target-validator.js';
 import type { DependencyAnalysisResult } from '../../../src/types/dependency.js';
+import { DynamicQueryLookupUnavailableError } from '../../../src/deployment/dynamic-query-lookup-error.js';
 
 describe('DynamicQueryTargetValidator', () => {
   function dependencyResult(): DependencyAnalysisResult {
@@ -112,5 +113,33 @@ describe('DynamicQueryTargetValidator', () => {
     expect(result.checked).to.equal(false);
     expect(result.missingFields).to.deep.equal([]);
     expect(result.unresolvedFields).to.have.lengthOf(1);
+  });
+
+  it('blocks an unverifiable schema with consumer context instead of claiming a missing field', async () => {
+    const result = dependencyResult();
+    result.edges[0] = {
+      ...result.edges[0],
+      from: 'CustomMetadataRecord:Settings.Default',
+      to: 'CustomField:Flow.Metadata',
+      reason: 'Dynamic SOQL configured in Settings.Default.Query__c',
+    };
+    const validator = new DynamicQueryTargetValidator({
+      hasCustomField: async () => {
+        throw new DynamicQueryLookupUnavailableError('Flow');
+      },
+    });
+    let caught: unknown;
+    try {
+      await validator.validate(result, 'org');
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).to.be.instanceOf(Error);
+    expect((caught as Error).message).to.include(
+      'CustomMetadataRecord:Settings.Default requires CustomField:Flow.Metadata'
+    );
+    expect((caught as Error).message)
+      .to.include('query API context')
+      .and.not.include('missing');
   });
 });

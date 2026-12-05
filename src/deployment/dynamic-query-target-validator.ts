@@ -1,5 +1,6 @@
 import type { DependencyAnalysisResult, DependencyEdge } from '../types/dependency.js';
 import type { NodeId } from '../types/dependency.js';
+import { DynamicQueryLookupUnavailableError } from './dynamic-query-lookup-error.js';
 
 export type DynamicQueryMissingField = {
   consumerNodeId: NodeId;
@@ -39,7 +40,16 @@ export class DynamicQueryTargetValidator {
     const checkedFields = await Promise.all(
       unresolvedFields.map(async (field) => ({
         field,
-        exists: await this.lookup.hasCustomField(targetOrg, field.objectName, field.fieldName),
+        exists: await this.lookup
+          .hasCustomField(targetOrg, field.objectName, field.fieldName)
+          .catch((error: unknown) => {
+            if (error instanceof DynamicQueryLookupUnavailableError) {
+              throw new Error(
+                `Unable to verify dynamic SOQL prerequisite: ${field.consumerNodeId} requires ${field.fieldNodeId}. ${error.message}`
+              );
+            }
+            throw error;
+          }),
       }))
     );
     const missingFields = checkedFields
