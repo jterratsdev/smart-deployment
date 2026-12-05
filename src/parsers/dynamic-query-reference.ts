@@ -8,6 +8,7 @@ export type DynamicQueryReferenceSource = {
 };
 
 export type DynamicQueryReference = {
+  api?: 'tooling';
   objectName?: string;
   fieldNames: string[];
   rawQuery: string;

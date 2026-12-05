@@ -10,6 +10,7 @@ import { buildDynamicQueryDependencyReferences } from '../../dependencies/dynami
 import { parseCustomObject } from '../../parsers/custom-object-parser.js';
 import type { MetadataComponent, MetadataDependencyReference } from '../../types/metadata.js';
 import { parseSalesforceMetadata, parseXml, validateXml } from '../../utils/xml.js';
+import { bindConfiguredQueryApis } from './configured-query-api.js';
 
 export async function parseBusinessProcessComponent(filePath: string): Promise<MetadataComponent> {
   const objectName = path.basename(path.dirname(path.dirname(filePath)));
@@ -121,6 +122,11 @@ export async function parseCustomMetadataRecordComponent(filePath: string): Prom
   if (root.CustomMetadata === undefined) throw new Error(`Expected CustomMetadata root: ${fullName}`);
   const record = await parseCustomMetadataRecord(fullName, content);
   const typeName = identity[1].endsWith('__mdt') ? identity[1] : `${identity[1]}__mdt`;
+  record.dynamicQueryReferences = await bindConfiguredQueryApis(
+    path.dirname(path.dirname(filePath)),
+    typeName,
+    record.dynamicQueryReferences
+  );
   const dependencyDetails = buildCustomMetadataRecordDependencyDetails(typeName, record, 'CustomObject');
   return {
     name: fullName,
@@ -208,5 +214,13 @@ function buildCustomMetadataRecordDependencyDetails(
       reason: 'Declared custom metadata type dependency',
     },
     ...buildDynamicQueryDependencyReferences(record.dynamicQueryReferences),
+    ...record.dynamicQueryReferences
+      .filter((reference) => reference.api === 'tooling' && reference.source?.fieldName)
+      .map((reference) => ({
+        nodeId: `CustomField:${typeName}.${reference.source!.fieldName!}`,
+        kind: 'hard' as const,
+        source: 'parser' as const,
+        reason: 'Field definition declares the configured query API',
+      })),
   ];
 }

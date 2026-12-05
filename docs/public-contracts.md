@@ -35,7 +35,16 @@ field absent in a successful describe. A structured CLI `NOT_FOUND` blocks with
 the consumer and prerequisite identities and asks for API-context/access review;
 it does not establish a missing field or trigger a Tooling API fallback. Other CLI
 failures still propagate. API provenance for configured query strings remains an
-unresolved limitation.
+unresolved limitation unless an explicit supported declaration is available.
+
+For decomposed custom metadata records, a sibling text field definition whose
+description and inline help both begin `SOQL query for Tooling API` declares a
+Tooling query. Missing, contradictory or negated declarations do not opt in.
+The scanner emits `ToolingField:<object>.<field>` and retains the declaring
+CustomField prerequisite. These identities resolve only through the authenticated
+Tooling object describe with exact owner/field matches, using a separate cache
+from Data API. Missing schema or fields remain unresolved. This proves schema
+prerequisites, not runtime query validity (including single-row Metadata limits).
 
 Report-type join references emitted by the scanner use
 `ReportTypeRelationship:<reportType>:<tablePath>` so Analytics evidence is scoped to

@@ -13,7 +13,9 @@ export function buildDynamicQueryDependencyReferences(
     }
 
     for (const fieldName of reference.fieldNames) {
-      const nodeId = `CustomField:${reference.objectName}.${fieldName}`;
+      const nodeId = `${reference.api === 'tooling' ? 'ToolingField' : 'CustomField'}:${
+        reference.objectName
+      }.${fieldName}`;
       if (seen.has(nodeId)) {
         continue;
       }

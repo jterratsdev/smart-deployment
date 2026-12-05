@@ -69,6 +69,8 @@ export async function connectTargetReferences(
         ])
         .limit(2),
     describe: async (objectName) => connection.describe(objectName),
+    describeTooling: async (objectName) =>
+      connection.request(`/services/data/v${apiVersion}/tooling/sobjects/${encodeURIComponent(objectName)}/describe`),
     reportDescribe: async (name) =>
       connection.request<TargetReportDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}__c`),
     reportSchema: async (name) =>

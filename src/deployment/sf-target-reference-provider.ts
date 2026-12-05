@@ -49,6 +49,7 @@ export type TargetReferenceConnection = {
   identity(): Promise<{ orgId: string; principal: string }>;
   listMetadata?: TargetMetadataLister;
   describe(objectName: string): Promise<ObjectDescription>;
+  describeTooling?: (objectName: string) => Promise<ObjectDescription>;
   reportDescribe?: TargetReportDescribe;
   reportSchema?: TargetReportSchemaDescribe;
   folderUser?: TargetFolderUserLookup;
@@ -72,7 +73,7 @@ function queryFor(reference: NodeId): ReferenceQuery {
   const name = reference.slice(separator + 1);
   const [owner, field, extra] = name.split('.');
   if (
-    kind === 'CustomField' &&
+    ['CustomField', 'ToolingField'].includes(kind) &&
     !extra &&
     owner &&
     field &&
@@ -161,6 +162,12 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     );
     const observeQuickAction = createTargetQuickActionObserver(connection.quickActions?.bind(connection));
     const describe = createTargetDescribeCache(connection.describe.bind(connection));
+    const describeTooling = createTargetDescribeCache(async (owner) => connection.describeTooling?.(owner));
+    const schemaResolvers = new Map([
+      ['ToolingField', describeTooling],
+      ['CustomField', describe],
+      ['CustomObject', describe],
+    ]);
     const observeQuickActionParent = createTargetQuickActionParentObserver(describe);
     const observeListViewColumn = createTargetListViewColumnObserver(describe, connection.listView?.bind(connection));
     const observeListViewFilter = createTargetListViewFilterObserver(
@@ -199,7 +206,8 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       const platform = this.platformObservation(query.reference, target.apiVersion);
       if (platform) return platform;
       if (query.owner) {
-        return this.schemaObservation(query, await describe(query.owner), target);
+        const describeSchema = schemaResolvers.get(query.kind)!;
+        return this.schemaObservation(query, await describeSchema(query.owner), target);
       }
       if (query.kind === 'LayoutRelatedListColumn')
         return observeLayoutColumn(
@@ -271,7 +279,9 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
   ): ReferenceResolution {
     const evidence = this.evidence(
       target,
-      `/services/data/v${target.apiVersion}/sobjects/${query.owner ?? ''}/describe`
+      `/services/data/v${target.apiVersion}/${query.kind === 'ToolingField' ? 'tooling/' : ''}sobjects/${
+        query.owner ?? ''
+      }/describe`
     );
     if (!description || description.name !== query.owner || !Array.isArray(description.fields))
       return unknown(query.reference, 'Object schema was not available to the authenticated principal.', evidence);
