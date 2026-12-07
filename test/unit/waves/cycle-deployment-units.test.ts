@@ -30,7 +30,7 @@ function fixture(): { graph: DependencyGraph; edges: DependencyEdge[] } {
   };
 }
 
-describe('Apex compilation units', () => {
+describe('Compatible cycle deployment units', () => {
   it('places compatible mutual references unchanged in one wave and consumers afterwards', () => {
     const { graph, edges } = fixture();
     const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
@@ -84,7 +84,7 @@ describe('Apex compilation units', () => {
     expect(new WaveValidator().validateWaves(waves, graph, edges).errors.join(' ')).to.include('unit is split');
   });
 
-  it('does not generalize the rule to mixed metadata cycles', () => {
+  it('groups mixed metadata cycles only with explicit compatible constraints', () => {
     const graph: DependencyGraph = new Map([
       ['ApexClass:First', new Set(['Flow:Second'])],
       ['Flow:Second', new Set(['ApexClass:First'])],
@@ -98,7 +98,16 @@ describe('Apex compilation units', () => {
         executionConstraint: 'same-transaction-allowed',
       }))
     );
-    expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
+    const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+    expect(result.waves.map((wave) => wave.components)).to.deep.equal([['ApexClass:First', 'Flow:Second']]);
+    expect(new WaveValidator().validateWaves(result.waves, graph, edges).errors).to.be.empty;
+    expect(() => new WaveBuilder({ dependencyEdges: edges, maxComponentsPerWave: 1 }).generateWaves(graph)).to.throw(
+      'Co-deployment unit exceeds'
+    );
+    for (const constraint of [undefined, 'unknown', 'must-exist-before', 'activation-after'] as const) {
+      edges[0].executionConstraint = constraint;
+      expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
+    }
   });
 
   it('rejects unresolved externals and unsupported self-cycles in manually supplied waves', () => {
@@ -109,5 +118,41 @@ describe('Apex compilation units', () => {
     const errors = new WaveValidator().validateWaves(waves, graph, edges).errors.join(' ');
     expect(errors).to.include('Unresolved dependency ApexClass:Missing');
     expect(errors).to.include('Unsupported self dependency ApexClass:Consumer');
+  });
+
+  it('orders mixed cycle units after prerequisites and before consumers without splitting the unit', () => {
+    const graph: DependencyGraph = new Map([
+      ['CustomField:Example__c.Value__c', new Set<string>()],
+      ['ApexClass:Service', new Set(['Flow:Process', 'CustomField:Example__c.Value__c'])],
+      ['Flow:Process', new Set(['ApexClass:Service'])],
+      ['PermissionSet:Access', new Set(['Flow:Process'])],
+    ]);
+    const edges: DependencyEdge[] = [
+      {
+        from: 'ApexClass:Service',
+        to: 'Flow:Process',
+        type: 'hard',
+        source: 'parser',
+        executionConstraint: 'same-transaction-allowed',
+      },
+      {
+        from: 'Flow:Process',
+        to: 'ApexClass:Service',
+        type: 'hard',
+        source: 'parser',
+        executionConstraint: 'same-transaction-allowed',
+      },
+    ];
+    const builder = new WaveBuilder({ dependencyEdges: edges, maxComponentsPerWave: 2 });
+    const result = builder.generateWaves(graph);
+    expect(result.waves.map((wave) => wave.components)).to.deep.equal([
+      ['CustomField:Example__c.Value__c'],
+      ['ApexClass:Service', 'Flow:Process'],
+      ['PermissionSet:Access'],
+    ]);
+    expect(result.unplacedComponents).to.be.empty;
+    expect(new WaveValidator().validateWaves(result.waves, graph, edges).errors).to.be.empty;
+    graph.delete('CustomField:Example__c.Value__c');
+    expect(builder.generateWaves(graph).waves).to.be.empty;
   });
 });

@@ -30,6 +30,16 @@ resolution and scheduling; they do not establish real-org deployment support.
 Salesforce CLI/provider version ranges and a multi-Node installation matrix remain
 unverified. Provider availability depends on installed CLI plugins and target org.
 
+Wave planning contracts a strongly connected group into one indivisible deployment
+unit when every internal edge has parser evidence explicitly declaring
+`same-transaction-allowed`, including groups containing different metadata types.
+Missing, unknown, conflicting, or strict ordering constraints keep the cycle blocked;
+dependency priority never overrides these constraints. External prerequisites must
+precede the group, consumers follow it, and a group exceeding the wave component
+limit is rejected rather than split. This scheduling capability does not declare
+all mixed-type Salesforce cycles compatible: parsers must establish the execution
+semantics of each relationship before it can qualify.
+
 Dynamic SOQL preflight distinguishes an unavailable Data API object schema from a
 field absent in a successful describe. A structured CLI `NOT_FOUND` blocks with
 the consumer and prerequisite identities and asks for API-context/access review;

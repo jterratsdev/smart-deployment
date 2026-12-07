@@ -1,5 +1,5 @@
 import type { DependencyEdge, DependencyGraph, NodeId } from '../types/dependency.js';
-import { findApexCompilationUnits } from './apex-compilation-units.js';
+import { findCompatibleCycleUnits } from './cycle-deployment-units.js';
 import { createViewOverridePolicy, type ViewOverridePolicy } from './view-override-policy.js';
 
 // Bound this policy to the schema/code/UI chain exercised by the real-deploy
@@ -109,12 +109,12 @@ function mergeOverlappingGroups(closure: Set<NodeId>, groups: Array<Set<NodeId>>
   groups.push(closure);
 }
 
-/** Preserve the reference graph; contract explicitly compatible Apex SCCs and
+/** Preserve the reference graph; contract explicitly compatible SCCs and
  * the empirically verified override pattern into indivisible Metadata API packages.
  * Unresolved external dependencies and unrelated cycles remain blocking.
  */
 export function buildDeploymentUnits(graph: DependencyGraph, edges: readonly DependencyEdge[] = []): DeploymentUnits {
-  const groups: Array<Set<NodeId>> = findApexCompilationUnits(graph, edges);
+  const groups: Array<Set<NodeId>> = findCompatibleCycleUnits(graph, edges);
   const policy = createViewOverridePolicy(graph, edges);
   for (const [node, dependencies] of graph) {
     // Only a cycle needs atomic packaging. Acyclic activations follow normal prerequisite order.

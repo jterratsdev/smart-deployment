@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
-import { findApexCompilationUnits } from '../../../src/waves/apex-compilation-units.js';
+import { findCompatibleCycleUnits } from '../../../src/waves/cycle-deployment-units.js';
 import type { MetadataDependencyReference } from '../../../src/types/metadata.js';
 
 function reference(overrides: Partial<MetadataDependencyReference> = {}): MetadataDependencyReference {
@@ -72,7 +72,7 @@ describe('Graph edge provenance', () => {
     it(`does not turn explicit ${source} hard references into parser evidence`, () => {
       const result = build([reference({ source })]);
       expect(result.edges.find((edge) => edge.from === 'ApexClass:A')!.source).to.equal(source);
-      expect(findApexCompilationUnits(result.graph, result.edges)).to.be.empty;
+      expect(findCompatibleCycleUnits(result.graph, result.edges)).to.be.empty;
     });
   }
 
@@ -84,7 +84,7 @@ describe('Graph edge provenance', () => {
         expect(result.edges.find((edge) => edge.from === 'ApexClass:A')!.executionConstraint).to.equal(
           strict ?? 'unknown'
         );
-        expect(findApexCompilationUnits(result.graph, result.edges)).to.be.empty;
+        expect(findCompatibleCycleUnits(result.graph, result.edges)).to.be.empty;
       });
     }
   }
@@ -94,19 +94,19 @@ describe('Graph edge provenance', () => {
       const details = [reference(), reference({ source: 'manual' })];
       const result = build(reverse ? details.reverse() : details);
       expect(result.edges.find((edge) => edge.from === 'ApexClass:A')!.source).to.equal('merged');
-      expect(findApexCompilationUnits(result.graph, result.edges)).to.be.empty;
+      expect(findCompatibleCycleUnits(result.graph, result.edges)).to.be.empty;
     });
   }
 
   it('allows duplicate positive parser evidence without changing graph semantics', () => {
     const result = build([reference(), reference()]);
     expect(result.edges).to.have.length(2);
-    expect(findApexCompilationUnits(result.graph, result.edges)).to.have.length(1);
+    expect(findCompatibleCycleUnits(result.graph, result.edges)).to.have.length(1);
   });
 
   it('does not invent parser provenance when a structured reference omits it', () => {
     const result = build([reference({ source: undefined })]);
     expect(result.edges.find((edge) => edge.from === 'ApexClass:A')!.source).to.equal(undefined);
-    expect(findApexCompilationUnits(result.graph, result.edges)).to.be.empty;
+    expect(findCompatibleCycleUnits(result.graph, result.edges)).to.be.empty;
   });
 });
