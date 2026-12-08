@@ -10,6 +10,7 @@ import { StartExecutionService, type StartExecutionResult } from './start-execut
 import { OwdBarrierPlanner } from './owd-barrier-planner.js';
 import type { PausedPostcondition, SatisfiedPostcondition } from './deployment-postcondition.js';
 import { assertReferenceTargetMatches } from './reference-evidence-preflight.js';
+import { prepareNativePageExecution } from './native-page-execution-context.js';
 
 export type ResumeRetryStrategy = 'standard' | 'quick' | 'validate-only';
 
@@ -28,6 +29,7 @@ export type ResumeOptions = {
 };
 
 type ResumeDeploymentServiceDependencies = {
+  prepareNativePages?: typeof prepareNativePageExecution;
   deploymentContextService?: DeploymentContextService;
   startExecutionService?: StartExecutionService;
   loadConfig?: (sourcePath: string) => Promise<DeploymentConfig>;
@@ -40,6 +42,7 @@ export class ResumeDeploymentService {
     private readonly sfCli: SfCliIntegration = new SfCliIntegration(),
     dependencies: ResumeDeploymentServiceDependencies = {}
   ) {
+    this.prepareNativePages = dependencies.prepareNativePages ?? prepareNativePageExecution;
     this.deploymentContextService = dependencies.deploymentContextService ?? new DeploymentContextService();
     this.startExecutionService = dependencies.startExecutionService ?? new StartExecutionService();
     this.loadConfig = dependencies.loadConfig ?? loadRepoConfigStrict;
@@ -55,6 +58,7 @@ export class ResumeDeploymentService {
   }
 
   private readonly deploymentContextService: DeploymentContextService;
+  private readonly prepareNativePages: typeof prepareNativePageExecution;
   private readonly startExecutionService: StartExecutionService;
   private readonly loadConfig: NonNullable<ResumeDeploymentServiceDependencies['loadConfig']>;
   private readonly owdBarrierPlanner: OwdBarrierPlanner;
@@ -164,8 +168,21 @@ export class ResumeDeploymentService {
       state.execution.referenceResolutions?.target,
       deploymentContext.scanResult.dependencyResult.referenceResolutions?.target
     );
+    const nativePageProvider = await this.prepareNativePages({
+      dryRun: false,
+      validateOnly: false,
+      allowCycleRemediation: false,
+      skipTests: state.execution.skipTests,
+      destructive: state.execution.destructive,
+      targetOrg,
+      sourcePath,
+      deploymentContext,
+      contextOptions: state.execution.contextOptions,
+      log: () => undefined,
+    });
     if (state.pausedPostcondition?.status === 'blocked-before-deploy') {
       return this.startExecutionService.execute({
+        nativePageProvider,
         dryRun: false,
         validateOnly: false,
         allowCycleRemediation: false,
@@ -231,6 +248,7 @@ export class ResumeDeploymentService {
     }
 
     const result = await this.startExecutionService.execute({
+      nativePageProvider,
       dryRun: false,
       validateOnly: false,
       allowCycleRemediation: false,

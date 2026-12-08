@@ -29,8 +29,16 @@ import { SfCliOrgQuery } from './sf-cli-org-query.js';
 import type { OwdPostcondition } from './deployment-postcondition.js';
 import { refreshReferenceEvidence } from './reference-evidence-preflight.js';
 import { createReferenceEvidenceWaveCheck } from './reference-evidence-wave-check.js';
+import {
+  prepareNativePageExecution,
+  selectPageReferenceProvider,
+  withNativePageSourceCheck,
+} from './native-page-execution-context.js';
+import type { NativePageReferenceProvider } from './native-page-reference-provider.js';
 
 export type StartExecutionOptions = {
+  /** In-memory collaborator from resume preflight; never persisted as evidence. */
+  nativePageProvider?: NativePageReferenceProvider;
   dryRun: boolean;
   validateOnly: boolean;
   allowCycleRemediation: boolean;
@@ -61,6 +69,7 @@ export type StartExecutionResult =
   | { kind: 'precondition-blocked'; postcondition: import('./deployment-postcondition.js').PausedPostcondition };
 
 type StartExecutionServiceDependencies = {
+  prepareNativePages?: typeof prepareNativePageExecution;
   referenceProvider?: ReferenceResolutionProvider;
   testPlanService?: TestPlanService;
   cycleRemediationRunner?: CycleRemediationRunner;
@@ -74,6 +83,7 @@ type StartExecutionServiceDependencies = {
 };
 
 export class StartExecutionService {
+  private readonly prepareNativePages: typeof prepareNativePageExecution;
   private readonly referenceProvider?: ReferenceResolutionProvider;
   private readonly testPlanService: TestPlanService;
   private readonly cycleRemediationRunner: CycleRemediationRunner;
@@ -86,6 +96,7 @@ export class StartExecutionService {
   private readonly owdBarrierPlanner: OwdBarrierPlanner;
 
   public constructor(dependencies: StartExecutionServiceDependencies = {}) {
+    this.prepareNativePages = dependencies.prepareNativePages ?? prepareNativePageExecution;
     this.referenceProvider = dependencies.referenceProvider;
     this.testPlanService = dependencies.testPlanService ?? new TestPlanService();
     this.cycleRemediationRunner = dependencies.cycleRemediationRunner ?? new CycleRemediationRunner();
@@ -116,8 +127,10 @@ export class StartExecutionService {
       return { kind: 'skipped', reason: 'validate-only' };
     }
 
+    const nativePages = await this.prepareNativePages(options, this.referenceProvider);
+    const referenceProvider = selectPageReferenceProvider(nativePages, this.referenceProvider);
     const { scanResult, orderedWaves, aiContext } = options.deploymentContext;
-    const executionGraph = await this.prepareDependencyExecution(options);
+    const executionGraph = await this.prepareDependencyExecution(options, referenceProvider);
     const destructive = options.destructive === true;
     let executionWaves = destructive ? [...orderedWaves].reverse() : orderedWaves;
     const testExecutor = this.testPlanService.createExecutor(scanResult.components, options.testClassPattern);
@@ -263,13 +276,16 @@ export class StartExecutionService {
       orderedWaves: executionWaves,
       dependencyGraph: executionGraph,
       referenceResolutions: scanResult.dependencyResult.referenceResolutions,
-      verifyReferences: createReferenceEvidenceWaveCheck({
-        analysis: scanResult.dependencyResult,
-        waves: executionWaves,
-        targetOrg: options.targetOrg,
-        apiVersion: scanResult.apiVersion ?? '67.0',
-        provider: this.referenceProvider,
-      }),
+      verifyReferences: withNativePageSourceCheck(
+        nativePages,
+        createReferenceEvidenceWaveCheck({
+          analysis: scanResult.dependencyResult,
+          waves: executionWaves,
+          targetOrg: options.targetOrg,
+          apiVersion: scanResult.apiVersion ?? '67.0',
+          provider: referenceProvider,
+        })
+      ),
       componentMap: scanResult.dependencyResult.components,
       apiVersion: scanResult.apiVersion,
       skipTests: options.skipTests,
@@ -296,14 +312,15 @@ export class StartExecutionService {
   }
 
   private async prepareDependencyExecution(
-    options: StartExecutionOptions
+    options: StartExecutionOptions,
+    provider?: ReferenceResolutionProvider
   ): Promise<import('../types/dependency.js').DependencyGraph> {
     const scan = options.deploymentContext.scanResult;
     scan.dependencyResult = await refreshReferenceEvidence(
       scan.dependencyResult,
       options.targetOrg,
       scan.apiVersion ?? '67.0',
-      this.referenceProvider
+      provider
     );
     if (!options.destructive && options.targetOrg)
       await this.assertDynamicQueryFieldsAreSafe(scan.dependencyResult, options.targetOrg);

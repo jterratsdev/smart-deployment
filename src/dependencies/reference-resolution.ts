@@ -15,6 +15,7 @@ export type ExecutionProjectionOptions = {
   /** Explicit clock input keeps projection deterministic and replayable. */
   now?: string;
   maxAgeMs?: number;
+  sourceDigests?: ReadonlyMap<string, string>;
 };
 
 export function resolvePlatformReferences(
@@ -97,6 +98,14 @@ function validateObservation(
   report: ReferenceResolutionReport,
   options: ExecutionProjectionOptions
 ): ReferenceResolution {
+  if (
+    observation.consumer &&
+    (observation.status !== 'target-present' ||
+      !observation.consumer.nodeId.startsWith('FlexiPage:') ||
+      !/^[a-f0-9]{64}$/.test(observation.consumer.sourceDigest) ||
+      options.sourceDigests?.get(observation.consumer.nodeId) !== observation.consumer.sourceDigest)
+  )
+    return { ...observation, status: 'target-unknown', reason: 'Consumer source evidence is missing or changed.' };
   if (observation.status === 'platform-contract') {
     return isPlatformContract(observation)
       ? observation
@@ -139,6 +148,14 @@ function satisfiesReference(observation: ReferenceResolution): boolean {
   return !observation.reference.startsWith('MatchingRule:') || observation.readiness === 'active';
 }
 
+function satisfiedBindings(candidates: ReferenceResolution[], consumer: string): string[] | undefined {
+  const scoped = candidates.filter((candidate) => candidate.consumer?.nodeId === consumer);
+  const applicable = scoped.length ? scoped : candidates.filter((candidate) => !candidate.consumer);
+  if (!applicable.length || !applicable.every(satisfiesReference)) return undefined;
+  const bindings = applicable.map((candidate) => [...new Set(candidate.boundReferences ?? [])].sort());
+  return new Set(bindings.map((binding) => binding.join('|'))).size === 1 ? bindings[0] : undefined;
+}
+
 /** Preserve the reference graph and remove only externally satisfied prerequisites.
  * A prior target version never substitutes for a definition included in this plan.
  */
@@ -152,25 +169,16 @@ export function buildExecutionProjection(
   for (const observation of observations) {
     byReference.set(observation.reference, [...(byReference.get(observation.reference) ?? []), observation]);
   }
-  const satisfied = new Set(
-    [...byReference]
-      .filter(
-        ([, candidates]) =>
-          candidates.every(satisfiesReference) &&
-          new Set(candidates.map((candidate) => [...new Set(candidate.boundReferences ?? [])].sort().join('|')))
-            .size === 1
-      )
-      .map(([reference]) => reference)
-  );
   const projected = new Map(
     [...graph].map(([node, dependencies]) => [
       node,
       new Set(
-        [...dependencies].flatMap((reference) =>
-          graph.has(reference) || !satisfied.has(reference)
+        [...dependencies].flatMap((reference) => {
+          const bindings = satisfiedBindings(byReference.get(reference) ?? [], node);
+          return graph.has(reference) || bindings === undefined
             ? [reference]
-            : (byReference.get(reference)?.[0].boundReferences ?? []).filter((bound) => graph.has(bound))
-        )
+            : bindings.filter((bound) => graph.has(bound));
+        })
       ),
     ])
   );

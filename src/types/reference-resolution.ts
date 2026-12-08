@@ -21,6 +21,8 @@ export type ReferenceEvidence = {
 };
 export type ReferenceResolution = {
   reference: NodeId;
+  /** Evidence applies only to this exact consumer source, never to the symbol globally. */
+  consumer?: { nodeId: NodeId; sourceDigest: string };
   status: 'platform-contract' | 'target-present' | 'target-missing' | 'target-unknown' | 'ambiguous';
   reason: string;
   evidence?: ReferenceEvidence;

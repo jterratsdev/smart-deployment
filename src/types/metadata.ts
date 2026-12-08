@@ -149,6 +149,8 @@ export type MetadataComponent = {
   type: MetadataType;
   /** File path relative to project root */
   filePath: string;
+  /** Digest of the exact parsed source when native consumer validation is supported. */
+  sourceDigest?: string;
   /** Set of dependencies (node IDs: "Type:Name") */
   dependencies: Set<string>;
   /** Structured dependency metadata preserving strength/source */

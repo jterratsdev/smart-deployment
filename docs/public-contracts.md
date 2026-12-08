@@ -48,6 +48,17 @@ a transaction with a valid inheritance hierarchy, while circular inheritance rem
 blocked. Dynamic instantiation retains its prior-existence constraint. Duplicate
 references preserve compilation ordering and cannot erase unknown or stricter facts.
 
+Real deployment execution can validate unresolved namespaced FlexiPage component
+references through native Metadata API checkOnly with NoTestRun. It uses temporary
+new page identities and requires complete success for every submitted page and the
+expected principal. Proof is bound to the consumer, exact SHA-256 source digest,
+org, principal, API version and freshness window. It never resolves the same symbol
+for another consumer or replaces included local definitions, fields or other
+prerequisites. Source is checked again before waves; expired proof is revalidated.
+The complete context is rebuilt to retain normal wave actions and ordering.
+Dry-run, validate-only and destructive operations do not perform this validation.
+Native page validation is not an actual deployment or a substitute for deployment tests.
+
 ExternalServiceRegistration source files are inventoried with exact manifest identities.
 The scanner retains namedCredential and namedCredentialReference prerequisites without
 rewriting schemas, operations, status or runtime version. ID bindings, catalog assets

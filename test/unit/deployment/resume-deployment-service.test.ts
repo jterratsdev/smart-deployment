@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
+import { NativePageReferenceProvider } from '../../../src/deployment/native-page-reference-provider.js';
 import { ResumeDeploymentService } from '../../../src/deployment/resume-deployment-service.js';
 import type { DeploymentState } from '../../../src/deployment/state-manager.js';
 import { createDeploymentPlanFingerprint, createSourceFingerprint } from '../../../src/types/manual-checkpoint.js';
@@ -108,6 +109,8 @@ describe('ResumeDeploymentService', () => {
       sourceFingerprint: await createSourceFingerprint(new Map()),
     });
     const context = createContext(waves);
+    context.orderedWaves = [];
+    const nativeProvider = new NativePageReferenceProvider([], { resolve: async () => ({ observations: [] }) });
     let executionOptions: StartExecutionOptions | undefined;
     const service = new ResumeDeploymentService(
       {
@@ -143,6 +146,11 @@ describe('ResumeDeploymentService', () => {
       undefined,
       {
         deploymentContextService: { buildContext: async () => context } as never,
+        prepareNativePages: async (options) => {
+          expect(options.deploymentContext.orderedWaves).to.have.length(0);
+          context.orderedWaves = waves;
+          return nativeProvider;
+        },
         loadConfig: async () => ({ checkpoints }),
         startExecutionService: {
           execute: async (options: StartExecutionOptions) => {
@@ -157,6 +165,7 @@ describe('ResumeDeploymentService', () => {
 
     expect(result).to.deep.equal({ kind: 'completed', postconditions: [] });
     expect(executionOptions?.testClassPattern).to.equal('Verify_{name}');
+    expect(executionOptions?.nativePageProvider).to.equal(nativeProvider);
     expect(executionOptions?.deploymentId).to.equal('deploy-checkpoint');
     expect(executionOptions?.startExecutionIndex).to.equal(1);
     expect([...(executionOptions?.approvedCheckpointIds ?? [])]).to.deep.equal(['activate-table']);

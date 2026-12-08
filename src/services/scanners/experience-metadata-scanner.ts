@@ -101,6 +101,7 @@ export async function parseFlexiPageComponent(filePath: string): Promise<Metadat
 
   return {
     name: flexipageName,
+    sourceDigest: parsed.sourceDigest,
     type: 'FlexiPage' as const,
     filePath,
     dependencies: deps,

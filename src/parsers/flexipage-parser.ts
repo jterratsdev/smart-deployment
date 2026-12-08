@@ -13,6 +13,7 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { XMLParser } from 'fast-xml-parser';
 import type { FlexiPageMetadata, QuickActionListItem, PlatformActionListItem } from '../types/salesforce/flexipage.js';
 import {
@@ -26,6 +27,7 @@ import {
  * Result of parsing a FlexiPage file
  */
 export type FlexiPageParseResult = {
+  sourceDigest: string;
   /** Name of the FlexiPage (from filename) */
   name: string;
   /** Master label */
@@ -157,6 +159,7 @@ export async function parseFlexiPage(filePath: string, flexiPageName: string): P
   // Build result
   return {
     name: flexiPageName,
+    sourceDigest: createHash('sha256').update(xmlContent).digest('hex'),
     masterLabel: metadata.masterLabel,
     type: metadata.type,
     sobjectType: metadata.sobjectType,

@@ -49,6 +49,11 @@ export async function resolveAnalysisReferences(
   ];
   const projection = buildExecutionProjection(result.graph, report, {
     target: report.target,
+    sourceDigests: new Map(
+      [...result.components].flatMap(([id, component]) =>
+        component.sourceDigest ? [[id, component.sourceDigest] as const] : []
+      )
+    ),
     now: new Date().toISOString(),
   });
   return { ...result, executionGraph: projection.graph, referenceResolutions: projection.resolutions };
