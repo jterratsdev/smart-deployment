@@ -3,6 +3,7 @@ import { describe, it } from 'mocha';
 import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
 import { findCompatibleCycleUnits } from '../../../src/waves/cycle-deployment-units.js';
 import type { MetadataDependencyReference } from '../../../src/types/metadata.js';
+import { mergeExecutionConstraint } from '../../../src/dependencies/graph-edge-provenance.js';
 
 function reference(overrides: Partial<MetadataDependencyReference> = {}): MetadataDependencyReference {
   return {
@@ -39,6 +40,17 @@ function build(dependencies: MetadataDependencyReference[]) {
 }
 
 describe('Graph edge provenance', () => {
+  it('preserves compilation order when ordinary references are merged in either order', () => {
+    expect(mergeExecutionConstraint('compile-order', 'same-transaction-allowed')).to.equal('compile-order');
+    expect(mergeExecutionConstraint('same-transaction-allowed', 'compile-order')).to.equal('compile-order');
+  });
+
+  for (const constraint of ['unknown', 'must-exist-before', 'activation-after'] as const) {
+    it(`does not weaken ${constraint} with compilation order`, () => {
+      expect(mergeExecutionConstraint('compile-order', constraint)).to.equal(constraint);
+      expect(mergeExecutionConstraint(constraint, 'compile-order')).to.equal(constraint);
+    });
+  }
   for (const restriction of ['must-exist-before', 'activation-after'] as const) {
     for (const unknown of [undefined, 'unknown'] as const) {
       for (const reverse of [false, true]) {

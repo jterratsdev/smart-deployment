@@ -6,6 +6,7 @@ export type MetadataDependencyRelation = 'view-override' | 'page-component' | 'a
 export type ExecutionConstraint =
   | 'must-exist-before'
   | 'same-transaction-allowed'
+  | 'compile-order'
   | 'activation-after'
   | 'runtime-only'
   | 'unknown';

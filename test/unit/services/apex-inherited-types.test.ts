@@ -32,12 +32,12 @@ describe('Inherited Apex nested types', () => {
     return result!;
   }
 
-  it('binds an inherited interface to its source owner and keeps strict inheritance ordering', async () => {
+  it('binds an inherited interface to its source owner and retains compilation ordering', async () => {
     const result = await scan(
       'public class Outer { private class Derived extends Parent { public Derived(IDML dml) {} } }'
     );
     expect([...result.dependencies]).to.deep.equal(['ApexClass:Parent']);
-    expect(result.dependencyDetails?.[0].executionConstraint).to.equal('must-exist-before');
+    expect(result.dependencyDetails?.[0].executionConstraint).to.equal('compile-order');
   });
 
   it('retains the external reference when the same name is also used outside the subclass', async () => {

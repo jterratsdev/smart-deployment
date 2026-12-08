@@ -1,7 +1,16 @@
 import * as path from 'node:path';
 import type { ApexDependency } from '../../parsers/apex-class-parser-model.js';
 import type { MetadataDependencyReference } from '../../types/metadata.js';
+import { mergeExecutionConstraint } from '../../dependencies/graph-edge-provenance.js';
+import type { ExecutionConstraint } from '../../types/reference-resolution.js';
 import { isKnownStandardSObject } from './standard-sobject-identities.js';
+
+function compilationConstraint(nodeId: string, dependency: ApexDependency): ExecutionConstraint {
+  if (!nodeId.startsWith('ApexClass:')) return 'unknown';
+  if (dependency.type === 'dynamic_instantiation') return 'must-exist-before';
+  if (dependency.type === 'extends' || dependency.type === 'implements') return 'compile-order';
+  return 'same-transaction-allowed';
+}
 
 async function resolveStaticReceiver(
   classes: string,
@@ -34,8 +43,7 @@ export async function buildApexDependencyDetails(
   const details = new Map<string, MetadataDependencyReference>();
   dependencies.forEach((dependency, index) => {
     const nodeId = ids[index];
-    const canCompileTogether =
-      nodeId.startsWith('ApexClass:') && !['extends', 'implements', 'dynamic_instantiation'].includes(dependency.type);
+    const constraint = compilationConstraint(nodeId, dependency);
     const previous = details.get(nodeId);
     details.set(nodeId, {
       nodeId,
@@ -47,11 +55,7 @@ export async function buildApexDependencyDetails(
       reason: [...new Set([previous?.reason, `Apex ${dependency.type} reference`].filter(Boolean))].join('; '),
       // Schema references use the separately validated object/page policy. They
       // are not evidence of Apex compilation compatibility or strict ordering.
-      executionConstraint: !nodeId.startsWith('ApexClass:')
-        ? 'unknown'
-        : canCompileTogether && previous?.executionConstraint !== 'must-exist-before'
-        ? 'same-transaction-allowed'
-        : 'must-exist-before',
+      executionConstraint: previous ? mergeExecutionConstraint(previous.executionConstraint, constraint) : constraint,
     });
   });
   return [...details.values()];

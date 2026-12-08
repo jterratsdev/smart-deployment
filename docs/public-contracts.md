@@ -40,6 +40,14 @@ limit is rejected rather than split. This scheduling capability does not declare
 all mixed-type Salesforce cycles compatible: parsers must establish the execution
 semantics of each relationship before it can qualify.
 
+Apex `extends` and `implements` references declare `compile-order`: the compiler
+must resolve the hierarchy, but the parent does not require a separate deployment.
+A cycle can include these edges only between Apex classes and only if the internal
+`compile-order` subgraph is acyclic. Mutual ordinary references can therefore share
+a transaction with a valid inheritance hierarchy, while circular inheritance remains
+blocked. Dynamic instantiation retains its prior-existence constraint. Duplicate
+references preserve compilation ordering and cannot erase unknown or stricter facts.
+
 Dynamic SOQL preflight distinguishes an unavailable Data API object schema from a
 field absent in a successful describe. A structured CLI `NOT_FOUND` blocks with
 the consumer and prerequisite identities and asks for API-context/access review;

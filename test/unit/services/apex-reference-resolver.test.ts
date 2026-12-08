@@ -199,7 +199,9 @@ describe('Apex reference resolution', () => {
       );
       for (const refs of results) {
         expect(refs).to.have.length(1);
-        expect(refs[0].executionConstraint).to.equal('must-exist-before');
+        expect(refs[0].executionConstraint).to.equal(
+          strictType === 'dynamic_instantiation' ? 'must-exist-before' : 'compile-order'
+        );
       }
     });
   }

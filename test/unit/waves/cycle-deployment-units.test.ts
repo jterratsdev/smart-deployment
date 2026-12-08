@@ -31,6 +31,24 @@ function fixture(): { graph: DependencyGraph; edges: DependencyEdge[] } {
 }
 
 describe('Compatible cycle deployment units', () => {
+  it('groups acyclic Apex inheritance with mutual references but rejects circular inheritance', () => {
+    const { graph, edges } = fixture();
+    edges[0].executionConstraint = 'compile-order';
+    const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
+    expect(result.unplacedComponents).to.be.empty;
+    expect(result.waves[0].components).to.deep.equal(['ApexClass:First', 'ApexClass:Second']);
+    expect(new WaveValidator().validateWaves(result.waves, graph, edges).errors).to.be.empty;
+    edges[1].executionConstraint = 'compile-order';
+    expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
+  });
+
+  it('does not let compilation order override a strict constraint', () => {
+    const { graph, edges } = fixture();
+    edges.push({ ...edges[0], executionConstraint: 'compile-order' });
+    edges[0].executionConstraint = 'must-exist-before';
+    expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
+  });
+
   it('places compatible mutual references unchanged in one wave and consumers afterwards', () => {
     const { graph, edges } = fixture();
     const result = new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph);
@@ -104,7 +122,13 @@ describe('Compatible cycle deployment units', () => {
     expect(() => new WaveBuilder({ dependencyEdges: edges, maxComponentsPerWave: 1 }).generateWaves(graph)).to.throw(
       'Co-deployment unit exceeds'
     );
-    for (const constraint of [undefined, 'unknown', 'must-exist-before', 'activation-after'] as const) {
+    for (const constraint of [
+      undefined,
+      'unknown',
+      'must-exist-before',
+      'activation-after',
+      'compile-order',
+    ] as const) {
       edges[0].executionConstraint = constraint;
       expect(new WaveBuilder({ dependencyEdges: edges }).generateWaves(graph).waves).to.be.empty;
     }
