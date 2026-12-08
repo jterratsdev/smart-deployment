@@ -58,6 +58,11 @@ prerequisites. Source is checked again before waves; expired proof is revalidate
 The complete context is rebuilt to retain normal wave actions and ordering.
 Dry-run, validate-only and destructive operations do not perform this validation.
 Native page validation is not an actual deployment or a substitute for deployment tests.
+The same consumer-bound validation covers `IsProtected`, `CreatedById` and
+`LastModifiedById` references in Custom Metadata layouts. Temporary layout names
+preserve the owning `__mdt` object. Successful validation proves only that exact
+layout configuration; it does not establish SOQL field availability. Ordinary
+object layouts, other fields and local object/field prerequisites remain unchanged.
 
 ExternalServiceRegistration source files are inventoried with exact manifest identities.
 The scanner retains namedCredential and namedCredentialReference prerequisites without

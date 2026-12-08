@@ -8,21 +8,34 @@ import { validateNativePages, type NativePageValidator, type NativePageSource } 
 
 type PageCandidate = { component: MetadataComponent; references: string[] };
 
+function candidateReferences(component: MetadataComponent): string[] {
+  if (component.type === 'Layout' && component.facts?.kind === 'layout') {
+    const owner = component.name.split('-')[0];
+    if (!/^[A-Za-z]\w*__mdt$/.test(owner)) return [];
+    return ['IsProtected', 'CreatedById', 'LastModifiedById']
+      .map((field) => `CustomField:${owner}.${field}`)
+      .filter((reference) => component.dependencies.has(reference));
+  }
+  if (component.type !== 'FlexiPage') return [];
+  return (component.dependencyDetails ?? [])
+    .filter(
+      (detail) =>
+        detail.source === 'parser' &&
+        detail.relation === 'page-component' &&
+        detail.kind === 'hard' &&
+        /^[a-z][\w]*:[A-Za-z][\w]*$/.test(detail.nodeId)
+    )
+    .map((detail) => detail.nodeId);
+}
+
 export function nativePageCandidates(analysis: DependencyAnalysisResult): PageCandidate[] {
   const graph = getExecutionGraph(analysis);
   return [...analysis.components.values()].flatMap((component) => {
-    if (component.type !== 'FlexiPage' || !component.sourceDigest) return [];
-    const references = (component.dependencyDetails ?? [])
-      .filter(
-        (detail) =>
-          detail.source === 'parser' &&
-          detail.relation === 'page-component' &&
-          detail.kind === 'hard' &&
-          /^[a-z][\w]*:[A-Za-z][\w]*$/.test(detail.nodeId) &&
-          !analysis.components.has(detail.nodeId) &&
-          graph.get(`FlexiPage:${component.name}`)?.has(detail.nodeId)
-      )
-      .map((detail) => detail.nodeId);
+    if (!component.sourceDigest) return [];
+    const references = candidateReferences(component).filter(
+      (reference) =>
+        !analysis.components.has(reference) && graph.get(`${component.type}:${component.name}`)?.has(reference)
+    );
     return references.length ? [{ component, references }] : [];
   });
 }
@@ -72,7 +85,7 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
             .filter((symbol) => requested.has(symbol))
             .map((reference) => ({
               reference,
-              consumer: { nodeId: `FlexiPage:${component.name}`, sourceDigest: component.sourceDigest! },
+              consumer: { nodeId: `${component.type}:${component.name}`, sourceDigest: component.sourceDigest! },
               status: proof ? ('target-present' as const) : ('target-unknown' as const),
               reason: proof
                 ? 'Native checkOnly accepted this exact page configuration.'
@@ -99,8 +112,8 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
       this.pages.map(async ({ component }) => {
         const xml = await readFile(component.filePath, 'utf8');
         if (createHash('sha256').update(xml).digest('hex') !== component.sourceDigest)
-          throw new Error('FlexiPage source changed after analysis. Rebuild the deployment plan.');
-        return { nodeId: `FlexiPage:${component.name}`, xml };
+          throw new Error('Page or layout source changed after analysis. Rebuild the deployment plan.');
+        return { nodeId: `${component.type}:${component.name}`, xml };
       })
     );
   }

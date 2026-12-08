@@ -13,6 +13,7 @@ import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-gra
 import type { MetadataComponent } from '../../../src/types/metadata.js';
 import type { ReferenceResolutionProvider } from '../../../src/types/reference-resolution.js';
 import { resolveAnalysisReferences } from '../../../src/analysis/reference-resolution-service.js';
+import { nativePageArtifact } from '../../../src/deployment/native-page-artifacts.js';
 
 const target = { orgId: '00D000000000001AAA', principal: '005000000000001AAA', apiVersion: '67.0' };
 const now = Date.parse('2026-12-08T00:00:00.000Z');
@@ -34,6 +35,35 @@ const result = (names: string[]) => ({
 });
 
 describe('Native page validation boundary', () => {
+  it('preserves Custom Metadata layout ownership and requires the exact native type and identity', async () => {
+    const xml = '<Layout><layoutSections/></Layout>';
+    const validate = createNativePageValidator(async (args) => {
+      const folder = path.join(args[args.indexOf('--source-dir') + 1], 'main', 'default', 'layouts');
+      const files = await readdir(folder);
+      expect(files).to.have.length(1);
+      expect(files[0]).to.match(/^Config__mdt-SDValidation_[a-f0-9]{24}\.layout-meta\.xml$/);
+      expect(await readFile(path.join(folder, files[0]), 'utf8')).to.equal(xml);
+      const name = files[0].replace('.layout-meta.xml', '');
+      const native = result([name]);
+      const expected = [{ name, type: 'Layout' as const }];
+      expect(acceptedNativePages(native, expected, target.principal)).to.equal(false);
+      native.details.componentSuccesses[0].componentType = 'Layout';
+      expect(acceptedNativePages(native, [{ name: `Other__mdt-${name}`, type: 'Layout' }], target.principal)).to.equal(
+        false
+      );
+      return JSON.stringify({ status: 0, result: native });
+    });
+    expect((await validate([{ nodeId: 'Layout:Config__mdt-Configuration', xml }], 'org', target)).succeeded).to.equal(
+      true
+    );
+  });
+
+  it('rejects unsupported owners and unsafe temporary identity tokens', () => {
+    for (const nodeId of ['Layout:Account-Layout', 'Layout:../Config__mdt-Layout', 'ApexClass:Example'])
+      expect(() => nativePageArtifact({ nodeId, xml: '' }, 'a'.repeat(24))).to.throw('Unsupported');
+    expect(() => nativePageArtifact({ nodeId: 'Layout:Config__mdt-Layout', xml: '' }, '../unsafe')).to.throw('token');
+  });
+
   it('uses a temporary project, exact XML, new names, argument arrays and checkOnly without tests', async () => {
     let directory = '';
     const xml = '<FlexiPage><masterLabel>Original</masterLabel></FlexiPage>';
@@ -41,7 +71,7 @@ describe('Native page validation boundary', () => {
       directory = cwd;
       expect(args).to.include('--dry-run').and.include('NoTestRun').and.include('67.0');
       expect(args[args.indexOf('--target-org') + 1]).to.equal('alias with spaces');
-      const folder = args[args.indexOf('--source-dir') + 1];
+      const folder = path.join(args[args.indexOf('--source-dir') + 1], 'main', 'default', 'flexipages');
       const files = await readdir(folder);
       expect(files).to.have.length(1);
       expect(files[0]).not.to.equal('Original.flexipage-meta.xml');
@@ -75,7 +105,9 @@ describe('Native page validation boundary', () => {
         },
       },
     ])
-      expect(acceptedNativePages({ ...result(['Page']), ...change }, ['Page'], target.principal)).to.equal(false);
+      expect(
+        acceptedNativePages({ ...result(['Page']), ...change }, [{ name: 'Page', type: 'FlexiPage' }], target.principal)
+      ).to.equal(false);
   });
 
   it('returns explicit failure for command and malformed response errors', async () => {

@@ -101,7 +101,7 @@ function validateObservation(
   if (
     observation.consumer &&
     (observation.status !== 'target-present' ||
-      !observation.consumer.nodeId.startsWith('FlexiPage:') ||
+      !/^(?:FlexiPage|Layout):.+$/.test(observation.consumer.nodeId) ||
       !/^[a-f0-9]{64}$/.test(observation.consumer.sourceDigest) ||
       options.sourceDigests?.get(observation.consumer.nodeId) !== observation.consumer.sourceDigest)
   )

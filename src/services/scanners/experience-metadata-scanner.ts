@@ -58,6 +58,7 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
 
   return {
     name: layoutName,
+    sourceDigest: parsed.sourceDigest,
     type: 'Layout' as const,
     filePath,
     facts: {

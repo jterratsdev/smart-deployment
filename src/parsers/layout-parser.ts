@@ -13,6 +13,7 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { XMLParser } from 'fast-xml-parser';
 import type { LayoutMetadata } from '../types/salesforce/layout.js';
 import { analyzeLayoutActions, type LayoutButtonReference } from './layout-action-analysis.js';
@@ -25,6 +26,7 @@ import { analyzeLayoutSections } from './layout-section-analysis.js';
  * Result of parsing a Layout file
  */
 export type LayoutParseResult = {
+  sourceDigest?: string;
   /** Name of the layout (from filename, e.g., 'Account-Account Layout') */
   name: string;
   /** Related object name (e.g., 'Account') */
@@ -128,5 +130,8 @@ export async function parseLayout(filePath: string, layoutName: string): Promise
   const actionAnalysis = analyzeLayoutActions(metadata);
   const referenceAnalysis = analyzeLayoutReferences(metadata, sectionAnalysis);
 
-  return assembleLayoutResult(layoutName, objectName, sectionAnalysis, actionAnalysis, referenceAnalysis);
+  return {
+    ...assembleLayoutResult(layoutName, objectName, sectionAnalysis, actionAnalysis, referenceAnalysis),
+    sourceDigest: createHash('sha256').update(xmlContent).digest('hex'),
+  };
 }

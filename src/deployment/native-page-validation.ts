@@ -5,9 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { ReferenceTargetContext } from '../types/reference-resolution.js';
+import { nativePageArtifact, type NativePageIdentity, type NativePageSource } from './native-page-artifacts.js';
+export type { NativePageSource } from './native-page-artifacts.js';
 
 const run = promisify(execFile);
-export type NativePageSource = { nodeId: string; xml: string };
 export type NativePageValidation = { jobId?: string; succeeded: boolean };
 export type NativePageValidator = (
   pages: readonly NativePageSource[],
@@ -29,7 +30,7 @@ type NativeResult = {
 
 export function acceptedNativePages(
   result: NativeResult | undefined,
-  names: readonly string[],
+  identities: readonly NativePageIdentity[],
   principal: string
 ): boolean {
   if (
@@ -40,15 +41,15 @@ export function acceptedNativePages(
     !/^005[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$/.test(principal) ||
     (result.createdBy !== principal && result.createdBy !== principal.slice(0, 15)) ||
     result.numberComponentErrors !== 0 ||
-    names.length === 0
+    identities.length === 0
   )
     return false;
   const successes = result.details?.componentSuccesses ?? [];
-  return names.every(
-    (name) =>
+  return identities.every(
+    ({ name, type }) =>
       successes.filter(
         (item) =>
-          item.fullName === name && item.componentType === 'FlexiPage' && item.created === true && item.success === true
+          item.fullName === name && item.componentType === type && item.created === true && item.success === true
       ).length === 1
   );
 }
@@ -64,7 +65,7 @@ export function createNativePageValidator(
   return async (pages, targetOrg, target) => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'sd-page-validation-'));
     try {
-      const directory = path.join(root, 'force-app', 'main', 'default', 'flexipages');
+      const directory = path.join(root, 'force-app');
       await mkdir(directory, { recursive: true });
       await writeFile(
         path.join(root, 'sfdx-project.json'),
@@ -73,9 +74,13 @@ export function createNativePageValidator(
           sourceApiVersion: target.apiVersion,
         })
       );
-      const names = pages.map(() => `SDValidation_${randomUUID().replaceAll('-', '').slice(0, 24)}`);
+      const artifacts = pages.map((page) => nativePageArtifact(page, randomUUID().replaceAll('-', '').slice(0, 24)));
       await Promise.all(
-        pages.map((page, i) => writeFile(path.join(directory, `${names[i]}.flexipage-meta.xml`), page.xml))
+        artifacts.map(async (artifact) => {
+          const filePath = path.join(directory, artifact.relativePath);
+          await mkdir(path.dirname(filePath), { recursive: true });
+          await writeFile(filePath, artifact.xml);
+        })
       );
       try {
         const output = await execute(
@@ -101,7 +106,7 @@ export function createNativePageValidator(
         const parsed = JSON.parse(output) as { status?: number; result?: NativeResult };
         return {
           jobId: parsed.result?.id,
-          succeeded: parsed.status === 0 && acceptedNativePages(parsed.result, names, target.principal),
+          succeeded: parsed.status === 0 && acceptedNativePages(parsed.result, artifacts, target.principal),
         };
       } catch {
         return { succeeded: false };
