@@ -48,6 +48,13 @@ a transaction with a valid inheritance hierarchy, while circular inheritance rem
 blocked. Dynamic instantiation retains its prior-existence constraint. Duplicate
 references preserve compilation ordering and cannot erase unknown or stricter facts.
 
+Flow External Services actions retain `ExternalServiceAction:<exact-action-name>`
+prerequisites, distinct from Apex classes. A qualified `Service.operation` also
+retains `ExternalServiceRegistration:Service`; unqualified names remain unresolved
+without guessing an owner. Empty external action names fail parsing. Detection
+alone does not establish operation availability, input/output compatibility, or
+registration deployment support; these prerequisites remain blocking until resolved.
+
 Dynamic SOQL preflight distinguishes an unavailable Data API object schema from a
 field absent in a successful describe. A structured CLI `NOT_FOUND` blocks with
 the consumer and prerequisite identities and asks for API-context/access review;

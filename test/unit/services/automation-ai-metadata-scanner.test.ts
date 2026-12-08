@@ -15,6 +15,22 @@ import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 describe('automation-ai-metadata-scanner helpers', () => {
   const tempDirectories: string[] = [];
 
+  it('keeps external action and registration prerequisites blocking until independently resolved', async () => {
+    const baseDir = await createFixture();
+    const filePath = path.join(baseDir, 'flows', 'External.flow-meta.xml');
+    await writeFile(
+      filePath,
+      '<Flow><actionCalls><actionType>externalService</actionType><actionName>Bank.addAccount</actionName></actionCalls></Flow>'
+    );
+    const component = await parseFlowComponent(filePath);
+    expect([...component!.dependencies]).to.have.members([
+      'ExternalServiceAction:Bank.addAccount',
+      'ExternalServiceRegistration:Bank',
+    ]);
+    const graph = new Map([['Flow:External', component!.dependencies]]);
+    expect(new WaveBuilder().generateWaves(graph).unplacedComponents).to.deep.equal(['Flow:External']);
+  });
+
   async function createFixture(): Promise<string> {
     const projectRoot = await mkdtemp(path.join(os.tmpdir(), 'automation-ai-metadata-scanner-'));
     tempDirectories.push(projectRoot);

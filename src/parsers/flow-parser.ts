@@ -6,13 +6,21 @@ import { parseXml } from '../utils/xml.js';
 import { getLogger } from '../utils/logger.js';
 import { ParsingError } from '../errors/parsing-error.js';
 import type { FlowMetadata, FlowProcessType, FlowStatus } from '../types/salesforce/flow.js';
+import { extractExternalServiceReferences } from './flow-external-service-references.js';
 
 const logger = getLogger('FlowParser');
 
 /**
  * Flow dependency types
  */
-export type FlowDependencyType = 'apex_action' | 'subflow' | 'record' | 'genai_prompt' | 'screen_field' | 'decision';
+export type FlowDependencyType =
+  | 'apex_action'
+  | 'external_service_action'
+  | 'subflow'
+  | 'record'
+  | 'genai_prompt'
+  | 'screen_field'
+  | 'decision';
 
 /**
  * Re-export FlowProcessType and FlowStatus from Salesforce types
@@ -351,6 +359,7 @@ export function parseFlow(filePath: string, content: string): FlowParseResult {
     // Build dependencies array
     const dependencies: FlowDependency[] = [
       ...apexActions.map((name) => ({ type: 'apex_action' as FlowDependencyType, name })),
+      ...extractExternalServiceReferences(flowData.actionCalls),
       ...subflows.map((name) => ({ type: 'subflow' as FlowDependencyType, name })),
       ...recordReferences.map((name) => ({ type: 'record' as FlowDependencyType, name })),
       ...genaiPrompts.map((name) => ({ type: 'genai_prompt' as FlowDependencyType, name })),

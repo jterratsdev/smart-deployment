@@ -31,6 +31,9 @@ export async function parseFlowComponent(filePath: string): Promise<MetadataComp
       deps.add(`ApexClass:${dependency.name.split('.')[0]}`);
     } else if (dependency.type === 'subflow') {
       deps.add(`Flow:${dependency.name}`);
+    } else if (dependency.type === 'external_service_action') {
+      deps.add(`ExternalServiceAction:${dependency.name}`);
+      if (dependency.reference) deps.add(`ExternalServiceRegistration:${dependency.reference}`);
     }
   });
 
