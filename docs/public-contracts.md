@@ -54,6 +54,14 @@ retains `ExternalServiceRegistration:Service`; unqualified names remain unresolv
 without guessing an owner. Empty external action names fail parsing. Detection
 alone does not establish operation availability, input/output compatibility, or
 registration deployment support; these prerequisites remain blocking until resolved.
+Target resolution uses an exact External Services action GET response with the
+matching name, `EXTERNAL_SERVICE` type, `invalidAction: false`, and no action error.
+Registration identity is checked independently through Metadata API inventory.
+Unavailable, malformed, mismatched, or inaccessible responses remain unknown;
+registration presence alone never proves action availability. Evidence is scoped
+to the authenticated org/principal/API version and does not replace a local
+registration included in the deployment graph. Action presence does not validate
+the Flow's parameter mappings or admit unsupported local registration inventory.
 
 Dynamic SOQL preflight distinguishes an unavailable Data API object schema from a
 field absent in a successful describe. A structured CLI `NOT_FOUND` blocks with

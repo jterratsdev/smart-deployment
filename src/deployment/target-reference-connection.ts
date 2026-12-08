@@ -9,6 +9,7 @@ import type { TargetReportDescription } from './target-report-projection.js';
 import type { TargetReportSchemaDescription } from './target-report-schema-observer.js';
 import type { TargetFolderUser } from './target-report-folder-share-observer.js';
 import type { TargetSavedReport } from './target-dashboard-column-observer.js';
+import type { TargetExternalServiceAction } from './target-external-service-action-observer.js';
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
 
@@ -42,6 +43,10 @@ export async function connectTargetReferences(
       ),
   });
   return {
+    externalServiceAction: async (name) =>
+      connection.request<TargetExternalServiceAction>(
+        `/services/data/v${apiVersion}/actions/custom/externalService/${encodeURIComponent(name)}`
+      ),
     listViewSnapshot,
     listView: createTargetListViewColumnLookup(listViewSnapshot),
     layouts: async (owner) =>

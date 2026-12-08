@@ -14,6 +14,10 @@ import { createTargetListViewColumnObserver } from './target-list-view-column-ob
 import type { TargetListViewLookup } from './target-list-view-lookup.js';
 import type { TargetListViewSnapshotLookup } from './target-list-view-snapshot.js';
 import { createTargetListViewFilterObserver } from './target-list-view-filter-observer.js';
+import {
+  createTargetExternalServiceActionObserver,
+  type TargetExternalServiceActionLookup,
+} from './target-external-service-action-observer.js';
 import { createTargetAssetLibraryObserver, type TargetAssetLibraryLookup } from './target-asset-library-observer.js';
 import { createTargetQuickActionObserver, type TargetQuickActionLister } from './target-quick-action-inventory.js';
 import { createTargetReportColumnObserver } from './target-report-column-observer.js';
@@ -43,6 +47,7 @@ type ObjectDescription = TargetObjectDescription;
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
 export type TargetReferenceConnection = {
+  externalServiceAction?: TargetExternalServiceActionLookup;
   listView?: TargetListViewLookup;
   listViewSnapshot?: TargetListViewSnapshotLookup;
   layouts?: TargetLayoutDescribe;
@@ -156,6 +161,9 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     target: ReferenceTargetContext
   ): Promise<ReferenceResolution[]> {
     const observeMetadata = createTargetMetadataObserver(connection.listMetadata?.bind(connection));
+    const observeExternalAction = createTargetExternalServiceActionObserver(
+      connection.externalServiceAction?.bind(connection)
+    );
     const observeAssetLibrary = createTargetAssetLibraryObserver(connection.assetLibrary?.bind(connection));
     const observeStandardPermissionSet = createTargetStandardPermissionSetObserver(
       connection.standardPermissionSet?.bind(connection)
@@ -174,14 +182,25 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       describe,
       connection.listViewSnapshot?.bind(connection)
     );
-    const listViewObservers = new Map([
+    const referenceObservers = new Map([
+      [
+        'ExternalServiceAction',
+        {
+          observe: observeExternalAction,
+          source: (name: string) =>
+            `/services/data/v${target.apiVersion}/actions/custom/externalService/${encodeURIComponent(name)}`,
+        },
+      ],
       [
         'ListViewColumn',
-        { observe: observeListViewColumn, source: 'MetadataAPI:ListView and REST:ListView/object describe' },
+        { observe: observeListViewColumn, source: () => 'MetadataAPI:ListView and REST:ListView/object describe' },
       ],
       [
         'ListViewFilter',
-        { observe: observeListViewFilter, source: 'MetadataAPI:ListView and REST:ListView predicate/object describe' },
+        {
+          observe: observeListViewFilter,
+          source: () => 'MetadataAPI:ListView and REST:ListView predicate/object describe',
+        },
       ],
     ]);
     const observeLayoutColumn = createTargetLayoutColumnObserver(describe, connection.layouts?.bind(connection));
@@ -219,9 +238,9 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
           query.reference,
           this.evidence(target, 'REST:QuickAction parent object schema')
         );
-      const listViewObserver = listViewObservers.get(query.kind);
-      if (listViewObserver)
-        return listViewObserver.observe(query.reference, this.evidence(target, listViewObserver.source));
+      const referenceObserver = referenceObservers.get(query.kind);
+      if (referenceObserver)
+        return referenceObserver.observe(query.reference, this.evidence(target, referenceObserver.source(query.name)));
       if (query.kind === 'ReportTypeColumn' || query.kind === 'ReportTypeRelationship')
         return observeReportColumn(query.reference, this.evidence(target, 'REST:ReportTypeColumn'));
       if (query.kind === 'ReportSchema' || query.kind === 'ReportColumn')

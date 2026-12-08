@@ -1,9 +1,20 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
 
-export type TargetMetadataType = 'ApexClass' | 'Flow' | 'GenAiPromptTemplate' | 'AiAuthoringBundle';
+export type TargetMetadataType =
+  | 'ApexClass'
+  | 'Flow'
+  | 'GenAiPromptTemplate'
+  | 'AiAuthoringBundle'
+  | 'ExternalServiceRegistration';
 export type TargetMetadataIdentity = { fullName: string; type?: string };
 export type TargetMetadataLister = (type: TargetMetadataType) => Promise<readonly TargetMetadataIdentity[]>;
-const TARGET_METADATA_TYPES: readonly string[] = ['ApexClass', 'Flow', 'GenAiPromptTemplate', 'AiAuthoringBundle'];
+const TARGET_METADATA_TYPES: readonly string[] = [
+  'ApexClass',
+  'Flow',
+  'GenAiPromptTemplate',
+  'AiAuthoringBundle',
+  'ExternalServiceRegistration',
+];
 
 export function isTargetMetadataType(kind: string): kind is TargetMetadataType {
   return TARGET_METADATA_TYPES.includes(kind);
