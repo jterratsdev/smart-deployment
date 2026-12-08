@@ -48,6 +48,7 @@ export type MetadataType =
   | 'CustomPermission'
   | 'ExternalCredential'
   | 'NamedCredential'
+  | 'ExternalServiceRegistration'
   | 'DataSourceObject'
   // Tier 3: Code & Resources
   | 'StaticResource'

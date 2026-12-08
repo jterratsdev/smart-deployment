@@ -55,6 +55,7 @@ Partial and absent capabilities require explicit validation. Unknown types remai
 | EntitlementProcess | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
 | ExperienceBundle | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | ExternalCredential | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |
+| ExternalServiceRegistration | 67.0 | metadata-api | proven | partial | partial | partial | not-applicable | proven |
 | FlexiPage | 67.0 | metadata-api | proven | partial | partial | proven | not-applicable | partial |
 | Flow | 67.0 | metadata-api | proven | proven | partial | proven | not-applicable | proven |
 | GenAiFunction | 67.0 | metadata-api | absent | absent | absent | proven | not-applicable | absent |

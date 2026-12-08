@@ -79,6 +79,7 @@ export const DEPLOYMENT_ORDER: Readonly<Record<MetadataType, number>> = Object.f
   CustomPermission: 23, // Custom permissions
   ExternalCredential: 24, // External credentials
   NamedCredential: 25, // Named credentials for callouts
+  ExternalServiceRegistration: 39,
   DataSourceObject: 26, // Data source objects
 
   // ========== Tier 3: Code & Resources (27-36) ==========

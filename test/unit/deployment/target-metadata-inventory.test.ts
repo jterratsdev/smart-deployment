@@ -95,4 +95,25 @@ describe('Target Agentforce metadata references', () => {
       buildExecutionProjection(graph, report, context).graph.get('AiAuthoringBundle:Agent')?.has('Flow:Known')
     ).to.equal(true);
   });
+
+  it('verifies named credentials by exact metadata identity without claiming authenticated access', async () => {
+    const report = await provider(async (type) => [{ fullName: 'Bank', type }]).resolve(
+      ['NamedCredential:Bank', 'NamedCredential:Missing'],
+      'fixture',
+      '67.0'
+    );
+    expect(report.observations.map((entry) => entry.status)).to.deep.equal(['target-present', 'target-unknown']);
+    const graph = new Map([
+      ['ExternalServiceRegistration:Bank', new Set(['NamedCredential:Bank'])],
+      ['NamedCredential:Bank', new Set<string>()],
+    ]);
+    expect(
+      buildExecutionProjection(graph, report, {
+        target: report.target,
+        now: '2026-11-24T00:00:01.000Z',
+      })
+        .graph.get('ExternalServiceRegistration:Bank')
+        ?.has('NamedCredential:Bank')
+    ).to.equal(true);
+  });
 });

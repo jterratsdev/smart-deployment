@@ -54,6 +54,22 @@ const LEGACY_SCANNER_TYPES = [
 ] as const;
 
 const P0_DEFINITIONS: readonly MetadataCapabilityDefinition[] = [
+  metadataDefinition('ExternalServiceRegistration', 'ExternalServiceRegistration', 'C1', '39.0', {
+    discovery: proven('Inventories canonical registration files by exact metadata identity.'),
+    parsing: partial(
+      'Validates XML envelope, label, status and named credential identities; preserves schema and operations for native validation.'
+    ),
+    dependencies: partial(
+      'Retains both declared credential names. ID bindings, catalog assets and unsupported providers fail closed. Registration does not prove action availability.'
+    ),
+    ordering: partial(
+      'Credential prerequisites precede registrations and local Flow consumers retain registration edges.'
+    ),
+    lifecycle: notApplicable('Does not rewrite activation, schemas, credentials or runtime versions.'),
+    fixtures: proven(
+      'Scanner tests cover manifests, unchanged source, credential references, ignores and unsupported bindings.'
+    ),
+  }),
   metadataDefinition('ListView', 'ListView', 'C1', '61.0', {
     discovery: proven('Inventories object-qualified decomposed list views, including standard-object views.'),
     parsing: partial(

@@ -4,6 +4,7 @@ import { parseLegacyAgentforce, type LegacyAgentforceType } from '../../parsers/
 import { parseReportTypeDependencies } from '../../parsers/report-type-parser.js';
 import { parseGlobalValueSet } from '../../parsers/global-value-set-parser.js';
 import { parseRemoteSite } from '../../parsers/remote-site-parser.js';
+import { parseExternalServiceRegistration } from '../../parsers/external-service-registration-parser.js';
 import { parseTrustedOrigin } from '../../parsers/trusted-origin-parser.js';
 import { parseXml } from '../../utils/xml.js';
 import type { MetadataComponent, MetadataDependencyReference, MetadataType } from '../../types/metadata.js';
@@ -34,6 +35,14 @@ type ParsedDependencies = {
 };
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
+  {
+    type: 'ExternalServiceRegistration',
+    pattern: '**/externalServiceRegistrations/*.externalServiceRegistration-meta.xml',
+    suffix: '.externalServiceRegistration-meta.xml',
+    parseDependencies: async (filePath) => ({
+      dependencies: parseExternalServiceRegistration(await fs.readFile(filePath, 'utf8')),
+    }),
+  },
   {
     type: 'CorsWhitelistOrigin',
     pattern: '**/corsWhitelistOrigins/*.corsWhitelistOrigin-meta.xml',

@@ -5,6 +5,7 @@ export type TargetMetadataType =
   | 'Flow'
   | 'GenAiPromptTemplate'
   | 'AiAuthoringBundle'
+  | 'NamedCredential'
   | 'ExternalServiceRegistration';
 export type TargetMetadataIdentity = { fullName: string; type?: string };
 export type TargetMetadataLister = (type: TargetMetadataType) => Promise<readonly TargetMetadataIdentity[]>;
@@ -13,6 +14,7 @@ const TARGET_METADATA_TYPES: readonly string[] = [
   'Flow',
   'GenAiPromptTemplate',
   'AiAuthoringBundle',
+  'NamedCredential',
   'ExternalServiceRegistration',
 ];
 

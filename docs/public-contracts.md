@@ -48,6 +48,14 @@ a transaction with a valid inheritance hierarchy, while circular inheritance rem
 blocked. Dynamic instantiation retains its prior-existence constraint. Duplicate
 references preserve compilation ordering and cannot erase unknown or stricter facts.
 
+ExternalServiceRegistration source files are inventoried with exact manifest identities.
+The scanner retains namedCredential and namedCredentialReference prerequisites without
+rewriting schemas, operations, status or runtime version. ID bindings, catalog assets
+and providers requiring additional dependency interpretation fail with scan errors.
+Native validation remains responsible for schema and operation compatibility.
+NamedCredential target identity can be verified independently; this does not prove
+authentication or endpoint access, and local credential edges remain scheduled.
+
 Flow External Services actions retain `ExternalServiceAction:<exact-action-name>`
 prerequisites, distinct from Apex classes. A qualified `Service.operation` also
 retains `ExternalServiceRegistration:Service`; unqualified names remain unresolved
