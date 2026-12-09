@@ -32,7 +32,15 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
     priorityBoost: 0,
   });
   const layout = async (owner: string): Promise<MetadataComponent> => {
-    const fields = ['IsProtected', 'CreatedById', 'LastModifiedById', 'Local__c', 'UnexpectedField', 'ProfilePhotoId'];
+    const fields = [
+      'IsProtected',
+      'CreatedById',
+      'LastModifiedById',
+      'Local__c',
+      'UnexpectedField',
+      'ProfilePhotoId',
+      'BannerPhotoId',
+    ];
     const file = path.join(root, `${owner}-Configuration.layout-meta.xml`);
     await writeFile(
       file,
@@ -78,6 +86,7 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
       'CustomField:Config__mdt.Local__c',
       'CustomField:Config__mdt.UnexpectedField',
       'CustomField:Config__mdt.ProfilePhotoId',
+      'CustomField:Config__mdt.BannerPhotoId',
     ]);
     expect(resolved.executionGraph!.get('ApexClass:Query')?.has('CustomField:Config__mdt.IsProtected')).to.equal(true);
     expect(analysis.graph.get('Layout:Config__mdt-Configuration')?.has('CustomField:Config__mdt.IsProtected')).to.equal(
@@ -88,10 +97,14 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
   it('requires native proof for the User photo layout field without resolving Apex or unrelated fields', async () => {
     const builder = new DependencyGraphBuilder();
     builder.addComponent(await layout('User'));
-    builder.addComponent(component('ApexClass', 'Query', ['CustomField:User.ProfilePhotoId']));
+    builder.addComponent(
+      component('ApexClass', 'Query', ['CustomField:User.ProfilePhotoId', 'CustomField:User.BannerPhotoId'])
+    );
     const analysis = builder.build();
     const candidates = nativePageCandidates(analysis);
-    expect(candidates.map((candidate) => candidate.references)).to.deep.equal([['CustomField:User.ProfilePhotoId']]);
+    expect(candidates.map((candidate) => candidate.references)).to.deep.equal([
+      ['CustomField:User.ProfilePhotoId', 'CustomField:User.BannerPhotoId'],
+    ]);
     await Promise.all(
       [false, true].map(async (succeeded) => {
         const provider = new NativePageReferenceProvider(candidates, base, async () => ({ succeeded, jobId: 'job' }));
@@ -100,9 +113,13 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
           resolved.executionGraph!.get('Layout:User-Configuration')!.has('CustomField:User.ProfilePhotoId')
         ).to.equal(!succeeded);
         expect(
+          resolved.executionGraph!.get('Layout:User-Configuration')!.has('CustomField:User.BannerPhotoId')
+        ).to.equal(!succeeded);
+        expect(
           resolved.executionGraph!.get('Layout:User-Configuration')!.has('CustomField:User.UnexpectedField')
         ).to.equal(true);
         expect(resolved.executionGraph!.get('ApexClass:Query')!.has('CustomField:User.ProfilePhotoId')).to.equal(true);
+        expect(resolved.executionGraph!.get('ApexClass:Query')!.has('CustomField:User.BannerPhotoId')).to.equal(true);
       })
     );
   });

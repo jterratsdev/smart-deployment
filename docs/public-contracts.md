@@ -59,7 +59,7 @@ The complete context is rebuilt to retain normal wave actions and ordering.
 Dry-run, validate-only and destructive operations do not perform this validation.
 Native page validation is not an actual deployment or a substitute for deployment tests.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
-`LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` in
+`LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` and `BannerPhotoId` in
 User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.
 Successful validation proves only that exact layout configuration; it does not
 establish SOQL field availability. Other layout fields and local object/field
