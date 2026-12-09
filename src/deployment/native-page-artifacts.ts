@@ -15,7 +15,7 @@ export function nativePageArtifact(source: NativePageSource, token: string): Nat
       xml: source.xml,
       relativePath: path.join('main', 'default', 'flexipages', `${temporaryName}.flexipage-meta.xml`),
     };
-  const layout = /^Layout:([A-Za-z]\w*__mdt)-.+$/.exec(source.nodeId);
+  const layout = /^Layout:(User|[A-Za-z]\w*__mdt)-.+$/.exec(source.nodeId);
   if (!layout) throw new Error('Unsupported native validation source identity.');
   const name = `${layout[1]}-${temporaryName}`;
   return {

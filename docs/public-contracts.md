@@ -59,10 +59,11 @@ The complete context is rebuilt to retain normal wave actions and ordering.
 Dry-run, validate-only and destructive operations do not perform this validation.
 Native page validation is not an actual deployment or a substitute for deployment tests.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
-`LastModifiedById` references in Custom Metadata layouts. Temporary layout names
-preserve the owning `__mdt` object. Successful validation proves only that exact
-layout configuration; it does not establish SOQL field availability. Ordinary
-object layouts, other fields and local object/field prerequisites remain unchanged.
+`LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` in
+User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.
+Successful validation proves only that exact layout configuration; it does not
+establish SOQL field availability. Other layout fields and local object/field
+prerequisites remain unchanged.
 
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source

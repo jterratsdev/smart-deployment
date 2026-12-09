@@ -35,6 +35,17 @@ const result = (names: string[]) => ({
 });
 
 describe('Native page validation boundary', () => {
+  it('preserves User ownership for temporary layout validation', () => {
+    const artifact = nativePageArtifact({ nodeId: 'Layout:User-User Layout', xml: '<Layout/>' }, 'a'.repeat(24));
+    const name = `User-SDValidation_${'a'.repeat(24)}`;
+    expect(artifact).to.deep.equal({
+      name,
+      type: 'Layout',
+      xml: '<Layout/>',
+      relativePath: path.join('main', 'default', 'layouts', `${name}.layout-meta.xml`),
+    });
+  });
+
   it('preserves Custom Metadata layout ownership and requires the exact native type and identity', async () => {
     const xml = '<Layout><layoutSections/></Layout>';
     const validate = createNativePageValidator(async (args) => {

@@ -11,8 +11,9 @@ type PageCandidate = { component: MetadataComponent; references: string[] };
 function candidateReferences(component: MetadataComponent): string[] {
   if (component.type === 'Layout' && component.facts?.kind === 'layout') {
     const owner = component.name.split('-')[0];
-    if (!/^[A-Za-z]\w*__mdt$/.test(owner)) return [];
-    return ['IsProtected', 'CreatedById', 'LastModifiedById']
+    const fields = owner === 'User' ? ['ProfilePhotoId'] : ['IsProtected', 'CreatedById', 'LastModifiedById'];
+    if (owner !== 'User' && !/^[A-Za-z]\w*__mdt$/.test(owner)) return [];
+    return fields
       .map((field) => `CustomField:${owner}.${field}`)
       .filter((reference) => component.dependencies.has(reference));
   }

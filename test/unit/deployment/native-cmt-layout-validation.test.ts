@@ -32,7 +32,7 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
     priorityBoost: 0,
   });
   const layout = async (owner: string): Promise<MetadataComponent> => {
-    const fields = ['IsProtected', 'CreatedById', 'LastModifiedById', 'Local__c', 'UnexpectedField'];
+    const fields = ['IsProtected', 'CreatedById', 'LastModifiedById', 'Local__c', 'UnexpectedField', 'ProfilePhotoId'];
     const file = path.join(root, `${owner}-Configuration.layout-meta.xml`);
     await writeFile(
       file,
@@ -77,11 +77,32 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
       'CustomObject:Config__mdt',
       'CustomField:Config__mdt.Local__c',
       'CustomField:Config__mdt.UnexpectedField',
+      'CustomField:Config__mdt.ProfilePhotoId',
     ]);
     expect(resolved.executionGraph!.get('ApexClass:Query')?.has('CustomField:Config__mdt.IsProtected')).to.equal(true);
     expect(analysis.graph.get('Layout:Config__mdt-Configuration')?.has('CustomField:Config__mdt.IsProtected')).to.equal(
       true
     );
+  });
+
+  it('requires native proof for the User photo layout field without resolving Apex or unrelated fields', async () => {
+    const builder = new DependencyGraphBuilder();
+    builder.addComponent(await layout('User'));
+    builder.addComponent(component('ApexClass', 'Query', ['CustomField:User.ProfilePhotoId']));
+    const analysis = builder.build();
+    const candidates = nativePageCandidates(analysis);
+    expect(candidates.map((candidate) => candidate.references)).to.deep.equal([['CustomField:User.ProfilePhotoId']]);
+    for (const succeeded of [false, true]) {
+      const provider = new NativePageReferenceProvider(candidates, base, async () => ({ succeeded, jobId: 'job' }));
+      const resolved = await resolveAnalysisReferences(analysis, { targetOrg: 'org', apiVersion: '67.0', provider });
+      expect(
+        resolved.executionGraph!.get('Layout:User-Configuration')!.has('CustomField:User.ProfilePhotoId')
+      ).to.equal(!succeeded);
+      expect(
+        resolved.executionGraph!.get('Layout:User-Configuration')!.has('CustomField:User.UnexpectedField')
+      ).to.equal(true);
+      expect(resolved.executionGraph!.get('ApexClass:Query')!.has('CustomField:User.ProfilePhotoId')).to.equal(true);
+    }
   });
 
   it('does not broaden support to ordinary object fields or source without a digest', async () => {
