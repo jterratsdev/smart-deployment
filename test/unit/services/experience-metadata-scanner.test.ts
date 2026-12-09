@@ -260,6 +260,53 @@ describe('experience-metadata-scanner helpers', () => {
     }
   });
 
+  it('recognizes exact Classic registration runtime fields without removing real object dependencies', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'email-registration-context-'));
+    tempDirectories.push(root);
+    const metadataPath = path.join(root, 'Registration.email-meta.xml');
+    await writeFile(metadataPath, '<EmailTemplate><type>text</type><uiType>Aloha</uiType></EmailTemplate>');
+    const body = [
+      'HeadlessAuth.FirstName',
+      'HeadlessAuth.LastName',
+      'HeadlessAuth.Username',
+      'Verification.Code',
+      'EmailVerify.Url',
+      'Pwdless_New_User.FirstName',
+      'Pwdless_New_User.Username',
+      'ChgEmailVer.OldEmail',
+      'ChgEmailVer.NewEmail',
+      'ChgEmailVer.Url',
+      'Account.Name',
+      'Custom__c.Name',
+    ]
+      .map((field) => `{!${field}}`)
+      .join(' ');
+    await writeFile(path.join(root, 'Registration.email'), body);
+    const email = await parseEmailTemplateComponent(metadataPath, async () => true);
+    expect([...email!.dependencies]).to.have.members(['CustomObject:Account', 'CustomObject:Custom__c']);
+    expect(await readFile(path.join(root, 'Registration.email'), 'utf8')).to.equal(body);
+  });
+
+  it('retains unknown registration tokens and tokens outside Classic as dependencies', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'email-registration-unknown-'));
+    tempDirectories.push(root);
+    await Promise.all(
+      [
+        ['text', 'Aloha', 'HeadlessAuth.Unknown__c'],
+        ['text', 'Aloha', 'HeadlessAuth.Manager.FirstName'],
+        ['text', 'Aloha', 'HeadlessAuth__c.FirstName'],
+        ['visualforce', 'Aloha', 'HeadlessAuth.FirstName'],
+        ['text', 'SFX', 'HeadlessAuth.FirstName'],
+      ].map(async ([type, uiType, field], index) => {
+        const metadataPath = path.join(root, `Registration${index}.email-meta.xml`);
+        await writeFile(metadataPath, `<EmailTemplate><type>${type}</type><uiType>${uiType}</uiType></EmailTemplate>`);
+        await writeFile(metadataPath.replace('-meta.xml', ''), `{!${field}}`);
+        const email = await parseEmailTemplateComponent(metadataPath, async () => true);
+        expect([...email!.dependencies]).to.have.members([`CustomObject:${field.split('.')[0]}`]);
+      })
+    );
+  });
+
   it('qualifies layout web links with the owner while preserving explicit identities', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'layout-weblink-'));
     tempDirectories.push(root);

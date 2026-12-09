@@ -70,6 +70,13 @@ Case layouts can similarly prove the built-in `Case.CaseComment` and
 names retain the Case owner. Included local action definitions remain prerequisites;
 proof does not resolve unknown actions or references from other consumers.
 
+Classic (`uiType=Aloha`, non-Visualforce) registration templates recognize exact
+runtime merge fields: `HeadlessAuth.FirstName/LastName/Username`, `Verification.Code`,
+`EmailVerify.Url`, `Pwdless_New_User.FirstName/Username` and `ChgEmailVer.OldEmail/NewEmail/Url`.
+These transaction values do not create SObject prerequisites. Template source and
+parsed merge fields remain intact. Unknown fields, relationship traversals, custom
+objects and other template contexts retain their normal dependencies.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references
