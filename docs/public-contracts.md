@@ -77,6 +77,14 @@ These transaction values do not create SObject prerequisites. Template source an
 parsed merge fields remain intact. Unknown fields, relationship traversals, custom
 objects and other template contexts retain their normal dependencies.
 
+For a `ReportTypeColumn` absent from Data API describe, Analytics can establish a
+standard scalar column on a single standard root object. The report type identities,
+root join and exact column key, entity binding and qualified path must all agree;
+custom, lookup, joined, missing or ambiguous columns do not use this fallback.
+This evidence applies only to the report column, not generic field or Apex access.
+Included local object/field definitions remain prerequisites; excluded local
+definitions cannot be replaced with target evidence.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references

@@ -3,13 +3,26 @@ import type { ReportPathBinding } from './target-report-relationship.js';
 import { findReportJoinFields } from './target-report-join-field.js';
 
 export type TargetReportDescription = {
+  attributes?: { reportType?: string };
+  reportMetadata?: { reportType?: { type?: string } };
   reportTypeMetadata: {
     objects: Array<{ apiName: string }>;
     apiCustomReportTypeDetail: {
       apiName: string;
-      objects: Array<{ entityApiName: string; foreignKeyField?: string }>;
+      objects: Array<{ entityApiName: string; foreignKeyField?: string; joinType?: string }>;
     };
-    categories: Array<{ columns: Record<string, { entityColumnName: string; fullyQualifiedName: string }> }>;
+    categories: Array<{
+      columns: Record<
+        string,
+        {
+          entityColumnName: string;
+          fullyQualifiedName: string;
+          isCustom?: boolean;
+          isLookup?: boolean;
+          dataType?: string;
+        }
+      >;
+    }>;
   };
 };
 export type TargetReportDescribe = (name: string) => Promise<TargetReportDescription>;
