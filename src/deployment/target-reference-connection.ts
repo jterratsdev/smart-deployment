@@ -1,4 +1,5 @@
 import { Org } from '@salesforce/core';
+import { createTargetPermissionFieldLookup } from './target-permission-field-lookup.js';
 import { createTargetListViewColumnLookup } from './target-list-view-lookup.js';
 import { createTargetListViewSnapshotLookup } from './target-list-view-snapshot.js';
 import type { TargetLayoutDescription } from './target-layout-column-observer.js';
@@ -43,6 +44,7 @@ export async function connectTargetReferences(
       ),
   });
   return {
+    permissionField: createTargetPermissionFieldLookup(connection),
     externalServiceAction: async (name) =>
       connection.request<TargetExternalServiceAction>(
         `/services/data/v${apiVersion}/actions/custom/externalService/${encodeURIComponent(name)}`

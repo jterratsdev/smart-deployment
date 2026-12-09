@@ -68,6 +68,12 @@ Profile and PermissionSet dependency extraction maps the exact metadata permissi
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references
 are not rewritten. The resulting dependency still requires local or target evidence.
+Permission metadata's `Idea.Attachment` uses a distinct `PermissionField` reference:
+exact FieldDefinition identity plus an existing enabled FieldPermissions grant
+can establish target availability for permissions without establishing SOQL access.
+Missing, incomplete or failed observations remain unresolved. Any included local
+field remains a prerequisite, and excluding a bound local field from deployment
+scope cannot be compensated by an existing target grant.
 
 ExternalServiceRegistration source files are inventoried with exact manifest identities.
 The scanner retains namedCredential and namedCredentialReference prerequisites without

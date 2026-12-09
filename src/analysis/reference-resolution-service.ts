@@ -40,7 +40,18 @@ export async function resolveAnalysisReferences(
       now: Date.now(),
     });
   report.observations = [
-    ...report.observations.filter((observation) => !excluded.has(observation.reference)),
+    ...report.observations
+      .filter((observation) => !excluded.has(observation.reference))
+      .map((observation) =>
+        observation.boundReferences?.some((reference) => excluded.has(reference))
+          ? {
+              ...observation,
+              status: 'target-unknown' as const,
+              reason:
+                'Local bound prerequisite excluded by deployment scope; include its source definition in the scope.',
+            }
+          : observation
+      ),
     ...[...excluded].map((reference) => ({
       reference,
       status: 'target-unknown' as const,

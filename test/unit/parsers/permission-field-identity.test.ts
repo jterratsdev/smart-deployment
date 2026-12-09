@@ -20,6 +20,7 @@ describe('Permission field dependency identities', () => {
           'Case.IsClosedOnCreate',
           'Case.ClosedOnCreate__c',
           'Contact.ClosedOnCreate',
+          'Idea.Attachment',
         ];
         const xml = `<${root}><label>Example</label>${names
           .map(
@@ -36,6 +37,7 @@ describe('Permission field dependency identities', () => {
           'Case.IsClosedOnCreate',
           'Case.ClosedOnCreate__c',
           'Contact.ClosedOnCreate',
+          'PermissionField:Idea.Attachment',
         ]);
         expect(await readFile(file, 'utf8')).to.equal(xml);
       } finally {

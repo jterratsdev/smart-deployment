@@ -7,6 +7,10 @@ import type {
   ReferenceResolutionReport,
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
+import {
+  createTargetPermissionFieldObserver,
+  type TargetPermissionFieldLookup,
+} from './target-permission-field-observer.js';
 import { createTargetLayoutColumnObserver, type TargetLayoutDescribe } from './target-layout-column-observer.js';
 import { connectTargetReferences } from './target-reference-connection.js';
 import { createTargetQuickActionParentObserver } from './target-quick-action-parent-observer.js';
@@ -47,6 +51,7 @@ type ObjectDescription = TargetObjectDescription;
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
 export type TargetReferenceConnection = {
+  permissionField?: TargetPermissionFieldLookup;
   externalServiceAction?: TargetExternalServiceActionLookup;
   listView?: TargetListViewLookup;
   listViewSnapshot?: TargetListViewSnapshotLookup;
@@ -183,6 +188,13 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       connection.listViewSnapshot?.bind(connection)
     );
     const referenceObservers = new Map([
+      [
+        'PermissionField',
+        {
+          observe: createTargetPermissionFieldObserver(connection.permissionField?.bind(connection)),
+          source: () => 'ToolingAPI:FieldDefinition and DataAPI:FieldPermissions',
+        },
+      ],
       [
         'ExternalServiceAction',
         {
