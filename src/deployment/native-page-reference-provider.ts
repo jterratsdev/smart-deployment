@@ -11,6 +11,10 @@ type PageCandidate = { component: MetadataComponent; references: string[] };
 function candidateReferences(component: MetadataComponent): string[] {
   if (component.type === 'Layout' && component.facts?.kind === 'layout') {
     const owner = component.name.split('-')[0];
+    if (owner === 'Case')
+      return ['QuickAction:Case.CaseComment', 'QuickAction:Case.ChangeStatus'].filter((reference) =>
+        component.dependencies.has(reference)
+      );
     const fields =
       owner === 'User' ? ['ProfilePhotoId', 'BannerPhotoId'] : ['IsProtected', 'CreatedById', 'LastModifiedById'];
     if (owner !== 'User' && !/^[A-Za-z]\w*__mdt$/.test(owner)) return [];

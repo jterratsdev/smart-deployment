@@ -65,6 +65,11 @@ Successful validation proves only that exact layout configuration; it does not
 establish SOQL field availability. Other layout fields and local object/field
 prerequisites remain unchanged.
 
+Case layouts can similarly prove the built-in `Case.CaseComment` and
+`Case.ChangeStatus` quick actions through exact-source native checkOnly. Temporary
+names retain the Case owner. Included local action definitions remain prerequisites;
+proof does not resolve unknown actions or references from other consumers.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references

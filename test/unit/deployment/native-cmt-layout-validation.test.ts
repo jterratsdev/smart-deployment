@@ -133,4 +133,37 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
     builder.addComponent(missingDigest);
     expect(nativePageCandidates(builder.build())).to.deep.equal([]);
   });
+
+  it('proves standard Case actions only for the exact layout while retaining local and unrelated actions', async () => {
+    const file = path.join(root, 'Case-Support.layout-meta.xml');
+    await writeFile(
+      file,
+      `<Layout><quickActionList>${['Case.CaseComment', 'Case.ChangeStatus', 'Case.Unknown']
+        .map((name) => `<quickActionListItems><quickActionName>${name}</quickActionName></quickActionListItems>`)
+        .join('')}</quickActionList></Layout>`
+    );
+    const builder = new DependencyGraphBuilder();
+    builder.addComponent((await parseLayoutComponent(file))!);
+    expect(nativePageCandidates(builder.build()).map((candidate) => candidate.references)).to.deep.equal([
+      ['QuickAction:Case.CaseComment', 'QuickAction:Case.ChangeStatus'],
+    ]);
+    builder.addComponent(component('QuickAction', 'Case.ChangeStatus'));
+    builder.addComponent(component('ApexClass', 'OtherConsumer', ['QuickAction:Case.CaseComment']));
+    const analysis = builder.build();
+    const candidates = nativePageCandidates(analysis);
+    expect(candidates.map((candidate) => candidate.references)).to.deep.equal([['QuickAction:Case.CaseComment']]);
+    await Promise.all(
+      [false, true].map(async (succeeded) => {
+        const provider = new NativePageReferenceProvider(candidates, base, async () => ({ succeeded, jobId: 'job' }));
+        const resolved = await resolveAnalysisReferences(analysis, { targetOrg: 'org', apiVersion: '67.0', provider });
+        const dependencies = resolved.executionGraph!.get('Layout:Case-Support')!;
+        expect(dependencies.has('QuickAction:Case.CaseComment')).to.equal(!succeeded);
+        expect(dependencies.has('QuickAction:Case.ChangeStatus')).to.equal(true);
+        expect(dependencies.has('QuickAction:Case.Unknown')).to.equal(true);
+        expect(resolved.executionGraph!.get('ApexClass:OtherConsumer')!.has('QuickAction:Case.CaseComment')).to.equal(
+          true
+        );
+      })
+    );
+  });
 });

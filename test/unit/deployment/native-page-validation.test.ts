@@ -46,6 +46,12 @@ describe('Native page validation boundary', () => {
     });
   });
 
+  it('preserves Case ownership for temporary layout validation', () => {
+    const artifact = nativePageArtifact({ nodeId: 'Layout:Case-Support', xml: '<Layout/>' }, 'a'.repeat(24));
+    expect(artifact.name).to.equal(`Case-SDValidation_${'a'.repeat(24)}`);
+    expect(artifact.type).to.equal('Layout');
+  });
+
   it('preserves Custom Metadata layout ownership and requires the exact native type and identity', async () => {
     const xml = '<Layout><layoutSections/></Layout>';
     const validate = createNativePageValidator(async (args) => {
