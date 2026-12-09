@@ -64,6 +64,11 @@ preserve the owning `__mdt` object. Successful validation proves only that exact
 layout configuration; it does not establish SOQL field availability. Ordinary
 object layouts, other fields and local object/field prerequisites remain unchanged.
 
+Profile and PermissionSet dependency extraction maps the exact metadata permission
+name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
+XML remain unchanged; other objects, custom fields and generic field references
+are not rewritten. The resulting dependency still requires local or target evidence.
+
 ExternalServiceRegistration source files are inventoried with exact manifest identities.
 The scanner retains namedCredential and namedCredentialReference prerequisites without
 rewriting schemas, operations, status or runtime version. ID bindings, catalog assets

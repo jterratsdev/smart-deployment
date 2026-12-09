@@ -16,6 +16,7 @@
 import { readFile } from 'node:fs/promises';
 import { XMLParser } from 'fast-xml-parser';
 import type { ProfileMetadata } from '../types/salesforce/permission.js';
+import { permissionFieldIdentity } from './permission-field-identity.js';
 
 /**
  * Result of parsing a Profile file
@@ -235,7 +236,7 @@ export async function parseProfile(filePath: string, profileName: string): Promi
     userPermissions: userPermissionNames,
     dependencies: {
       objects: objectNames,
-      fields: fieldNames,
+      fields: uniqueDefined(fieldNames.map(permissionFieldIdentity)),
       apexClasses: apexClassNames,
       visualforcePages: visualforcePageNames,
       layouts: layoutNames,

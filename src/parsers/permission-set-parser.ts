@@ -18,6 +18,7 @@
 import { readFile } from 'node:fs/promises';
 import { XMLParser } from 'fast-xml-parser';
 import type { PermissionSetMetadata } from '../types/salesforce/permission.js';
+import { permissionFieldIdentity } from './permission-field-identity.js';
 
 /**
  * Result of parsing a Permission Set file
@@ -234,7 +235,7 @@ export async function parsePermissionSet(
     userPermissions: userPermissionNames,
     dependencies: {
       objects: objectNames,
-      fields: fieldNames,
+      fields: uniqueDefined(fieldNames.map(permissionFieldIdentity)),
       apexClasses: apexClassNames,
       visualforcePages: visualforcePageNames,
       customPermissions: customPermissionNames,
