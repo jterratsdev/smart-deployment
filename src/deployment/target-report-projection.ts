@@ -20,6 +20,7 @@ export type TargetReportDescription = {
           isCustom?: boolean;
           isLookup?: boolean;
           dataType?: string;
+          lookupParentEntity?: string;
         }
       >;
     }>;

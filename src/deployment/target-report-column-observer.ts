@@ -12,7 +12,7 @@ export function createTargetReportColumnObserver(
   reportDescribe?: TargetReportDescribe
 ): (reference: string, evidence: ReferenceEvidence) => Promise<ReferenceResolution> {
   const bindTable = createTargetReportTableBinder(describe, reportDescribe);
-  const observeRootColumn = createTargetReportRootColumnObserver(reportDescribe);
+  const observeRootColumn = createTargetReportRootColumnObserver(reportDescribe, describe);
   return async (reference, evidence) => {
     const unknown = (): ReferenceResolution => ({
       reference,

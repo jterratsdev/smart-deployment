@@ -1,6 +1,8 @@
 import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-resolution.js';
 import type { ReportPathBinding } from './target-report-relationship.js';
 import type { TargetReportDescribe, TargetReportDescription } from './target-report-projection.js';
+import type { TargetDescribe } from './target-object-schema.js';
+import { bindReportRootLookup } from './target-report-root-lookup.js';
 
 type RootColumnQuery = {
   reference: string;
@@ -13,7 +15,8 @@ type RootColumnQuery = {
 
 /** Analytics may expose standard report columns that Data API describe omits. */
 export function createTargetReportRootColumnObserver(
-  describe?: TargetReportDescribe
+  describe?: TargetReportDescribe,
+  describeObject?: TargetDescribe
 ): (query: RootColumnQuery) => Promise<ReferenceResolution> {
   const reports = new Map<string, Promise<TargetReportDescription | undefined>>();
   return async (query: RootColumnQuery): Promise<ReferenceResolution> => {
@@ -35,6 +38,23 @@ export function createTargetReportRootColumnObserver(
     const matches = report!.reportTypeMetadata.categories.flatMap((category) =>
       Object.entries(category.columns).filter(([key]) => key === identity)
     );
+    if (matches.length === 0 && describeObject) {
+      const lookup = await bindReportRootLookup({ ...query, schema: query.binding.schema }, report!, describeObject);
+      if (lookup.status !== 'target-present') return { ...unknown, status: lookup.status };
+      return {
+        reference: query.reference,
+        status: 'target-present',
+        boundReferences: [...new Set([...query.binding.boundReferences, ...lookup.boundReferences])],
+        reason: 'Exact Analytics lookup display column binds to observed standard lookup and name fields.',
+        evidence: {
+          ...query.evidence,
+          source: [
+            `/services/data/v${query.evidence.apiVersion}/analytics/reportTypes/${query.reportName}__c`,
+            ...lookup.owners.map((owner) => `/services/data/v${query.evidence.apiVersion}/sobjects/${owner}/describe`),
+          ].join('; '),
+        },
+      };
+    }
     if (matches.length !== 1) return { ...unknown, status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
     const column = matches[0][1];
     if (

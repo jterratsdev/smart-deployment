@@ -85,6 +85,12 @@ This evidence applies only to the report column, not generic field or Apex acces
 Included local object/field definitions remain prerequisites; excluded local
 definitions cannot be replaced with target evidence.
 
+An unnamed standard lookup alias on that same root can bind to its display name
+when Analytics identifies the exact `<root>.<alias>.Name` column and lookup owner,
+Data API confirms a unique `<alias>Id` reference to that owner, and the owner's
+unique name field is `Name`. Both the lookup and name field remain prerequisites.
+Missing descriptions, polymorphic targets and ambiguous bindings stay unresolved.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references
