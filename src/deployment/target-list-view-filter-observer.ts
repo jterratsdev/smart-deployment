@@ -31,7 +31,13 @@ export function createTargetListViewFilterObserver(describe: TargetDescribe, sna
     const config = listViewFilterConfig(view.metadata);
     if (!config || listViewFilterDigest(config) !== query.digest || config.filters[query.index]?.field !== query.alias)
       return unknown;
-    const predicate = matchListViewPredicate(config.filters, query.index, view.runtime.whereCondition);
+    const schema = await describe(query.owner);
+    const booleanFields = new Set(
+      schema?.name === query.owner
+        ? schema.fields.filter((field) => field.type === 'boolean').map((field) => field.name)
+        : []
+    );
+    const predicate = matchListViewPredicate(config.filters, query.index, view.runtime.whereCondition, booleanFields);
     if (predicate.status !== 'matched') return { ...unknown, status: predicate.status };
     const binding = await bindSchemaFieldPath(query.owner, predicate.field, describe);
     if (binding.status !== 'target-present') return { ...unknown, status: binding.status };

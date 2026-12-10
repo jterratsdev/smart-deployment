@@ -2,6 +2,7 @@ export type TargetObjectDescription = {
   name: string;
   fields: Array<{
     name: string;
+    type?: string;
     relationshipName?: string | null;
     referenceTo?: string[] | null;
     compoundFieldName?: string | null;

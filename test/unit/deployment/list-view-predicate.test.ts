@@ -68,6 +68,35 @@ describe('ListView predicate matching', () => {
     );
   });
 
+  it('keeps boolean conversions ambiguous when another numeric predicate or source filter matches', () => {
+    const filters = [{ field: 'ACTIVE', operation: 'equals', value: '1' }];
+    const active = { field: 'IsActive', operator: 'equals', values: ['true'] };
+    const fields = new Set(['IsActive']);
+    expect(
+      matchListViewPredicate(
+        filters,
+        0,
+        { conjunction: 'and', conditions: [active, { field: 'Count', operator: 'equals', values: ['1'] }] },
+        fields
+      ).status
+    ).to.equal('ambiguous');
+    expect(
+      matchListViewPredicate([...filters, { field: 'OTHER', operation: 'equals', value: 'true' }], 0, active, fields)
+        .status
+    ).to.equal('ambiguous');
+    expect(matchListViewPredicate(filters, 0, { ...active, values: ["'true'"] }, fields).status).to.equal(
+      'target-unknown'
+    );
+    expect(
+      matchListViewPredicate(
+        [{ ...filters[0], operation: 'notEqual' }],
+        0,
+        { ...active, operator: 'notEquals' },
+        fields
+      ).status
+    ).to.equal('matched');
+  });
+
   it('does not use a partial condition tree or missing condition', () => {
     const malformed = {
       conjunction: 'and',

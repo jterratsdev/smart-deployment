@@ -56,6 +56,50 @@ describe('ListView filter binding', () => {
     expect(result.boundReferences).to.deep.equal(['CustomObject:Account', 'CustomField:Account.CreatedDate']);
   });
 
+  for (const [value, literal] of [
+    ['1', 'true'],
+    ['0', 'false'],
+    ['true', 'true'],
+    ['false', 'false'],
+  ])
+    it(`binds boolean metadata ${value} to typed runtime ${literal}`, async () => {
+      const booleanFilters = [{ field: 'CORE.USERS.ACTIVE', operation: 'equals', value }];
+      const reference = listViewFilterReference(
+        'User.ActiveUsers',
+        { scope: 'Everything', logic: '', filters: booleanFilters },
+        0
+      );
+      const snapshot: TargetListViewSnapshot = {
+        fullName: 'User.ActiveUsers',
+        owner: 'User',
+        metadata: { fullName: 'User.ActiveUsers', filterScope: 'Everything', filters: booleanFilters },
+        runtime: {
+          id: '00B000000000001',
+          sobjectType: 'User',
+          columns: [],
+          whereCondition: { field: 'IsActive', operator: 'equals', values: [literal] },
+        },
+      };
+      const observe = (type?: string) =>
+        createTargetListViewFilterObserver(
+          async () => ({ name: 'User', fields: [{ name: 'IsActive', type }] }),
+          async () => snapshot
+        )(reference, evidence);
+      expect((await observe('boolean')).boundReferences).to.deep.equal([
+        'CustomObject:User',
+        'CustomField:User.IsActive',
+      ]);
+      expect((await observe('int')).status).to.equal('target-unknown');
+      expect((await observe('string')).status).to.equal('target-unknown');
+      expect((await observe()).status).to.equal('target-unknown');
+      snapshot.runtime.whereCondition = {
+        field: 'IsActive',
+        operator: 'equals',
+        values: [literal === 'true' ? 'false' : 'true'],
+      };
+      expect((await observe('boolean')).status).to.equal('target-unknown');
+    });
+
   it('keeps the local field prerequisite and does not mutate the source graph', async () => {
     const result = await createTargetListViewFilterObserver(
       async () => ({ name: 'Account', fields: [{ name: 'CreatedDate' }] }),
