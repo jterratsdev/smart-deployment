@@ -32,7 +32,49 @@ export async function scanDigitalExperiences(
       }
     })
   );
-  return groups.flat();
+  const components = groups.flat();
+  bindSiteConfigurations(components, errors);
+  return components;
+}
+
+function bindSiteConfigurations(components: MetadataComponent[], errors: string[]): void {
+  for (const bundle of components.filter(
+    (item) => item.type === 'DigitalExperienceBundle' && item.name.startsWith('site/')
+  )) {
+    const bundleId = `DigitalExperienceBundle:${bundle.name}`;
+    const configs = components.filter(
+      (item) => item.type === 'DigitalExperienceConfig' && item.dependencies.has(bundleId)
+    );
+    if (configs.length > 1) {
+      errors.push(
+        buildScannerError(
+          'DigitalExperienceConfig',
+          bundle.filePath,
+          new Error('Multiple Digital Experience configs reference the same site workspace')
+        )
+      );
+      continue;
+    }
+    if (configs.length !== 1) continue;
+    const config = configs[0];
+    const configId = `DigitalExperienceConfig:${config.name}`;
+    // Metadata API requires the config when creating a site workspace; both can be submitted together.
+    for (const [member, nodeId] of [
+      [bundle, configId],
+      [config, bundleId],
+    ] as const) {
+      member.dependencies.add(nodeId);
+      member.dependencyDetails = [
+        ...(member.dependencyDetails ?? []),
+        {
+          nodeId,
+          kind: 'hard',
+          source: 'parser',
+          executionConstraint: 'same-transaction-allowed',
+        },
+      ];
+    }
+  }
 }
 
 async function workspaceComponents(directory: string, shouldIgnore: Ignore): Promise<MetadataComponent[]> {

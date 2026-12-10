@@ -40,6 +40,12 @@ limit is rejected rather than split. This scheduling capability does not declare
 all mixed-type Salesforce cycles compatible: parsers must establish the execution
 semantics of each relationship before it can qualify.
 
+A site DigitalExperienceBundle and its locally included DigitalExperienceConfig
+form one transaction unit when the config's parsed `space` identifies that workspace.
+The scanner records both directions with explicit same-transaction permission;
+duplicate configs for one workspace are scan errors. Filenames alone do not establish
+the link. Workspace, content and site-context validation guards remain required.
+
 Apex `extends` and `implements` references declare `compile-order`: the compiler
 must resolve the hierarchy, but the parent does not require a separate deployment.
 A cycle can include these edges only between Apex classes and only if the internal

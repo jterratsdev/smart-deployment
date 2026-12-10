@@ -4,6 +4,8 @@ import * as os from 'node:os';
 import { expect } from 'chai';
 import { beforeEach, afterEach, describe, it } from 'mocha';
 import { scanDigitalExperiences } from '../../../src/services/scanners/digital-experience-scanner.js';
+import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
+import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 
 describe('Digital Experience inventory', () => {
   let root: string;
@@ -54,6 +56,66 @@ describe('Digital Experience inventory', () => {
     const result = await scanDigitalExperiences(root, errors, () => false);
     expect(errors).to.have.length(1);
     expect(result.map((c) => c.type)).to.deep.equal(['DigitalExperienceConfig']);
+  });
+
+  it('keeps a site workspace and its explicitly linked config in one deployment unit', async () => {
+    const results = await scanDigitalExperiences(root, [], () => false);
+    const bundle = results.find((component) => component.type === 'DigitalExperienceBundle')!;
+    const config = results.find((component) => component.type === 'DigitalExperienceConfig')!;
+    expect(bundle.dependencies.has('DigitalExperienceConfig:Portal')).to.equal(true);
+    for (const [component, nodeId] of [
+      [bundle, 'DigitalExperienceConfig:Portal'],
+      [config, 'DigitalExperienceBundle:site/Portal'],
+    ] as const)
+      expect(component.dependencyDetails).to.deep.include({
+        nodeId,
+        kind: 'hard',
+        source: 'parser',
+        executionConstraint: 'same-transaction-allowed',
+      });
+    expect(bundle.dependencies.has('DigitalExperienceWorkspaceConfiguration:site%2FPortal')).to.equal(true);
+    const builder = new DependencyGraphBuilder();
+    builder.addComponents([bundle, config]);
+    const analysis = builder.build();
+    const identities = new Set(['DigitalExperienceBundle:site/Portal', 'DigitalExperienceConfig:Portal']);
+    const localGraph = new Map(
+      [...analysis.graph].map(([id, dependencies]) => [
+        id,
+        new Set([...dependencies].filter((dependency) => identities.has(dependency))),
+      ])
+    );
+    const plan = new WaveBuilder({ dependencyEdges: analysis.edges }).generateWaves(localGraph);
+    expect(plan.unplacedComponents).to.be.empty;
+    expect(plan.waves).to.have.length(1);
+    expect(plan.waves[0].components).to.have.members([...identities]);
+  });
+
+  it('does not guess a config link from matching filenames or an ignored config', async () => {
+    await write(
+      'digitalExperienceConfigs/Portal.digitalExperienceConfig-meta.xml',
+      '<DigitalExperienceConfig><label>Portal</label><space>site/Other</space></DigitalExperienceConfig>'
+    );
+    const results = await scanDigitalExperiences(root, [], () => false);
+    expect([...results.find((component) => component.type === 'DigitalExperienceBundle')!.dependencies]).not.to.include(
+      'DigitalExperienceConfig:Portal'
+    );
+    const ignored = await scanDigitalExperiences(root, [], (file) => file.includes('digitalExperienceConfigs'));
+    expect([...ignored.find((component) => component.type === 'DigitalExperienceBundle')!.dependencies]).not.to.include(
+      'DigitalExperienceConfig:Portal'
+    );
+  });
+
+  it('reports multiple configs for one workspace without choosing a winner', async () => {
+    await write(
+      'digitalExperienceConfigs/Other.digitalExperienceConfig-meta.xml',
+      '<DigitalExperienceConfig><label>Other</label><space>site/Portal</space></DigitalExperienceConfig>'
+    );
+    const errors: string[] = [];
+    const results = await scanDigitalExperiences(root, errors, () => false);
+    expect(errors.some((error) => error.includes('Multiple Digital Experience configs'))).to.equal(true);
+    expect([...results.find((component) => component.type === 'DigitalExperienceBundle')!.dependencies]).not.to.include(
+      'DigitalExperienceConfig:Portal'
+    );
   });
 
   it('rejects partial content ignores and orphan content, but honors whole item ignores', async () => {
