@@ -67,6 +67,13 @@ prerequisites. Source is checked again before waves; expired proof is revalidate
 The complete context is rebuilt to retain normal wave actions and ordering.
 Dry-run, validate-only and destructive operations do not perform this validation.
 Native page validation is not an actual deployment or a substitute for deployment tests.
+The same source-bound checkOnly path can validate an existing site workspace descriptor
+under its exact identity. Eligibility requires only label/description, empty folder
+shares and standard `sfdc_cms__` module settings; unknown shapes and custom modules
+remain blocked. Native success must cover the exact existing workspace and principal.
+Only that descriptor's workspace-configuration guard is resolved. Content guards,
+Network and local config prerequisites remain, and descriptor hashes are rechecked
+before waves. This does not prove creation of a new site or validate its contents.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
 `LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` and `BannerPhotoId` in
 User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.

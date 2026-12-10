@@ -9,6 +9,15 @@ import { validateNativePages, type NativePageValidator, type NativePageSource } 
 type PageCandidate = { component: MetadataComponent; references: string[] };
 
 function candidateReferences(component: MetadataComponent): string[] {
+  if (
+    component.type === 'DigitalExperienceBundle' &&
+    /^site\/[A-Za-z]\w*$/.test(component.name) &&
+    component.facts?.kind === 'digital-workspace' &&
+    component.facts.isNativeValidationSupported
+  ) {
+    const reference = `DigitalExperienceWorkspaceConfiguration:${encodeURIComponent(component.name)}`;
+    return component.dependencies.has(reference) ? [reference] : [];
+  }
   if (component.type === 'Layout' && component.facts?.kind === 'layout') {
     const owner = component.name.split('-')[0];
     if (owner === 'Case')
@@ -94,8 +103,8 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
               consumer: { nodeId: `${component.type}:${component.name}`, sourceDigest: component.sourceDigest! },
               status: proof ? ('target-present' as const) : ('target-unknown' as const),
               reason: proof
-                ? 'Native checkOnly accepted this exact page configuration.'
-                : 'Native page configuration validation did not succeed.',
+                ? 'Native checkOnly accepted this exact configuration.'
+                : 'Native configuration validation did not succeed.',
               ...(proof
                 ? {
                     evidence: {
@@ -118,7 +127,7 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
       this.pages.map(async ({ component }) => {
         const xml = await readFile(component.filePath, 'utf8');
         if (createHash('sha256').update(xml).digest('hex') !== component.sourceDigest)
-          throw new Error('Page or layout source changed after analysis. Rebuild the deployment plan.');
+          throw new Error('Page, layout or workspace source changed after analysis. Rebuild the deployment plan.');
         return { nodeId: `${component.type}:${component.name}`, xml };
       })
     );

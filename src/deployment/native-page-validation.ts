@@ -49,12 +49,15 @@ export function acceptedNativePages(
     ({ name, type }) =>
       successes.filter(
         (item) =>
-          item.fullName === name && item.componentType === type && item.created === true && item.success === true
+          item.fullName === name &&
+          item.componentType === type &&
+          item.created === (type !== 'DigitalExperienceBundle') &&
+          item.success === true
       ).length === 1
   );
 }
 
-/** New temporary identities force native validation; checkOnly never persists the pages. */
+/** CheckOnly validates fresh pages/layouts or an existing workspace without persisting changes. */
 export type NativeValidationCommand = (args: string[], cwd: string) => Promise<string>;
 const executeNativeValidation: NativeValidationCommand = async (args, cwd) =>
   (await run('sf', args, { cwd, maxBuffer: 16 * 1024 * 1024 })).stdout;

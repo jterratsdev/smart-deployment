@@ -1,4 +1,5 @@
 import { lstat, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import * as path from 'node:path';
 import {
   parseDigitalWorkspace,
@@ -65,7 +66,7 @@ function bindSiteConfigurations(components: MetadataComponent[], errors: string[
     ] as const) {
       member.dependencies.add(nodeId);
       member.dependencyDetails = [
-        ...(member.dependencyDetails ?? []),
+        ...(member.dependencyDetails ?? []).filter((detail) => detail.nodeId !== nodeId),
         {
           nodeId,
           kind: 'hard',
@@ -86,7 +87,8 @@ async function workspaceComponents(directory: string, shouldIgnore: Ignore): Pro
   if (files.length && files.every(shouldIgnore)) return [];
   if (shouldIgnore(descriptor))
     throw new Error('Digital Experience workspace descriptor is ignored while content is included');
-  parseDigitalWorkspace(await readFile(descriptor, 'utf8'));
+  const xml = await readFile(descriptor, 'utf8');
+  const workspaceFacts = parseDigitalWorkspace(xml);
   const items = new Map<string, string[]>();
   for (const file of files.filter((candidate) => candidate !== descriptor)) {
     const parts = path.relative(directory, file).split(path.sep);
@@ -99,12 +101,16 @@ async function workspaceComponents(directory: string, shouldIgnore: Ignore): Pro
     [...items].map(([item, resources]) => contentComponent(item, resources, shouldIgnore))
   );
   return [
-    component(
-      'DigitalExperienceBundle',
-      identity.name,
-      descriptor,
-      new Set([`DigitalExperienceWorkspaceConfiguration:${encodeURIComponent(identity.name)}`])
-    ),
+    {
+      ...component(
+        'DigitalExperienceBundle',
+        identity.name,
+        descriptor,
+        new Set([`DigitalExperienceWorkspaceConfiguration:${encodeURIComponent(identity.name)}`])
+      ),
+      sourceDigest: createHash('sha256').update(xml).digest('hex'),
+      facts: { kind: 'digital-workspace', ...workspaceFacts },
+    },
     ...contents.filter((item): item is MetadataComponent => item !== undefined),
   ];
 }
@@ -153,7 +159,10 @@ async function configComponent(filePath: string): Promise<MetadataComponent> {
   if (workspace.startsWith('site/')) {
     const nodeId = `Network:${label}`;
     dependencies.add(nodeId);
-    config.dependencyDetails = [{ nodeId, kind: 'hard', source: 'parser', executionConstraint: 'must-exist-before' }];
+    config.dependencyDetails = [
+      ...(config.dependencyDetails ?? []),
+      { nodeId, kind: 'hard', source: 'parser', executionConstraint: 'must-exist-before' },
+    ];
   }
   return config;
 }
@@ -164,5 +173,13 @@ function component(
   filePath: string,
   dependencies: Set<string>
 ): MetadataComponent {
-  return { type, name, filePath, dependencies, dependents: new Set(), priorityBoost: 0 };
+  return {
+    type,
+    name,
+    filePath,
+    dependencies,
+    dependents: new Set(),
+    priorityBoost: 0,
+    dependencyDetails: [...dependencies].map((nodeId) => ({ nodeId, kind: 'hard', source: 'parser' })),
+  };
 }

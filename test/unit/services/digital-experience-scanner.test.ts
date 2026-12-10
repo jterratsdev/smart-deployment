@@ -77,6 +77,12 @@ describe('Digital Experience inventory', () => {
     const builder = new DependencyGraphBuilder();
     builder.addComponents([bundle, config]);
     const analysis = builder.build();
+    expect([...analysis.graph.get('DigitalExperienceBundle:site/Portal')!]).to.include(
+      'DigitalExperienceWorkspaceConfiguration:site%2FPortal'
+    );
+    expect([...analysis.graph.get('DigitalExperienceConfig:Portal')!]).to.include(
+      'DigitalExperienceSiteContext:Portal'
+    );
     const identities = new Set(['DigitalExperienceBundle:site/Portal', 'DigitalExperienceConfig:Portal']);
     const localGraph = new Map(
       [...analysis.graph].map(([id, dependencies]) => [

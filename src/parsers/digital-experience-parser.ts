@@ -16,9 +16,35 @@ function requiredText(value: unknown, name: string): string {
   return value;
 }
 
-export function parseDigitalWorkspace(xml: string): void {
+export function parseDigitalWorkspace(xml: string): { isNativeValidationSupported: boolean } {
   const root = xmlRoot(xml, 'DigitalExperienceBundle');
   requiredText(root.label, 'workspace label');
+  const supported =
+    Object.keys(root).every((key) =>
+      ['label', 'description', 'digitalExperienceFolderShares', 'modules'].includes(key)
+    ) &&
+    (root.description === undefined || typeof root.description === 'string') &&
+    (root.digitalExperienceFolderShares === undefined || root.digitalExperienceFolderShares === '') &&
+    supportedWorkspaceModules(root.modules);
+  return { isNativeValidationSupported: supported };
+}
+
+function supportedWorkspaceModules(value: unknown): boolean {
+  if (value === undefined || value === '') return true;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const collection = value as Record<string, unknown>;
+  if (Object.keys(collection).some((key) => key !== 'module')) return false;
+  const modules = Array.isArray(collection.module) ? collection.module : [collection.module];
+  return modules.every((module: unknown) => {
+    if (!module || typeof module !== 'object' || Array.isArray(module)) return false;
+    const fields = module as Record<string, unknown>;
+    return (
+      Object.keys(fields).every((key) => ['fullyQualifiedName', 'status'].includes(key)) &&
+      typeof fields.fullyQualifiedName === 'string' &&
+      /^sfdc_cms__[A-Za-z]\w*$/.test(fields.fullyQualifiedName) &&
+      (fields.status === 'ENABLED' || fields.status === 'DISABLED')
+    );
+  });
 }
 
 export function parseDigitalContentMetadata(json: string, contentType: string, apiName: string): void {

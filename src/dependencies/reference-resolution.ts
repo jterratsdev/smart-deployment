@@ -101,7 +101,7 @@ function validateObservation(
   if (
     observation.consumer &&
     (observation.status !== 'target-present' ||
-      !/^(?:FlexiPage|Layout):.+$/.test(observation.consumer.nodeId) ||
+      !hasSupportedConsumer(observation) ||
       !/^[a-f0-9]{64}$/.test(observation.consumer.sourceDigest) ||
       options.sourceDigests?.get(observation.consumer.nodeId) !== observation.consumer.sourceDigest)
   )
@@ -140,6 +140,15 @@ function validateObservation(
       };
   }
   return observation;
+}
+
+function hasSupportedConsumer(observation: ReferenceResolution): boolean {
+  const node = observation.consumer?.nodeId ?? '';
+  if (/^(?:FlexiPage|Layout):.+$/.test(node)) return true;
+  const workspace = /^DigitalExperienceBundle:(site\/[A-Za-z]\w*)$/.exec(node);
+  return Boolean(
+    workspace && observation.reference === `DigitalExperienceWorkspaceConfiguration:${encodeURIComponent(workspace[1])}`
+  );
 }
 
 function satisfiesReference(observation: ReferenceResolution): boolean {
