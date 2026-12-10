@@ -59,6 +59,34 @@ describe('Digital Experience inventory', () => {
     expect(result.map((c) => c.type)).to.deep.equal(['DigitalExperienceConfig']);
   });
 
+  it('admits scalar site settings for exact native validation without removing its guard', async () => {
+    const site = `${workspace}/sfdc_cms__site/Portal`;
+    await write(`${site}/_meta.json`, JSON.stringify({ apiName: 'Portal', type: 'sfdc_cms__site', path: '' }));
+    const content = {
+      type: 'sfdc_cms__site',
+      title: 'Portal',
+      contentBody: {
+        authenticationType: 'AUTHENTICATED_WITH_PUBLIC_ACCESS_ENABLED',
+        geoBotsAllowed: false,
+      },
+    };
+    await write(`${site}/content.json`, JSON.stringify(content));
+    const components = await scanDigitalExperiences(root, [], () => false);
+    const component = components.find((c) => c.name.endsWith('sfdc_cms__site/Portal'))!;
+    expect(component.facts).to.deep.equal({ kind: 'digital-content', isNativeValidationSupported: true });
+    expect(component.sourceDigest).to.match(/^[a-f0-9]{64}$/);
+    expect([...component.dependencies]).to.have.members([
+      'DigitalExperienceBundle:site/Portal',
+      'DigitalExperienceContentConfiguration:site%2FPortal.sfdc_cms__site%2FPortal',
+    ]);
+    await write(
+      `${site}/content.json`,
+      JSON.stringify({ ...content, contentBody: { ...content.contentBody, webApp: 'c__Other' } })
+    );
+    const unsupported = await scanDigitalExperiences(root, [], () => false);
+    expect(unsupported.find((c) => c.name.endsWith('sfdc_cms__site/Portal'))!.sourceDigest).to.equal(undefined);
+  });
+
   it('preserves nested view component prerequisites alongside the configuration guard', async () => {
     await write(
       `${item}/content.json`,

@@ -1,4 +1,5 @@
 import { supportsNativeDigitalContent } from '../../parsers/digital-component-parser.js';
+import { supportsNativeDigitalSite } from '../../parsers/digital-site-parser.js';
 import { isSelfContainedDigitalCss, parseDigitalStylesFile } from '../../parsers/digital-styles-parser.js';
 import { digitalContentDigest, readDigitalContentSnapshot } from '../../utils/digital-content-snapshot.js';
 import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
@@ -11,7 +12,10 @@ export async function digitalContentEvidence(
   resourceCount: number
 ): Promise<Pick<MetadataComponent, 'facts' | 'sourceDigest'>> {
   if (contentJson === undefined || !digitalExperienceSource(descriptor)?.workspace.startsWith('site/')) return {};
-  const supported = resourceCount === 2 && supportsNativeDigitalContent(descriptorJson, contentJson);
+  const supported =
+    resourceCount === 2 &&
+    (supportsNativeDigitalContent(descriptorJson, contentJson) ||
+      supportsNativeDigitalSite(descriptorJson, contentJson));
   const style = resourceCount === 3 && parseDigitalStylesFile(descriptorJson, contentJson);
   if (!supported && !style) return {};
   const snapshot = await readDigitalContentSnapshot(descriptor);

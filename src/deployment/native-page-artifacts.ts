@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
 
 export type NativePageSource = {
   nodeId: string;
@@ -13,12 +14,11 @@ export type NativePageArtifact = NativePageIdentity & { relativePath: string; xm
 
 export function nativePageArtifacts(source: NativePageSource, token: string): NativePageArtifact[] {
   if (!source.digitalContent) return [nativePageArtifact(source, token)];
-  const match =
-    /^DigitalExperience:(site\/([A-Za-z]\w*))\.(sfdc_cms__(?:view|themeLayout|styles))\/([A-Za-z]\w*)$/.exec(
-      source.nodeId
-    );
-  if (!match) throw new Error('Unsupported native Digital Experience content identity');
-  const [, workspace, , contentType, name] = match;
+  const parsed = source.nodeId.startsWith('DigitalExperience:')
+    ? nativeDigitalContentIdentity(source.nodeId.slice('DigitalExperience:'.length))
+    : undefined;
+  if (!parsed) throw new Error('Unsupported native Digital Experience content identity');
+  const { workspace, contentType, apiName: name } = parsed;
   const directory = path.join('main', 'default', 'digitalExperiences', workspace, contentType, name);
   const identity = { name: source.nodeId.slice('DigitalExperience:'.length), type: 'DigitalExperience' as const };
   const css = source.digitalContent.stylesheet;

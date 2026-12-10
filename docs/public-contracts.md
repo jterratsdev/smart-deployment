@@ -105,6 +105,11 @@ source digest and is copied into the native request. Native success alone cannot
 prove payload inclusion: a live negative control accepted metadata with a missing
 CSS file. Imports, quoted resource expressions, escapes and CSS functions remain
 unsupported by this bounded self-contained stylesheet admission rule.
+The site's `sfdc_cms__site` content can use exact-source native validation when its
+body contains only a recognized authenticationType and optional boolean geoBotsAllowed.
+Reference-bearing extensions such as webApp, unknown fields, descriptor parents and
+extra resource files remain guarded. This validates the existing configuration without
+rewriting authentication settings or removing the workspace prerequisite.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
 `LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` and `BannerPhotoId` in
 User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.

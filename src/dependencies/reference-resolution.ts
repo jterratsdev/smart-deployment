@@ -6,6 +6,7 @@ import type {
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
 import { getPlatformReferenceContract } from './platform-reference-contracts.js';
+import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
 export { RECORD_ID_PLATFORM_CONTRACT } from './platform-reference-contracts.js';
 
 export const REFERENCE_EVIDENCE_TTL_MS = 5 * 60 * 1000;
@@ -145,12 +146,10 @@ function validateObservation(
 function hasSupportedConsumer(observation: ReferenceResolution): boolean {
   const node = observation.consumer?.nodeId ?? '';
   if (/^(?:FlexiPage|Layout):.+$/.test(node)) return true;
-  const content = /^DigitalExperience:(site\/[A-Za-z]\w*\.sfdc_cms__(?:view|themeLayout|styles)\/[A-Za-z]\w*)$/.exec(
-    node
-  );
-  if (content)
+  const contentName = node.startsWith('DigitalExperience:') ? node.slice('DigitalExperience:'.length) : '';
+  if (nativeDigitalContentIdentity(contentName))
     return (
-      observation.reference === `DigitalExperienceContentConfiguration:${encodeURIComponent(content[1])}` ||
+      observation.reference === `DigitalExperienceContentConfiguration:${encodeURIComponent(contentName)}` ||
       /^ExperienceComponent:[A-Za-z]\w*%3A[A-Za-z]\w*$/.test(observation.reference)
     );
   const workspace = /^DigitalExperienceBundle:(site\/[A-Za-z]\w*)$/.exec(node);

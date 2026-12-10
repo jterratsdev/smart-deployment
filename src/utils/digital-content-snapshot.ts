@@ -3,6 +3,7 @@ import { lstat, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { digitalExperienceSource } from './digital-experience-source.js';
 import { parseDigitalStylesFile } from '../parsers/digital-styles-parser.js';
+import { nativeDigitalContentIdentity } from './native-digital-content-identity.js';
 
 export type DigitalContentSnapshot = {
   descriptor: string;
@@ -27,10 +28,7 @@ export function digitalContentDigest(snapshot: DigitalContentSnapshot): string {
 /** Exact resource inventory is part of the proof, including the CSS payload for styles. */
 export async function readDigitalContentSnapshot(filePath: string): Promise<DigitalContentSnapshot> {
   const identity = digitalExperienceSource(filePath);
-  if (
-    identity?.type !== 'DigitalExperience' ||
-    !/^site\/[A-Za-z]\w*\.sfdc_cms__(?:view|themeLayout|styles)\/[A-Za-z]\w*$/.test(identity.name)
-  )
+  if (identity?.type !== 'DigitalExperience' || !nativeDigitalContentIdentity(identity.name))
     throw new Error('Unsupported native Digital Experience content identity');
   const workspace = path.dirname(path.dirname(identity.directory));
   const paths = [
