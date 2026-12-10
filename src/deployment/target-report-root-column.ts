@@ -45,7 +45,8 @@ export function createTargetReportRootColumnObserver(
         reference: query.reference,
         status: 'target-present',
         boundReferences: [...new Set([...query.binding.boundReferences, ...lookup.boundReferences])],
-        reason: 'Exact Analytics lookup display column binds to observed standard lookup and name fields.',
+        reason:
+          'Exact Analytics lookup display column and target name field observed; local key prerequisites retained.',
         evidence: {
           ...query.evidence,
           source: [
@@ -99,10 +100,10 @@ function hasExactRoot(report: TargetReportDescription | undefined, query: RootCo
     report?.attributes?.reportType === `${query.reportName}__c` &&
     report.reportMetadata?.reportType?.type === `${query.reportName}__c` &&
     detail?.apiName === query.reportName &&
-    metadata?.objects?.length === 1 &&
-    metadata.objects[0].apiName === query.table &&
-    detail.objects?.length === 1 &&
-    detail.objects[0].entityApiName === query.table &&
+    metadata?.objects?.[0]?.apiName === query.table &&
+    metadata.objects.filter((item) => item.apiName === query.table).length === 1 &&
+    detail.objects?.[0]?.entityApiName === query.table &&
+    detail.objects.filter((item) => item.entityApiName === query.table).length === 1 &&
     detail.objects[0].joinType === 'root' &&
     Array.isArray(metadata.categories)
   );

@@ -78,9 +78,9 @@ parsed merge fields remain intact. Unknown fields, relationship traversals, cust
 objects and other template contexts retain their normal dependencies.
 
 For a `ReportTypeColumn` absent from Data API describe, Analytics can establish a
-standard scalar column on a single standard root object. The report type identities,
+standard scalar column on the report's standard root object. The report type identities,
 root join and exact column key, entity binding and qualified path must all agree;
-custom, lookup, joined, missing or ambiguous columns do not use this fallback.
+custom, lookup, joined-child, missing or ambiguous columns do not use this fallback.
 This evidence applies only to the report column, not generic field or Apex access.
 Included local object/field definitions remain prerequisites; excluded local
 definitions cannot be replaced with target evidence.
@@ -90,6 +90,14 @@ when Analytics identifies the exact `<root>.<alias>.Name` column and lookup owne
 Data API confirms a unique `<alias>Id` reference to that owner, and the owner's
 unique name field is `Name`. Both the lookup and name field remain prerequisites.
 Missing descriptions, polymorphic targets and ambiguous bindings stay unresolved.
+
+For a standard root lookup explicitly marked `isLookup` by Analytics, the root
+may have joined child tables and the lookup key may be absent from Data API.
+The exact report identity, root, qualified column, target entity and target name
+field must still agree. The metadata alias and its conventional `Id` spelling
+are retained as conservative local prerequisites, not evidence that either is a
+Data API field. Conflicting observed keys remain unresolved. This fallback does
+not resolve columns on joined child tables or generic field references.
 
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
