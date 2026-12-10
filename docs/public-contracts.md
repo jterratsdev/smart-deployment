@@ -114,6 +114,20 @@ field. Duplicate target names in `referenceTo` do not create duplicate fields;
 duplicate relationship fields or Analytics columns remain ambiguous. The lookup
 key, selected target field and all table joins remain local prerequisites.
 
+A terminal standard `Activities` report join can bind the synthetic Activity table
+to Task and Event only when both concrete joins match the Analytics `What` or `Who`
+key and the parent's child relationships. Exact Activity columns retain their
+concrete fields; custom Activity fields must exist on both objects. Display lookups
+verify every concrete target, including the standard Who and Owner unions.
+`IsTask` is a report discriminator. The exact `ActivityTimeOnly` time alias retains
+ActivityDate and Event's ActivityDateTime/IsAllDayEvent inputs. This does not establish
+an Activity Data API object or arbitrary synthetic fields.
+
+The exact `PrimaryPartnerAccount.Name` report alias on a verified Opportunity
+projection requires the OpportunityPartner child join, OpportunityId, AccountToId,
+IsPrimary and Account.Name. These remain prerequisites; Opportunity.PartnerAccountId
+is not used as a substitute for the primary partner relationship.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references

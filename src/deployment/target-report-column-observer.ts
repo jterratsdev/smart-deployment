@@ -66,7 +66,9 @@ export function createTargetReportColumnObserver(
       evidence: {
         ...evidence,
         source: [
-          ...binding.owners.map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`),
+          ...binding.owners
+            .filter((owner) => owner !== 'Activity' || !binding.activitySources)
+            .map((owner) => `/services/data/v${evidence.apiVersion}/sobjects/${owner}/describe`),
           ...(usesReportMetadata && reportName
             ? [`/services/data/v${evidence.apiVersion}/analytics/reportTypes/${reportName}__c`]
             : []),

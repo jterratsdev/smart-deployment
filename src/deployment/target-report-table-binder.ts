@@ -1,4 +1,5 @@
 import type { TargetDescribe } from './target-object-schema.js';
+import { bindReportActivityTable } from './target-report-activity-table.js';
 import { bindReportChild, bindReportTable, type ReportPathBinding } from './target-report-relationship.js';
 import {
   createTargetReportProjection,
@@ -67,6 +68,12 @@ async function followProjectedPath(
   const childObject = context.metadata.objects[index + 1]?.apiName;
   const foreignKey = context.metadata.apiCustomReportTypeDetail.objects[index + 1]?.foreignKeyField;
   if (!childObject || !foreignKey) return { status: 'target-unknown' };
+  if (childObject === 'Activity') {
+    const table = context.metadata.apiCustomReportTypeDetail.objects[index + 1];
+    if (relationship !== 'Activities' || table.entityApiName !== 'Activity' || context.relationships[index + 1])
+      return { status: 'target-unknown' };
+    return bindReportActivityTable(binding, foreignKey, context.describe);
+  }
   const child = await bindReportChild(binding.schema, relationship, context.describe, { childObject, foreignKey });
   if (child.status !== 'target-present') return child;
   const nextOwners = [...tableOwners, child.schema.name];

@@ -5,6 +5,8 @@ import type { TargetReportDescribe, TargetReportDescription } from './target-rep
 import { bindReportRootLookup } from './target-report-root-lookup.js';
 import type { ReportFieldBinding } from './target-report-field-path.js';
 import { bindReportPolymorphicColumn } from './target-report-polymorphic-column.js';
+import { bindReportActivityColumn } from './target-report-activity-column.js';
+import { bindReportPrimaryPartner } from './target-report-primary-partner.js';
 
 type JoinedColumnQuery = {
   reference: string;
@@ -28,7 +30,11 @@ export function createTargetReportJoinedColumnObserver(
       evidence: query.evidence,
       reason: 'No exact Analytics column was verified on the bound joined table.',
     };
-    if (!reportDescribe || !/^[A-Za-z]\w*(?:\.[A-Za-z]\w*)?$/.test(query.field) || query.field.includes('__'))
+    if (
+      !reportDescribe ||
+      !/^[A-Za-z]\w*(?:\.[A-Za-z]\w*)?$/.test(query.field) ||
+      (query.field.includes('__') && !query.binding.activitySources)
+    )
       return unknown;
     if (!reports.has(query.reportName))
       reports.set(
@@ -42,10 +48,11 @@ export function createTargetReportJoinedColumnObserver(
       Object.entries(category.columns).filter(([key]) => key === `${table.alias}.${query.field}`)
     );
     if (matches.length > 1) return { ...unknown, status: 'ambiguous' };
-    const binding =
-      matches.length === 0
-        ? await bindJoinedLookup(query, table, report, describe)
-        : bindScalar(query, table, matches[0][1]);
+    const binding = query.binding.activitySources
+      ? await bindReportActivityColumn(query.field, query.binding.activitySources, report, describe)
+      : matches.length === 0
+      ? await bindJoinedLookup(query, table, report, describe)
+      : bindScalar(query, table, matches[0][1]);
     if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
     return {
       reference: query.reference,
@@ -58,9 +65,9 @@ export function createTargetReportJoinedColumnObserver(
         source: [
           `/services/data/v${query.evidence.apiVersion}/analytics/reportTypes/${query.reportName}__c`,
           ...new Set(
-            [...query.binding.owners, ...binding.owners].map(
-              (owner) => `/services/data/v${query.evidence.apiVersion}/sobjects/${owner}/describe`
-            )
+            [...query.binding.owners, ...binding.owners]
+              .filter((owner) => owner !== 'Activity' || !query.binding.activitySources)
+              .map((owner) => `/services/data/v${query.evidence.apiVersion}/sobjects/${owner}/describe`)
           ),
         ].join('; '),
       },
@@ -125,6 +132,8 @@ async function bindJoinedLookup(
 ): Promise<ReportFieldBinding> {
   const owners = [...new Set([table.owner, query.binding.schema.name])];
   const schemas = await Promise.all(owners.map((owner) => describe(owner)));
+  if (query.field === 'PrimaryPartnerAccount' && query.binding.schema.name === 'Opportunity')
+    return bindReportPrimaryPartner(query.binding.schema, table.alias, report, describe);
   if (query.field.includes('.')) {
     const verified = schemas.filter((schema, index) => schema?.name === owners[index]);
     if (verified.some((schema) => !schema) || verified.length !== owners.length) return { status: 'target-unknown' };

@@ -2,7 +2,13 @@ import type { TargetDescribe, TargetObjectDescription } from './target-object-sc
 import { findReportJoinFields } from './target-report-join-field.js';
 
 export type ReportPathBinding =
-  | { status: 'target-present'; schema: TargetObjectDescription; boundReferences: string[]; owners: string[] }
+  | {
+      status: 'target-present';
+      schema: TargetObjectDescription;
+      boundReferences: string[];
+      owners: string[];
+      activitySources?: { task: TargetObjectDescription; event: TargetObjectDescription };
+    }
   | { status: 'target-unknown' | 'ambiguous' };
 
 /** Prove each child join using both sides of the relationship, not pluralization heuristics. */
