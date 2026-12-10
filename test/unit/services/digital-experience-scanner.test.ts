@@ -44,6 +44,7 @@ describe('Digital Experience inventory', () => {
     expect([...results.find((c) => c.type === 'DigitalExperience')!.dependencies]).to.have.members([
       'DigitalExperienceBundle:site/Portal',
       'DigitalExperienceContentConfiguration:site%2FPortal.sfdc_cms__view%2FHome',
+      'DigitalExperienceAppPage:site%2FPortal',
     ]);
     expect([...results.find((c) => c.type === 'DigitalExperienceConfig')!.dependencies]).to.include(
       'DigitalExperienceBundle:site/Portal'
@@ -82,7 +83,72 @@ describe('Digital Experience inventory', () => {
       'DigitalExperienceContentConfiguration:site%2FPortal.sfdc_cms__view%2FHome',
       'LightningComponentBundle:customPanel',
       'ExperienceComponent:community_layout%3AsldsFlexibleLayout',
+      'DigitalExperienceAppPage:site%2FPortal',
     ]);
+  });
+
+  it('binds views through their workspace app page to its explicit active theme', async () => {
+    const app = `${workspace}/sfdc_cms__appPage/Application`;
+    await write(
+      `${app}/_meta.json`,
+      JSON.stringify({ apiName: 'Application', type: 'sfdc_cms__appPage', path: 'appPages' })
+    );
+    await write(
+      `${app}/content.json`,
+      JSON.stringify({ type: 'sfdc_cms__appPage', contentBody: { currentThemeId: 'SelectedTheme' } })
+    );
+    const components = await scanDigitalExperiences(root, [], () => false);
+    const builder = new DependencyGraphBuilder();
+    builder.addComponents(components);
+    const graph = builder.build().graph;
+    expect([...graph.get('DigitalExperience:site/Portal.sfdc_cms__view/Home')!])
+      .to.include('DigitalExperience:site/Portal.sfdc_cms__appPage/Application')
+      .and.not.include('DigitalExperienceAppPage:site%2FPortal');
+    expect([...graph.get('DigitalExperience:site/Portal.sfdc_cms__appPage/Application')!]).to.include(
+      'DigitalExperience:site/Portal.sfdc_cms__theme/SelectedTheme'
+    );
+    const ignored = await scanDigitalExperiences(root, [], (file) => file.includes('sfdc_cms__appPage'));
+    expect([...ignored.find((c) => c.name.endsWith('sfdc_cms__view/Home'))!.dependencies]).to.include(
+      'DigitalExperienceAppPage:site%2FPortal'
+    );
+  });
+
+  it('keeps ambiguous app pages blocked instead of choosing one', async () => {
+    for (const name of ['First', 'Second']) {
+      const app = `${workspace}/sfdc_cms__appPage/${name}`;
+      await write(`${app}/_meta.json`, JSON.stringify({ apiName: name, type: 'sfdc_cms__appPage', path: 'appPages' }));
+      await write(
+        `${app}/content.json`,
+        JSON.stringify({ type: 'sfdc_cms__appPage', contentBody: { currentThemeId: 'Theme' } })
+      );
+    }
+    const errors: string[] = [];
+    const components = await scanDigitalExperiences(root, errors, () => false);
+    expect(errors).to.have.length(1);
+    expect(errors[0]).to.include('Multiple app pages');
+    expect([...components.find((c) => c.name.endsWith('sfdc_cms__view/Home'))!.dependencies]).to.include(
+      'DigitalExperienceAppPage:site%2FPortal'
+    );
+  });
+
+  it('does not bind a view to another workspace app page', async () => {
+    const other = 'digitalExperiences/site/Other';
+    await write(
+      `${other}/Other.digitalExperience-meta.xml`,
+      '<DigitalExperienceBundle><label>Other</label></DigitalExperienceBundle>'
+    );
+    await write(
+      `${other}/sfdc_cms__appPage/App/_meta.json`,
+      JSON.stringify({ apiName: 'App', type: 'sfdc_cms__appPage', path: 'appPages' })
+    );
+    await write(
+      `${other}/sfdc_cms__appPage/App/content.json`,
+      JSON.stringify({ type: 'sfdc_cms__appPage', contentBody: { currentThemeId: 'Theme' } })
+    );
+    const components = await scanDigitalExperiences(root, [], () => false);
+    expect([...components.find((c) => c.name.endsWith('sfdc_cms__view/Home'))!.dependencies])
+      .to.include('DigitalExperienceAppPage:site%2FPortal')
+      .and.not.include('DigitalExperience:site/Other.sfdc_cms__appPage/App');
   });
 
   it('keeps theme branding and layout links in the graph even when their targets are missing', async () => {

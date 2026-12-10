@@ -59,6 +59,11 @@ Views and theme layouts also record component definitions from their nested comp
 and region trees. `c:` definitions bind to local LightningComponentBundle identities;
 other namespaces retain ExperienceComponent references. These structural links do not
 resolve the content configuration guard or interpret arbitrary component attributes.
+Each site view depends on the single locally included app page in its workspace;
+the app page's parsed `currentThemeId` identifies its theme, whose layout links
+preserve the layout prerequisites transitively. Missing or ignored app pages retain
+an unresolved app-page reference; multiple app pages are scan errors. Filenames and
+app pages from another workspace cannot establish this binding.
 
 Apex `extends` and `implements` references declare `compile-order`: the compiler
 must resolve the hierarchy, but the parent does not require a separate deployment.

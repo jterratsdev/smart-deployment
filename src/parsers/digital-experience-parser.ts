@@ -58,6 +58,15 @@ export function parseDigitalContent(json: string, contentType: string): void {
   if (root.type !== contentType) throw new Error('DigitalExperience content type does not match its descriptor');
 }
 
+export function parseDigitalAppTheme(json: string): string | undefined {
+  const root = record(JSON.parse(json), 'DigitalExperience content');
+  if (root.type !== 'sfdc_cms__appPage') return undefined;
+  const body = record(root.contentBody, 'DigitalExperience app page content');
+  const theme = requiredText(body.currentThemeId, 'app page currentThemeId');
+  if (!/^[A-Za-z]\w*$/.test(theme)) throw new Error('Invalid Digital Experience active theme identity');
+  return theme;
+}
+
 export type DigitalConfigFacts = { workspace: string; label: string; isSiteContextSupported: boolean };
 
 export function parseDigitalConfig(xml: string): DigitalConfigFacts {

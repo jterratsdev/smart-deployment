@@ -6,12 +6,14 @@ import {
   parseDigitalContentMetadata,
   parseDigitalContent,
   parseDigitalConfig,
+  parseDigitalAppTheme,
 } from '../../parsers/digital-experience-parser.js';
 import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
 import { parseDigitalThemeLinks } from '../../parsers/digital-theme-parser.js';
 import { parseDigitalComponentDefinitions } from '../../parsers/digital-component-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
+import { bindDigitalAppPages } from './digital-app-bindings.js';
 
 type Ignore = (file: string) => boolean;
 
@@ -37,6 +39,7 @@ export async function scanDigitalExperiences(
   );
   const components = groups.flat();
   bindSiteConfigurations(components, errors);
+  bindDigitalAppPages(components, errors);
   return components;
 }
 
@@ -143,6 +146,7 @@ async function contentComponent(
   const json = path.join(directory, 'content.json');
   const contentJson = files.includes(json) ? await readFile(json, 'utf8') : undefined;
   if (contentJson !== undefined) parseDigitalContent(contentJson, contentType);
+  const theme = contentJson === undefined ? undefined : parseDigitalAppTheme(contentJson);
   const links =
     files.length === 2 && contentJson !== undefined && identity.workspace.startsWith('site/')
       ? parseDigitalThemeLinks(descriptorJson, contentJson)
@@ -153,6 +157,7 @@ async function contentComponent(
     descriptor,
     new Set([
       `DigitalExperienceBundle:${identity.workspace}`,
+      ...(theme ? [`DigitalExperience:${identity.workspace}.sfdc_cms__theme/${theme}`] : []),
       ...(contentJson === undefined ? [] : parseDigitalComponentDefinitions(contentJson).map(componentReference)),
       ...(links
         ? links.map((link) => `DigitalExperience:${identity.workspace}.${link}`)
