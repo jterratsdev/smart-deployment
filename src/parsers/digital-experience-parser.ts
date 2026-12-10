@@ -32,10 +32,20 @@ export function parseDigitalContent(json: string, contentType: string): void {
   if (root.type !== contentType) throw new Error('DigitalExperience content type does not match its descriptor');
 }
 
-export function parseDigitalConfig(xml: string): string {
+export type DigitalConfigFacts = { workspace: string; label: string; isSiteContextSupported: boolean };
+
+export function parseDigitalConfig(xml: string): DigitalConfigFacts {
   const root = xmlRoot(xml, 'DigitalExperienceConfig');
-  requiredText(root.label, 'configuration label');
+  const label = requiredText(root.label, 'configuration label');
   const space = requiredText(root.space, 'configuration space');
   if (!/^(?:site|marketing|general)\/[^./\\:]+$/.test(space)) throw new Error('Invalid DigitalExperienceConfig space');
-  return space;
+  return { workspace: space, label, isSiteContextSupported: space.startsWith('site/') && supportedSiteContext(root) };
+}
+
+function supportedSiteContext(root: Record<string, unknown>): boolean {
+  if (Object.keys(root).some((key) => !['label', 'site', 'space'].includes(key))) return false;
+  if (root.site === '') return true;
+  if (!root.site || typeof root.site !== 'object' || Array.isArray(root.site)) return false;
+  const site = root.site as Record<string, unknown>;
+  return Object.keys(site).every((key) => key === 'urlPathPrefix' && typeof site[key] === 'string');
 }

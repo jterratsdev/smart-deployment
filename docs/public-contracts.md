@@ -44,7 +44,10 @@ A site DigitalExperienceBundle and its locally included DigitalExperienceConfig
 form one transaction unit when the config's parsed `space` identifies that workspace.
 The scanner records both directions with explicit same-transaction permission;
 duplicate configs for one workspace are scan errors. Filenames alone do not establish
-the link. Workspace, content and site-context validation guards remain required.
+the link. For a site config containing only label, space and site.urlPathPrefix,
+the parsed label identifies a strict Network prerequisite that precedes this unit.
+Unknown config fields, unsupported site shapes and non-site workspaces retain the
+site-context validation guard. Workspace and content configuration guards remain required.
 
 Apex `extends` and `implements` references declare `compile-order`: the compiler
 must resolve the hierarchy, but the parent does not require a separate deployment.

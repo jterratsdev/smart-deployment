@@ -145,14 +145,17 @@ async function contentComponent(
 }
 
 async function configComponent(filePath: string): Promise<MetadataComponent> {
-  const workspace = parseDigitalConfig(await readFile(filePath, 'utf8'));
+  const { workspace, label, isSiteContextSupported } = parseDigitalConfig(await readFile(filePath, 'utf8'));
   const name = path.basename(filePath, '.digitalExperienceConfig-meta.xml');
-  return component(
-    'DigitalExperienceConfig',
-    name,
-    filePath,
-    new Set([`DigitalExperienceBundle:${workspace}`, `DigitalExperienceSiteContext:${encodeURIComponent(name)}`])
-  );
+  const dependencies = new Set([`DigitalExperienceBundle:${workspace}`]);
+  if (!isSiteContextSupported) dependencies.add(`DigitalExperienceSiteContext:${encodeURIComponent(name)}`);
+  const config = component('DigitalExperienceConfig', name, filePath, dependencies);
+  if (workspace.startsWith('site/')) {
+    const nodeId = `Network:${label}`;
+    dependencies.add(nodeId);
+    config.dependencyDetails = [{ nodeId, kind: 'hard', source: 'parser', executionConstraint: 'must-exist-before' }];
+  }
+  return config;
 }
 
 function component(

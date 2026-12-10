@@ -118,6 +118,71 @@ describe('Digital Experience inventory', () => {
     );
   });
 
+  it('uses the config label as the Network prerequisite for a fully interpreted site context', async () => {
+    await write(
+      'digitalExperienceConfigs/Portal.digitalExperienceConfig-meta.xml',
+      '<DigitalExperienceConfig><label>My Portal</label><site><urlPathPrefix>portal</urlPathPrefix></site><space>site/Portal</space></DigitalExperienceConfig>'
+    );
+    const results = await scanDigitalExperiences(root, [], () => false);
+    const config = results.find((component) => component.type === 'DigitalExperienceConfig')!;
+    expect([...config.dependencies]).to.have.members(['DigitalExperienceBundle:site/Portal', 'Network:My Portal']);
+    expect(config.dependencyDetails).to.deep.include({
+      nodeId: 'Network:My Portal',
+      kind: 'hard',
+      source: 'parser',
+      executionConstraint: 'must-exist-before',
+    });
+    const builder = new DependencyGraphBuilder();
+    builder.addComponents(results.filter((component) => component.type !== 'DigitalExperience'));
+    const analysis = builder.build();
+    const graph = new Map(
+      [...analysis.graph].map(([id, dependencies]) => [
+        id,
+        new Set(
+          [...dependencies].filter((dependency) => !dependency.startsWith('DigitalExperienceWorkspaceConfiguration:'))
+        ),
+      ])
+    );
+    graph.set('Network:My Portal', new Set());
+    const plan = new WaveBuilder({ dependencyEdges: analysis.edges }).generateWaves(graph);
+    expect(plan.unplacedComponents).to.be.empty;
+    expect(plan.waves[0].components).to.deep.equal(['Network:My Portal']);
+    expect(plan.waves[1].components).to.have.members([
+      'DigitalExperienceBundle:site/Portal',
+      'DigitalExperienceConfig:Portal',
+    ]);
+  });
+
+  for (const [space, extra] of [
+    ['site/Portal', '<futureReference>Unknown</futureReference>'],
+    ['general/Portal', ''],
+  ])
+    it(`retains unsupported context for ${space} with ${extra}`, async () => {
+      await write(
+        'digitalExperienceConfigs/Portal.digitalExperienceConfig-meta.xml',
+        `<DigitalExperienceConfig><label>My Portal</label><site/><space>${space}</space>${extra}</DigitalExperienceConfig>`
+      );
+      const results = await scanDigitalExperiences(root, [], () => false);
+      const config = results.find((component) => component.type === 'DigitalExperienceConfig')!;
+      expect([...config.dependencies]).to.include('DigitalExperienceSiteContext:Portal');
+      expect(config.dependencies.has('Network:My Portal')).to.equal(space.startsWith('site/'));
+    });
+
+  for (const site of [
+    '',
+    '<site><unknown>future</unknown></site>',
+    '<site><urlPathPrefix><nested>value</nested></urlPathPrefix></site>',
+  ])
+    it(`retains the context guard for unsupported site structure ${site}`, async () => {
+      await write(
+        'digitalExperienceConfigs/Portal.digitalExperienceConfig-meta.xml',
+        `<DigitalExperienceConfig><label>My Portal</label>${site}<space>site/Portal</space></DigitalExperienceConfig>`
+      );
+      const results = await scanDigitalExperiences(root, [], () => false);
+      const config = results.find((component) => component.type === 'DigitalExperienceConfig')!;
+      expect([...config.dependencies]).to.include.members(['Network:My Portal', 'DigitalExperienceSiteContext:Portal']);
+    });
+
   it('rejects partial content ignores and orphan content, but honors whole item ignores', async () => {
     const errors: string[] = [];
     await scanDigitalExperiences(root, errors, (file) => file === path.join(root, item, 'content.json'));
