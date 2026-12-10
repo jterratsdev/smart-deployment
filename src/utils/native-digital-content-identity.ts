@@ -4,6 +4,7 @@ const CONTENT_TYPES = new Set([
   'sfdc_cms__styles',
   'sfdc_cms__site',
   'sfdc_cms__route',
+  'sfdc_cms__mobilePublisherConfig',
 ]);
 
 export type NativeDigitalContentIdentity = { workspace: string; contentType: string; apiName: string };
