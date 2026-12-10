@@ -99,6 +99,14 @@ are retained as conservative local prerequisites, not evidence that either is a
 Data API field. Conflicting observed keys remain unresolved. This fallback does
 not resolve columns on joined child tables or generic field references.
 
+Joined-table report columns have a separate fallback after the table binder has
+proved every relationship and projection. Exact Analytics table aliases and
+column identities can establish standard scalar fields on either the physical
+table or its projected entity. Lookup display columns additionally require an
+observed, unambiguous lookup key and target name field. All verified join keys,
+projection keys and local fields remain prerequisites; generic field availability
+is not inferred from these report-specific observations.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references

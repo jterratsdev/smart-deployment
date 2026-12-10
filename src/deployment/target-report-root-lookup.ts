@@ -4,12 +4,12 @@ import type { ReportFieldBinding } from './target-report-field-path.js';
 
 /** Some standard report lookup aliases have no Data API relationshipName. */
 export async function bindReportRootLookup(
-  query: { table: string; field: string; schema: TargetObjectDescription },
+  query: { table: string; field: string; schema: TargetObjectDescription; columnPrefix?: string },
   report: TargetReportDescription,
   describe: TargetDescribe
 ): Promise<ReportFieldBinding> {
   const unknown: ReportFieldBinding = { status: 'target-unknown' };
-  const identity = `${query.table}.${query.field}.Name`;
+  const identity = `${query.columnPrefix ?? query.table}.${query.field}.Name`;
   const columns = report.reportTypeMetadata.categories.flatMap((category) =>
     Object.entries(category.columns).filter(([key]) => key === identity)
   );
@@ -59,7 +59,11 @@ function bindLookupFields(
     // Candidate local keys preserve ordering/exclusions; neither is asserted available through Data API.
     return [`CustomField:${query.table}.${query.field}`, `CustomField:${query.table}.${query.field}Id`];
   }
-  if (Boolean(link.relationshipName) || link.referenceTo?.length !== 1 || link.referenceTo[0] !== owner)
+  if (
+    (Boolean(link.relationshipName) && link.relationshipName !== query.field) ||
+    link.referenceTo?.length !== 1 ||
+    link.referenceTo[0] !== owner
+  )
     return { status: 'target-unknown' };
   return [`CustomField:${query.table}.${link.name}`];
 }

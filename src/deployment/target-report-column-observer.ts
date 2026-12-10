@@ -5,6 +5,7 @@ import type { TargetReportDescribe } from './target-report-projection.js';
 import { createTargetReportTableBinder } from './target-report-table-binder.js';
 import { bindReportFieldPath, getReportNameAliasFields } from './target-report-field-path.js';
 import { createTargetReportRootColumnObserver } from './target-report-root-column.js';
+import { createTargetReportJoinedColumnObserver } from './target-report-joined-column.js';
 
 /** Custom paths and lookup traversals remain unresolved until their local bindings are supported. */
 export function createTargetReportColumnObserver(
@@ -13,6 +14,7 @@ export function createTargetReportColumnObserver(
 ): (reference: string, evidence: ReferenceEvidence) => Promise<ReferenceResolution> {
   const bindTable = createTargetReportTableBinder(describe, reportDescribe);
   const observeRootColumn = createTargetReportRootColumnObserver(reportDescribe, describe);
+  const observeJoinedColumn = createTargetReportJoinedColumnObserver(describe, reportDescribe);
   return async (reference, evidence) => {
     const unknown = (): ReferenceResolution => ({
       reference,
@@ -43,8 +45,10 @@ export function createTargetReportColumnObserver(
       const matches = exact.length === 0 && column[2] === 'Name' ? getReportNameAliasFields(binding.schema) : exact;
       if (matches.length > 1)
         return { ...unknown(), status: 'ambiguous', reason: 'Report column matches multiple schema fields.' };
-      if (matches.length !== 1)
-        return observeRootColumn({ reference, reportName: reportName!, table, field: column[2], binding, evidence });
+      if (matches.length !== 1) {
+        const observe = table.includes('.') ? observeJoinedColumn : observeRootColumn;
+        return observe({ reference, reportName: reportName!, table, field: column[2], binding, evidence });
+      }
       const field = matches[0];
       if (field.name.includes('__') && field.name !== column[2]) return unknown();
       const fieldPath = `${binding.schema.name}.${field.name}`;

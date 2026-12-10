@@ -52,7 +52,10 @@ function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambig
               ...(ambiguous ? [{ name: 'MemberId', referenceTo: ['User'] }] : []),
             ],
           };
-        return { name, fields: [{ name: 'Id' }, { name: 'Username' }, { name: 'DB_Region__c' }] };
+        return {
+          name,
+          fields: [{ name: 'Id' }, { name: 'Name', nameField: true }, { name: 'Username' }, { name: 'DB_Region__c' }],
+        };
       },
     }),
   });
@@ -60,6 +63,102 @@ function resolver(reportDescribe?: () => Promise<TargetReportDescription>, ambig
 const reference = 'ReportTypeColumn:Members:Network.NetworkMembers:Id';
 
 describe('Report junction projections', () => {
+  function analyticsColumns(): TargetReportDescription {
+    const value = report();
+    value.attributes = { reportType: 'Members__c' };
+    value.reportMetadata = { reportType: { type: 'Members__c' } };
+    value.reportTypeMetadata.apiCustomReportTypeDetail.objects[0].joinType = 'root';
+    value.reportTypeMetadata.apiCustomReportTypeDetail.objects[1].joinType = 'inner';
+    Object.assign(value.reportTypeMetadata.categories[0].columns, {
+      'NetworkMember_User.IsSystemControlled': {
+        entityColumnName: 'User.IsSystemControlled',
+        fullyQualifiedName: 'NetworkMember_User.IsSystemControlled',
+        isCustom: false,
+        isLookup: false,
+        dataType: 'boolean',
+      },
+      'NetworkMember_User.ReputationPoints': {
+        entityColumnName: 'NetworkMember.ReputationPoints',
+        fullyQualifiedName: 'NetworkMember_User.ReputationPoints',
+        isCustom: false,
+        isLookup: false,
+        dataType: 'double',
+      },
+      'NetworkMember_User.Member.Name': {
+        entityColumnName: 'User.Name',
+        fullyQualifiedName: 'NetworkMember_User.Member.Name',
+        isCustom: false,
+        isLookup: true,
+        dataType: 'string',
+        lookupParentEntity: 'User',
+      },
+    });
+    return value;
+  }
+
+  for (const [column, native] of [
+    ['IsSystemControlled', 'User.IsSystemControlled'],
+    ['ReputationPoints', 'NetworkMember.ReputationPoints'],
+    ['Member', 'NetworkMember.MemberId'],
+  ]) {
+    it(`binds ${column} to its declared owner while retaining join prerequisites`, async () => {
+      const ref = `ReportTypeColumn:Members:Network.NetworkMembers:${column}`;
+      const result = await resolver(async () => analyticsColumns()).resolve(
+        [ref, `CustomField:${native}`],
+        'org',
+        '67.0'
+      );
+      const observation = result.observations.find((item) => item.reference === ref)!;
+      expect(observation.status).to.equal('target-present');
+      expect(observation.boundReferences).to.include.members([
+        'CustomField:NetworkMember.NetworkId',
+        'CustomField:NetworkMember.MemberId',
+        `CustomField:${native}`,
+      ]);
+      const graph: DependencyGraph = new Map([
+        ['ReportType:Members', new Set([ref])],
+        [`CustomField:${native}`, new Set()],
+      ]);
+      expect([
+        ...buildExecutionProjection(graph, result, {
+          target: result.target!,
+          now: '2026-12-03T00:00:00.000Z',
+        }).graph.get('ReportType:Members')!,
+      ]).to.include(`CustomField:${native}`);
+      if (column !== 'Member')
+        expect(result.observations.find((item) => item.reference === `CustomField:${native}`)!.status).to.equal(
+          'target-unknown'
+        );
+    });
+  }
+
+  for (const mode of ['wrong-report', 'wrong-key', 'wrong-owner', 'custom-column', 'duplicate']) {
+    it(`rejects Analytics joined columns with ${mode}`, async () => {
+      const value = analyticsColumns();
+      if (mode === 'wrong-report') value.attributes!.reportType = 'Other__c';
+      if (mode === 'wrong-key')
+        value.reportTypeMetadata.apiCustomReportTypeDetail.objects[1].foreignKeyField = 'CreatedBy';
+      if (mode === 'wrong-owner')
+        value.reportTypeMetadata.categories[0].columns['NetworkMember_User.IsSystemControlled'].entityColumnName =
+          'Network.IsSystemControlled';
+      if (mode === 'custom-column')
+        value.reportTypeMetadata.categories[0].columns['NetworkMember_User.IsSystemControlled'].isCustom = true;
+      if (mode === 'duplicate')
+        value.reportTypeMetadata.categories.push({
+          columns: {
+            'NetworkMember_User.IsSystemControlled':
+              value.reportTypeMetadata.categories[0].columns['NetworkMember_User.IsSystemControlled'],
+          },
+        });
+      const result = await resolver(async () => value).resolve(
+        ['ReportTypeColumn:Members:Network.NetworkMembers:IsSystemControlled'],
+        'org',
+        '67.0'
+      );
+      expect(result.observations[0].status).to.equal(mode === 'duplicate' ? 'ambiguous' : 'target-unknown');
+    });
+  }
+
   it('does not substitute CreatedById when the documented member field is unavailable', async () => {
     const result = await resolver(async () => report(), false, true).resolve([reference], 'org', '67.0');
     expect(result.observations[0].status).to.equal('target-unknown');
