@@ -116,6 +116,11 @@ views remain unresolved; absent or ambiguous site settings retain a site guard.
 Two-file routes containing only activeViewId, configurationTags, pageAccess, routeType
 and urlPrefix can use exact-source native configuration proof. That proof never
 removes view or site dependencies; unknown fields and descriptor parents stay guarded.
+Mobile Publisher local menu URLs bind to included routes by exact workspace and
+parsed urlPrefix. Query strings and fragments do not change the route path; external
+URLs are not local route identities. Missing or ignored routes retain unresolved URL
+references, and duplicate matches are scan errors. Labels and route filenames do not
+establish this relationship. The publisher configuration guard remains independently required.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
 `LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` and `BannerPhotoId` in
 User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.

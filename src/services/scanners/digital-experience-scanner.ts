@@ -8,7 +8,9 @@ import {
   parseDigitalConfig,
   parseDigitalAppTheme,
 } from '../../parsers/digital-experience-parser.js';
-import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
+import { digitalExperienceSource, digitalRouteUrlReference } from '../../utils/digital-experience-source.js';
+import { parseDigitalMobileRoutePaths } from '../../parsers/digital-navigation-parser.js';
+import { bindDigitalRouteUrls } from './digital-route-url-bindings.js';
 import { parseDigitalThemeLinks } from '../../parsers/digital-theme-parser.js';
 import { parseDigitalRoute } from '../../parsers/digital-route-parser.js';
 import { parseDigitalComponentDefinitions } from '../../parsers/digital-component-parser.js';
@@ -43,6 +45,7 @@ export async function scanDigitalExperiences(
   bindSiteConfigurations(components, errors);
   bindDigitalAppPages(components, errors);
   bindDigitalRouteSites(components, errors);
+  await bindDigitalRouteUrls(components, errors);
   return components;
 }
 
@@ -163,6 +166,9 @@ async function contentComponent(
       `DigitalExperienceBundle:${identity.workspace}`,
       ...(theme ? [`DigitalExperience:${identity.workspace}.sfdc_cms__theme/${theme}`] : []),
       ...(route ? [`DigitalExperience:${identity.workspace}.sfdc_cms__view/${route.view}`] : []),
+      ...(contentJson === undefined
+        ? []
+        : parseDigitalMobileRoutePaths(contentJson).map((url) => digitalRouteUrlReference(identity.workspace, url))),
       ...(contentJson === undefined ? [] : parseDigitalComponentDefinitions(contentJson).map(componentReference)),
       ...(links
         ? links.map((link) => `DigitalExperience:${identity.workspace}.${link}`)

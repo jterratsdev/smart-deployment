@@ -1,5 +1,9 @@
 import * as path from 'node:path';
 
+export function digitalRouteUrlReference(workspace: string, url: string): string {
+  return `DigitalExperienceRouteUrl:${encodeURIComponent(workspace)}:${encodeURIComponent(url)}`;
+}
+
 export type DigitalExperienceSource = {
   type: 'DigitalExperienceBundle' | 'DigitalExperience';
   name: string;
