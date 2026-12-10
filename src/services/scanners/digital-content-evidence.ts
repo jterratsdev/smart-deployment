@@ -4,6 +4,7 @@ import { supportsNativeDigitalRoute } from '../../parsers/digital-route-parser.j
 import { supportsNativeDigitalMobile } from '../../parsers/digital-mobile-parser.js';
 import { supportsNativeDigitalBranding } from '../../parsers/digital-branding-parser.js';
 import { supportsNativeDigitalAppPage } from '../../parsers/digital-app-page-parser.js';
+import { supportsNativeDigitalLanguages } from '../../parsers/digital-language-parser.js';
 import { isSelfContainedDigitalCss, parseDigitalStylesFile } from '../../parsers/digital-styles-parser.js';
 import { digitalContentDigest, readDigitalContentSnapshot } from '../../utils/digital-content-snapshot.js';
 import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
@@ -25,6 +26,7 @@ export async function digitalContentEvidence(
       supportsNativeDigitalMobile,
       supportsNativeDigitalBranding,
       supportsNativeDigitalAppPage,
+      supportsNativeDigitalLanguages,
     ].some((supports) => supports(descriptorJson, contentJson));
   const style = resourceCount === 3 && parseDigitalStylesFile(descriptorJson, contentJson);
   if (!supported && !style) return {};
