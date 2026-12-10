@@ -98,6 +98,13 @@ prerequisites remain. Extra resources, nonempty descriptor parents, data provide
 component variations and unknown structural fields retain their guards. Adding a
 resource or changing any snapshot file invalidates proof. Native success must identify
 the existing content and workspace; it does not establish new-site creation support.
+Existing stylesheet items can use the same proof when their descriptor and media
+metadata identify exactly one local CSS file. The payload filename, declared byte
+size and exact resource inventory must match; its content participates in the
+source digest and is copied into the native request. Native success alone cannot
+prove payload inclusion: a live negative control accepted metadata with a missing
+CSS file. Imports, quoted resource expressions, escapes and CSS functions remain
+unsupported by this bounded self-contained stylesheet admission rule.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
 `LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` and `BannerPhotoId` in
 User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.

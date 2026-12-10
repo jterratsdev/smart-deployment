@@ -3,7 +3,7 @@ import path from 'node:path';
 export type NativePageSource = {
   nodeId: string;
   xml: string;
-  digitalContent?: { content: string; workspaceXml: string };
+  digitalContent?: { content: string; workspaceXml: string; stylesheet?: { fileName: string; content: string } };
 };
 export type NativePageIdentity = {
   name: string;
@@ -13,13 +13,19 @@ export type NativePageArtifact = NativePageIdentity & { relativePath: string; xm
 
 export function nativePageArtifacts(source: NativePageSource, token: string): NativePageArtifact[] {
   if (!source.digitalContent) return [nativePageArtifact(source, token)];
-  const match = /^DigitalExperience:(site\/([A-Za-z]\w*))\.(sfdc_cms__(?:view|themeLayout))\/([A-Za-z]\w*)$/.exec(
-    source.nodeId
-  );
+  const match =
+    /^DigitalExperience:(site\/([A-Za-z]\w*))\.(sfdc_cms__(?:view|themeLayout|styles))\/([A-Za-z]\w*)$/.exec(
+      source.nodeId
+    );
   if (!match) throw new Error('Unsupported native Digital Experience content identity');
   const [, workspace, , contentType, name] = match;
   const directory = path.join('main', 'default', 'digitalExperiences', workspace, contentType, name);
   const identity = { name: source.nodeId.slice('DigitalExperience:'.length), type: 'DigitalExperience' as const };
+  const css = source.digitalContent.stylesheet;
+  if (css && (contentType !== 'sfdc_cms__styles' || !/^[A-Za-z][\w.-]*\.css$/.test(css.fileName)))
+    throw new Error('Invalid native stylesheet resource identity');
+  if (contentType === 'sfdc_cms__styles' && !css)
+    throw new Error('Native stylesheet validation requires its CSS payload');
   return [
     nativePageArtifact(
       { nodeId: `DigitalExperienceBundle:${workspace}`, xml: source.digitalContent.workspaceXml },
@@ -27,6 +33,7 @@ export function nativePageArtifacts(source: NativePageSource, token: string): Na
     ),
     { ...identity, relativePath: path.join(directory, '_meta.json'), xml: source.xml },
     { ...identity, relativePath: path.join(directory, 'content.json'), xml: source.digitalContent.content },
+    ...(css ? [{ ...identity, relativePath: path.join(directory, css.fileName), xml: css.content }] : []),
   ];
 }
 

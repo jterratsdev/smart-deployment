@@ -145,7 +145,9 @@ function validateObservation(
 function hasSupportedConsumer(observation: ReferenceResolution): boolean {
   const node = observation.consumer?.nodeId ?? '';
   if (/^(?:FlexiPage|Layout):.+$/.test(node)) return true;
-  const content = /^DigitalExperience:(site\/[A-Za-z]\w*\.sfdc_cms__(?:view|themeLayout)\/[A-Za-z]\w*)$/.exec(node);
+  const content = /^DigitalExperience:(site\/[A-Za-z]\w*\.sfdc_cms__(?:view|themeLayout|styles)\/[A-Za-z]\w*)$/.exec(
+    node
+  );
   if (content)
     return (
       observation.reference === `DigitalExperienceContentConfiguration:${encodeURIComponent(content[1])}` ||

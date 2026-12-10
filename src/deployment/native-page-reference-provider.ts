@@ -143,7 +143,11 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
           return {
             nodeId: `${component.type}:${component.name}`,
             xml: snapshot.descriptor,
-            digitalContent: { content: snapshot.content, workspaceXml: snapshot.workspaceXml },
+            digitalContent: {
+              content: snapshot.content,
+              workspaceXml: snapshot.workspaceXml,
+              stylesheet: snapshot.stylesheet,
+            },
           };
         }
         const xml = await readFile(component.filePath, 'utf8');
