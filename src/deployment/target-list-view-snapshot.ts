@@ -1,7 +1,7 @@
 import type { ListViewFilterMetadata } from '../dependencies/list-view-filter-reference.js';
 
 export type ListViewMetadata = ListViewFilterMetadata & { fullName?: string; columns?: string[] | string };
-type ListViewInventory = {
+export type ListViewInventory = {
   done: boolean;
   sobjectType: string;
   listviews: Array<{ id: string; developerName: string }>;

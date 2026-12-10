@@ -2,6 +2,7 @@ import { Org } from '@salesforce/core';
 import { createTargetPermissionFieldLookup } from './target-permission-field-lookup.js';
 import { createTargetListViewColumnLookup } from './target-list-view-lookup.js';
 import { createTargetListViewSnapshotLookup } from './target-list-view-snapshot.js';
+import { readTargetListViewInventory } from './target-list-view-inventory.js';
 import type { TargetLayoutDescription } from './target-layout-column-observer.js';
 import type { TargetReferenceConnection } from './sf-target-reference-provider.js';
 import type { TargetAssetLibrary } from './target-asset-library-observer.js';
@@ -21,7 +22,12 @@ export async function connectTargetReferences(
   const connection = (await Org.create({ aliasOrUsername: targetOrg })).getConnection(apiVersion);
   const listViewSnapshot = createTargetListViewSnapshotLookup({
     list: async (owner) =>
-      connection.request(`/services/data/v${apiVersion}/sobjects/${encodeURIComponent(owner)}/listviews`),
+      readTargetListViewInventory(
+        owner,
+        async (name) =>
+          connection.request(`/services/data/v${apiVersion}/sobjects/${encodeURIComponent(name)}/listviews`),
+        async (soql) => connection.query(soql)
+      ),
     metadata: async (fullName) => {
       const definition = await connection.metadata.read('ListView', fullName);
       return {
