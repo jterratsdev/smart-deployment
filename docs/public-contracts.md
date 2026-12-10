@@ -128,6 +128,12 @@ projection requires the OpportunityPartner child join, OpportunityId, AccountToI
 IsPrimary and Account.Name. These remain prerequisites; Opportunity.PartnerAccountId
 is not used as a substitute for the primary partner relationship.
 
+Session report columns can project `BotDefinition.MasterLabel` through the observed
+ConversationDefinition and BotDefinition lookup path, or concrete ConvDefSessionMetric
+fields through the verified ConvDefSessionMetrics child join. Exact report identities,
+root, column path and entity binding are required. Join keys, terminal fields and
+local root aliases remain prerequisites; no generic session field is inferred.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references

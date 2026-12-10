@@ -3,6 +3,7 @@ import type { ReportPathBinding } from './target-report-relationship.js';
 import type { TargetReportDescribe, TargetReportDescription } from './target-report-projection.js';
 import type { TargetDescribe } from './target-object-schema.js';
 import { bindReportRootLookup } from './target-report-root-lookup.js';
+import { bindReportSessionColumn } from './target-report-session-column.js';
 
 type RootColumnQuery = {
   reference: string;
@@ -59,13 +60,42 @@ export function createTargetReportRootColumnObserver(
     if (matches.length !== 1) return { ...unknown, status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
     const column = matches[0][1];
     if (
-      column.entityColumnName !== identity ||
       column.fullyQualifiedName !== identity ||
       column.isCustom !== false ||
       column.isLookup !== false ||
       !column.dataType
     )
       return unknown;
+    if (column.entityColumnName !== identity) {
+      if (!describeObject) return unknown;
+      const projected = await bindReportSessionColumn(
+        query.binding.schema,
+        query.field,
+        column.entityColumnName,
+        describeObject
+      );
+      if (projected.status !== 'target-present') return { ...unknown, status: projected.status };
+      return {
+        reference: query.reference,
+        status: 'target-present',
+        boundReferences: [
+          ...new Set([...query.binding.boundReferences, `CustomField:${identity}`, ...projected.boundReferences]),
+        ],
+        reason:
+          'Exact Analytics session column bound through observed bot or metric relationships; local prerequisites retained.',
+        evidence: {
+          ...query.evidence,
+          source: [
+            `/services/data/v${query.evidence.apiVersion}/analytics/reportTypes/${query.reportName}__c`,
+            ...new Set(
+              [query.table, ...projected.owners].map(
+                (owner) => `/services/data/v${query.evidence.apiVersion}/sobjects/${owner}/describe`
+              )
+            ),
+          ].join('; '),
+        },
+      };
+    }
     return {
       reference: query.reference,
       status: 'target-present',
