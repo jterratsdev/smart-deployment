@@ -469,6 +469,10 @@ Behavior:
 - JSON exports include components, dependency edges, wave grouping, cycle markers, isolated components, and summary counts for CI artifact review
 - HTML exports embed the review table plus Mermaid, DOT, and JSON representations
 
+## API request limits during reference verification
+
+If Salesforce returns `REQUEST_LIMIT_EXCEEDED` while connecting to the target or verifying its identity, reference verification stops with an explicit API-limit error before native validation starts. Retry when API capacity is available. This error does not mean that metadata is missing or that the target org changed.
+
 ## Files Written By The CLI
 
 - repo config: `.smart-deployment.json`

@@ -1,4 +1,5 @@
 import { resolvePlatformReferences } from '../dependencies/reference-resolution.js';
+import { throwIfApiRequestLimit } from '../errors/api-request-limit-error.js';
 import type { NodeId } from '../types/dependency.js';
 import type {
   ReferenceEvidence,
@@ -148,7 +149,8 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       const identity = await connection.identity();
       if (!identity.orgId || !identity.principal) throw new Error('Incomplete identity');
       target = { ...identity, apiVersion };
-    } catch {
+    } catch (error) {
+      throwIfApiRequestLimit(error);
       return {
         observations: queries.map(
           (query) =>
