@@ -110,6 +110,12 @@ body contains only a recognized authenticationType and optional boolean geoBotsA
 Reference-bearing extensions such as webApp, unknown fields, descriptor parents and
 extra resource files remain guarded. This validates the existing configuration without
 rewriting authentication settings or removing the workspace prerequisite.
+Routes preserve the explicit activeViewId as a same-workspace view prerequisite and
+depend on the workspace's unique local site settings for access context. Missing
+views remain unresolved; absent or ambiguous site settings retain a site guard.
+Two-file routes containing only activeViewId, configurationTags, pageAccess, routeType
+and urlPrefix can use exact-source native configuration proof. That proof never
+removes view or site dependencies; unknown fields and descriptor parents stay guarded.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
 `LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` and `BannerPhotoId` in
 User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.

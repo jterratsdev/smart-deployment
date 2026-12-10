@@ -1,4 +1,10 @@
-const CONTENT_TYPES = new Set(['sfdc_cms__view', 'sfdc_cms__themeLayout', 'sfdc_cms__styles', 'sfdc_cms__site']);
+const CONTENT_TYPES = new Set([
+  'sfdc_cms__view',
+  'sfdc_cms__themeLayout',
+  'sfdc_cms__styles',
+  'sfdc_cms__site',
+  'sfdc_cms__route',
+]);
 
 export type NativeDigitalContentIdentity = { workspace: string; contentType: string; apiName: string };
 
