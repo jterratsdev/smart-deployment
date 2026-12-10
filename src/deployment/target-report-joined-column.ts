@@ -4,6 +4,7 @@ import type { ReportPathBinding } from './target-report-relationship.js';
 import type { TargetReportDescribe, TargetReportDescription } from './target-report-projection.js';
 import { bindReportRootLookup } from './target-report-root-lookup.js';
 import type { ReportFieldBinding } from './target-report-field-path.js';
+import { bindReportPolymorphicColumn } from './target-report-polymorphic-column.js';
 
 type JoinedColumnQuery = {
   reference: string;
@@ -27,7 +28,8 @@ export function createTargetReportJoinedColumnObserver(
       evidence: query.evidence,
       reason: 'No exact Analytics column was verified on the bound joined table.',
     };
-    if (!reportDescribe || !/^[A-Za-z]\w*$/.test(query.field) || query.field.includes('__')) return unknown;
+    if (!reportDescribe || !/^[A-Za-z]\w*(?:\.[A-Za-z]\w*)?$/.test(query.field) || query.field.includes('__'))
+      return unknown;
     if (!reports.has(query.reportName))
       reports.set(
         query.reportName,
@@ -123,6 +125,15 @@ async function bindJoinedLookup(
 ): Promise<ReportFieldBinding> {
   const owners = [...new Set([table.owner, query.binding.schema.name])];
   const schemas = await Promise.all(owners.map((owner) => describe(owner)));
+  if (query.field.includes('.')) {
+    const verified = schemas.filter((schema, index) => schema?.name === owners[index]);
+    if (verified.some((schema) => !schema) || verified.length !== owners.length) return { status: 'target-unknown' };
+    return bindReportPolymorphicColumn(
+      { prefix: table.alias, field: query.field, schemas: verified.filter((schema) => schema !== undefined) },
+      report,
+      describe
+    );
+  }
   const parents = schemas.filter(
     (schema, index) =>
       schema?.name === owners[index] && schema.fields.some((field) => field.name === `${query.field}Id`)

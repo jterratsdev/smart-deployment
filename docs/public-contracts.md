@@ -107,6 +107,13 @@ observed, unambiguous lookup key and target name field. All verified join keys,
 projection keys and local fields remain prerequisites; generic field availability
 is not inferred from these report-specific observations.
 
+Type-qualified report lookup aliases such as `Assignee.User` and `Assignee.Group`
+require the exact Analytics display column, an unambiguous Data API relationship
+whose `referenceTo` includes the selected type, and that type's observed name
+field. Duplicate target names in `referenceTo` do not create duplicate fields;
+duplicate relationship fields or Analytics columns remain ambiguous. The lookup
+key, selected target field and all table joins remain local prerequisites.
+
 Profile and PermissionSet dependency extraction maps the exact metadata permission
 name `Case.ClosedOnCreate` to `Case.IsClosedOnCreate`. Parsed grant names and source
 XML remain unchanged; other objects, custom fields and generic field references

@@ -22,9 +22,10 @@ export function createTargetReportColumnObserver(
       evidence,
       reason: 'Report reference was not bound uniquely; schema visibility does not prove absence.',
     });
-    const column = /^ReportTypeColumn:[A-Za-z][\w]*:([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)*):([A-Za-z][\w]*)$/.exec(
-      reference
-    );
+    const column =
+      /^ReportTypeColumn:[A-Za-z][\w]*:([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)*):([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)?)$/.exec(
+        reference
+      );
     const relationship = /^ReportTypeRelationship:(?:([A-Za-z][\w]*):)?([A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+)$/.exec(
       reference
     );
