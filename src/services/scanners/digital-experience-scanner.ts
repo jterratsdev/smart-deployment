@@ -9,6 +9,7 @@ import {
 } from '../../parsers/digital-experience-parser.js';
 import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
 import { parseDigitalThemeLinks } from '../../parsers/digital-theme-parser.js';
+import { parseDigitalComponentDefinitions } from '../../parsers/digital-component-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
 
@@ -152,11 +153,18 @@ async function contentComponent(
     descriptor,
     new Set([
       `DigitalExperienceBundle:${identity.workspace}`,
+      ...(contentJson === undefined ? [] : parseDigitalComponentDefinitions(contentJson).map(componentReference)),
       ...(links
         ? links.map((link) => `DigitalExperience:${identity.workspace}.${link}`)
         : [`DigitalExperienceContentConfiguration:${encodeURIComponent(identity.name)}`]),
     ])
   );
+}
+
+function componentReference(definition: string): string {
+  return definition.startsWith('c:')
+    ? `LightningComponentBundle:${definition.slice(2)}`
+    : `ExperienceComponent:${encodeURIComponent(definition)}`;
 }
 
 async function configComponent(filePath: string): Promise<MetadataComponent> {

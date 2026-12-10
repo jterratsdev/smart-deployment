@@ -58,6 +58,33 @@ describe('Digital Experience inventory', () => {
     expect(result.map((c) => c.type)).to.deep.equal(['DigitalExperienceConfig']);
   });
 
+  it('preserves nested view component prerequisites alongside the configuration guard', async () => {
+    await write(
+      `${item}/content.json`,
+      JSON.stringify({
+        type: 'sfdc_cms__view',
+        contentBody: {
+          component: {
+            type: 'component',
+            definition: 'community_layout:sldsFlexibleLayout',
+            children: [{ type: 'region', children: [{ type: 'component', definition: 'c:customPanel' }] }],
+          },
+        },
+      })
+    );
+    const errors: string[] = [];
+    const components = await scanDigitalExperiences(root, errors, () => false);
+    expect(errors).to.deep.equal([]);
+    const builder = new DependencyGraphBuilder();
+    builder.addComponents(components);
+    expect([...builder.build().graph.get('DigitalExperience:site/Portal.sfdc_cms__view/Home')!]).to.have.members([
+      'DigitalExperienceBundle:site/Portal',
+      'DigitalExperienceContentConfiguration:site%2FPortal.sfdc_cms__view%2FHome',
+      'LightningComponentBundle:customPanel',
+      'ExperienceComponent:community_layout%3AsldsFlexibleLayout',
+    ]);
+  });
+
   it('keeps theme branding and layout links in the graph even when their targets are missing', async () => {
     const theme = `${workspace}/sfdc_cms__theme/Default`;
     await write(`${theme}/_meta.json`, JSON.stringify({ apiName: 'Default', type: 'sfdc_cms__theme', path: 'themes' }));

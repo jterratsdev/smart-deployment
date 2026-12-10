@@ -55,6 +55,10 @@ content items in the same workspace. Missing targets remain unresolved. This
 bounded parser supports only `_meta.json` plus `content.json`, with no descriptor
 parent or unknown fields; variants, other definitions and unsupported shapes retain
 the content configuration guard. Native deployment still validates theme semantics.
+Views and theme layouts also record component definitions from their nested component
+and region trees. `c:` definitions bind to local LightningComponentBundle identities;
+other namespaces retain ExperienceComponent references. These structural links do not
+resolve the content configuration guard or interpret arbitrary component attributes.
 
 Apex `extends` and `implements` references declare `compile-order`: the compiler
 must resolve the hierarchy, but the parent does not require a separate deployment.
