@@ -58,6 +58,43 @@ describe('Digital Experience inventory', () => {
     expect(result.map((c) => c.type)).to.deep.equal(['DigitalExperienceConfig']);
   });
 
+  it('keeps theme branding and layout links in the graph even when their targets are missing', async () => {
+    const theme = `${workspace}/sfdc_cms__theme/Default`;
+    await write(`${theme}/_meta.json`, JSON.stringify({ apiName: 'Default', type: 'sfdc_cms__theme', path: 'themes' }));
+    await write(
+      `${theme}/content.json`,
+      JSON.stringify({
+        type: 'sfdc_cms__theme',
+        title: 'Default',
+        urlName: 'default',
+        contentBody: {
+          activeBrandingSetId: 'Brand',
+          definitionName: 'byo',
+          layouts: [
+            { layoutId: 'Header', layoutType: 'Inner' },
+            { layoutId: 'Unavailable', layoutType: 'ServiceNotAvailable' },
+          ],
+        },
+      })
+    );
+    const errors: string[] = [];
+    const components = await scanDigitalExperiences(root, errors, () => false);
+    expect(errors).to.deep.equal([]);
+    const builder = new DependencyGraphBuilder();
+    builder.addComponents(components);
+    expect([...builder.build().graph.get('DigitalExperience:site/Portal.sfdc_cms__theme/Default')!]).to.have.members([
+      'DigitalExperienceBundle:site/Portal',
+      'DigitalExperience:site/Portal.sfdc_cms__brandingSet/Brand',
+      'DigitalExperience:site/Portal.sfdc_cms__themeLayout/Header',
+      'DigitalExperience:site/Portal.sfdc_cms__themeLayout/Unavailable',
+    ]);
+    await write(`${theme}/variant.json`, '{}');
+    const variants = await scanDigitalExperiences(root, [], () => false);
+    expect([...variants.find((c) => c.name.endsWith('sfdc_cms__theme/Default'))!.dependencies]).to.include(
+      'DigitalExperienceContentConfiguration:site%2FPortal.sfdc_cms__theme%2FDefault'
+    );
+  });
+
   it('keeps a site workspace and its explicitly linked config in one deployment unit', async () => {
     const results = await scanDigitalExperiences(root, [], () => false);
     const bundle = results.find((component) => component.type === 'DigitalExperienceBundle')!;

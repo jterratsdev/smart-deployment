@@ -47,7 +47,14 @@ duplicate configs for one workspace are scan errors. Filenames alone do not esta
 the link. For a site config containing only label, space and site.urlPathPrefix,
 the parsed label identifies a strict Network prerequisite that precedes this unit.
 Unknown config fields, unsupported site shapes and non-site workspaces retain the
-site-context validation guard. Workspace and content configuration guards remain required.
+site-context validation guard. Workspace and unsupported content configuration guards remain required.
+
+Site theme content with the standard `byo` definition, a branding API name and
+Inner/ServiceNotAvailable layout links records explicit dependencies on those
+content items in the same workspace. Missing targets remain unresolved. This
+bounded parser supports only `_meta.json` plus `content.json`, with no descriptor
+parent or unknown fields; variants, other definitions and unsupported shapes retain
+the content configuration guard. Native deployment still validates theme semantics.
 
 Apex `extends` and `implements` references declare `compile-order`: the compiler
 must resolve the hierarchy, but the parent does not require a separate deployment.

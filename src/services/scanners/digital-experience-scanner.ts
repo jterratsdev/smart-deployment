@@ -8,6 +8,7 @@ import {
   parseDigitalConfig,
 } from '../../parsers/digital-experience-parser.js';
 import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
+import { parseDigitalThemeLinks } from '../../parsers/digital-theme-parser.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
 
@@ -136,16 +137,24 @@ async function contentComponent(
     throw new Error('Digital Experience content descriptor is missing');
   if (files.length < 2) throw new Error('Digital Experience content item has no content');
   const contentType = path.basename(path.dirname(directory));
-  parseDigitalContentMetadata(await readFile(descriptor, 'utf8'), contentType, path.basename(directory));
+  const descriptorJson = await readFile(descriptor, 'utf8');
+  parseDigitalContentMetadata(descriptorJson, contentType, path.basename(directory));
   const json = path.join(directory, 'content.json');
-  if (files.includes(json)) parseDigitalContent(await readFile(json, 'utf8'), contentType);
+  const contentJson = files.includes(json) ? await readFile(json, 'utf8') : undefined;
+  if (contentJson !== undefined) parseDigitalContent(contentJson, contentType);
+  const links =
+    files.length === 2 && contentJson !== undefined && identity.workspace.startsWith('site/')
+      ? parseDigitalThemeLinks(descriptorJson, contentJson)
+      : undefined;
   return component(
     'DigitalExperience',
     identity.name,
     descriptor,
     new Set([
       `DigitalExperienceBundle:${identity.workspace}`,
-      `DigitalExperienceContentConfiguration:${encodeURIComponent(identity.name)}`,
+      ...(links
+        ? links.map((link) => `DigitalExperience:${identity.workspace}.${link}`)
+        : [`DigitalExperienceContentConfiguration:${encodeURIComponent(identity.name)}`]),
     ])
   );
 }
