@@ -8,6 +8,7 @@ import type { TargetDescribe } from './target-object-schema.js';
 import type { TargetListViewSnapshotLookup } from './target-list-view-snapshot.js';
 import { matchListViewPredicate } from './list-view-predicate-matcher.js';
 import { bindSchemaFieldPath } from './target-schema-field-path.js';
+import { listViewValueBindings } from './list-view-value-bindings.js';
 
 export function createTargetListViewFilterObserver(describe: TargetDescribe, snapshot?: TargetListViewSnapshotLookup) {
   return async (reference: string, evidence: ReferenceEvidence): Promise<ReferenceResolution> => {
@@ -37,7 +38,13 @@ export function createTargetListViewFilterObserver(describe: TargetDescribe, sna
         ? schema.fields.filter((field) => field.type === 'boolean').map((field) => field.name)
         : []
     );
-    const predicate = matchListViewPredicate(config.filters, query.index, view.runtime.whereCondition, booleanFields);
+    const predicate = matchListViewPredicate(
+      config.filters,
+      query.index,
+      view.runtime.whereCondition,
+      booleanFields,
+      schema?.name === query.owner ? listViewValueBindings(schema) : []
+    );
     if (predicate.status !== 'matched') return { ...unknown, status: predicate.status };
     const binding = await bindSchemaFieldPath(query.owner, predicate.field, describe);
     if (binding.status !== 'target-present') return { ...unknown, status: binding.status };

@@ -3,6 +3,7 @@ export type TargetObjectDescription = {
   fields: Array<{
     name: string;
     type?: string;
+    picklistValues?: Array<{ active: boolean; value: string }> | null;
     relationshipName?: string | null;
     referenceTo?: string[] | null;
     compoundFieldName?: string | null;

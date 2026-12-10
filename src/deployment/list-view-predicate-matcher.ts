@@ -1,5 +1,6 @@
 import type { ListViewFilter } from '../dependencies/list-view-filter-reference.js';
 import type { ListViewCondition, ListViewPredicate } from './target-list-view-snapshot.js';
+import type { ListViewValueBinding } from './list-view-value-bindings.js';
 
 const operators = new Map([
   ['equals', 'equals'],
@@ -34,7 +35,12 @@ function predicates(condition: ListViewCondition | undefined): ListViewPredicate
     : undefined;
 }
 
-function matches(filter: ListViewFilter, predicate: ListViewPredicate, booleanFields: ReadonlySet<string>): boolean {
+function matches(
+  filter: ListViewFilter,
+  predicate: ListViewPredicate,
+  booleanFields: ReadonlySet<string>,
+  values: readonly ListViewValueBinding[]
+): boolean {
   const value = filter.value;
   if (
     !value ||
@@ -43,6 +49,17 @@ function matches(filter: ListViewFilter, predicate: ListViewPredicate, booleanFi
     predicate.operator !== operators.get(filter.operation)
   )
     return false;
+  if (
+    ['equals', 'notEqual'].includes(filter.operation) &&
+    values.some(
+      (binding) =>
+        binding.alias === filter.field &&
+        binding.field === predicate.field &&
+        binding.sourceValue === value &&
+        binding.predicateValue === predicate.values[0]
+    )
+  )
+    return true;
   if (booleanFields.has(predicate.field)) {
     const literal = booleanLiterals.get(value);
     return (
@@ -63,13 +80,17 @@ export function matchListViewPredicate(
   filters: readonly ListViewFilter[],
   index: number,
   where: ListViewCondition | undefined,
-  booleanFields: ReadonlySet<string> = new Set()
+  booleanFields: ReadonlySet<string> = new Set(),
+  values: readonly ListViewValueBinding[] = []
 ): { status: 'matched'; field: string } | { status: 'target-unknown' | 'ambiguous' } {
   const conditions = predicates(where);
   if (!conditions || !filters[index]) return { status: 'target-unknown' };
-  const candidates = conditions.filter((condition) => matches(filters[index], condition, booleanFields));
+  const candidates = conditions.filter((condition) => matches(filters[index], condition, booleanFields, values));
   if (!candidates.length) return { status: 'target-unknown' };
-  if (candidates.length !== 1 || filters.filter((filter) => matches(filter, candidates[0], booleanFields)).length !== 1)
+  if (
+    candidates.length !== 1 ||
+    filters.filter((filter) => matches(filter, candidates[0], booleanFields, values)).length !== 1
+  )
     return { status: 'ambiguous' };
   return { status: 'matched', field: candidates[0].field };
 }
