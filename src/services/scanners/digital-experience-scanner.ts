@@ -10,7 +10,11 @@ import {
 } from '../../parsers/digital-experience-parser.js';
 import { digitalExperienceSource } from '../../utils/digital-experience-source.js';
 import { parseDigitalThemeLinks } from '../../parsers/digital-theme-parser.js';
-import { parseDigitalComponentDefinitions } from '../../parsers/digital-component-parser.js';
+import {
+  parseDigitalComponentDefinitions,
+  supportsNativeDigitalContent,
+} from '../../parsers/digital-component-parser.js';
+import { digitalContentDigest, readDigitalContentSnapshot } from '../../utils/digital-content-snapshot.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
 import { bindDigitalAppPages } from './digital-app-bindings.js';
@@ -151,7 +155,7 @@ async function contentComponent(
     files.length === 2 && contentJson !== undefined && identity.workspace.startsWith('site/')
       ? parseDigitalThemeLinks(descriptorJson, contentJson)
       : undefined;
-  return component(
+  const result = component(
     'DigitalExperience',
     identity.name,
     descriptor,
@@ -164,6 +168,19 @@ async function contentComponent(
         : [`DigitalExperienceContentConfiguration:${encodeURIComponent(identity.name)}`]),
     ])
   );
+  if (
+    files.length === 2 &&
+    contentJson !== undefined &&
+    identity.workspace.startsWith('site/') &&
+    supportsNativeDigitalContent(descriptorJson, contentJson)
+  ) {
+    const snapshot = await readDigitalContentSnapshot(descriptor);
+    if (snapshot.descriptor !== descriptorJson || snapshot.content !== contentJson)
+      throw new Error('Digital Experience content changed during analysis');
+    result.sourceDigest = digitalContentDigest(snapshot);
+    result.facts = { kind: 'digital-content', isNativeValidationSupported: true };
+  }
+  return result;
 }
 
 function componentReference(definition: string): string {

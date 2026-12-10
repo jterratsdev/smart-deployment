@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { ReferenceTargetContext } from '../types/reference-resolution.js';
-import { nativePageArtifact, type NativePageIdentity, type NativePageSource } from './native-page-artifacts.js';
+import { nativePageArtifacts, type NativePageIdentity, type NativePageSource } from './native-page-artifacts.js';
 export type { NativePageSource } from './native-page-artifacts.js';
 
 const run = promisify(execFile);
@@ -51,7 +51,7 @@ export function acceptedNativePages(
         (item) =>
           item.fullName === name &&
           item.componentType === type &&
-          item.created === (type !== 'DigitalExperienceBundle') &&
+          item.created === (type === 'FlexiPage' || type === 'Layout') &&
           item.success === true
       ).length === 1
   );
@@ -77,12 +77,20 @@ export function createNativePageValidator(
           sourceApiVersion: target.apiVersion,
         })
       );
-      const artifacts = pages.map((page) => nativePageArtifact(page, randomUUID().replaceAll('-', '').slice(0, 24)));
+      const artifacts = pages.flatMap((page) =>
+        nativePageArtifacts(page, randomUUID().replaceAll('-', '').slice(0, 24))
+      );
+      const files = new Map<string, string>();
+      for (const artifact of artifacts) {
+        if (files.has(artifact.relativePath) && files.get(artifact.relativePath) !== artifact.xml)
+          throw new Error('Conflicting native validation source snapshots');
+        files.set(artifact.relativePath, artifact.xml);
+      }
       await Promise.all(
-        artifacts.map(async (artifact) => {
-          const filePath = path.join(directory, artifact.relativePath);
+        [...files].map(async ([relativePath, xml]) => {
+          const filePath = path.join(directory, relativePath);
           await mkdir(path.dirname(filePath), { recursive: true });
-          await writeFile(filePath, artifact.xml);
+          await writeFile(filePath, xml);
         })
       );
       try {

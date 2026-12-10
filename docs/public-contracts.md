@@ -90,6 +90,14 @@ remain blocked. Native success must cover the exact existing workspace and princ
 Only that descriptor's workspace-configuration guard is resolved. Content guards,
 Network and local config prerequisites remain, and descriptor hashes are rechecked
 before waves. This does not prove creation of a new site or validate its contents.
+Existing site views and theme layouts can additionally use native checkOnly with
+their exact two-file content item and workspace descriptor. Proof covers the SHA-256
+snapshot of all three files and resolves only that consumer's content guard and
+namespaced ExperienceComponent references. Local LWC, app, theme and workspace
+prerequisites remain. Extra resources, nonempty descriptor parents, data providers,
+component variations and unknown structural fields retain their guards. Adding a
+resource or changing any snapshot file invalidates proof. Native success must identify
+the existing content and workspace; it does not establish new-site creation support.
 The same consumer-bound validation covers `IsProtected`, `CreatedById` and
 `LastModifiedById` references in Custom Metadata layouts, and `ProfilePhotoId` and `BannerPhotoId` in
 User layouts. Temporary layout names preserve the owning `__mdt` or `User` object.

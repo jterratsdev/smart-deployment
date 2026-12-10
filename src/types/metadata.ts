@@ -183,6 +183,7 @@ export type DataQualityReference = {
 };
 
 export type MetadataFacts =
+  | { kind: 'digital-content'; isNativeValidationSupported: boolean }
   | { kind: 'digital-workspace'; isNativeValidationSupported: boolean }
   | {
       /** Configuration retained for native validation; these facts do not assert target validity. */

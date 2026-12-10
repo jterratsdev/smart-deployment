@@ -1,8 +1,34 @@
 import path from 'node:path';
 
-export type NativePageSource = { nodeId: string; xml: string };
-export type NativePageIdentity = { name: string; type: 'FlexiPage' | 'Layout' | 'DigitalExperienceBundle' };
+export type NativePageSource = {
+  nodeId: string;
+  xml: string;
+  digitalContent?: { content: string; workspaceXml: string };
+};
+export type NativePageIdentity = {
+  name: string;
+  type: 'FlexiPage' | 'Layout' | 'DigitalExperienceBundle' | 'DigitalExperience';
+};
 export type NativePageArtifact = NativePageIdentity & { relativePath: string; xml: string };
+
+export function nativePageArtifacts(source: NativePageSource, token: string): NativePageArtifact[] {
+  if (!source.digitalContent) return [nativePageArtifact(source, token)];
+  const match = /^DigitalExperience:(site\/([A-Za-z]\w*))\.(sfdc_cms__(?:view|themeLayout))\/([A-Za-z]\w*)$/.exec(
+    source.nodeId
+  );
+  if (!match) throw new Error('Unsupported native Digital Experience content identity');
+  const [, workspace, , contentType, name] = match;
+  const directory = path.join('main', 'default', 'digitalExperiences', workspace, contentType, name);
+  const identity = { name: source.nodeId.slice('DigitalExperience:'.length), type: 'DigitalExperience' as const };
+  return [
+    nativePageArtifact(
+      { nodeId: `DigitalExperienceBundle:${workspace}`, xml: source.digitalContent.workspaceXml },
+      token
+    ),
+    { ...identity, relativePath: path.join(directory, '_meta.json'), xml: source.xml },
+    { ...identity, relativePath: path.join(directory, 'content.json'), xml: source.digitalContent.content },
+  ];
+}
 
 /** Pages/layouts use fresh names; workspace checks retain an existing site identity. */
 export function nativePageArtifact(source: NativePageSource, token: string): NativePageArtifact {

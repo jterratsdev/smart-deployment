@@ -5,10 +5,21 @@ import type { ReferenceResolutionProvider, ReferenceResolutionReport } from '../
 import { getExecutionGraph, REFERENCE_EVIDENCE_TTL_MS } from '../dependencies/reference-resolution.js';
 import type { DependencyAnalysisResult } from '../types/dependency.js';
 import { validateNativePages, type NativePageValidator, type NativePageSource } from './native-page-validation.js';
+import { digitalContentDigest, readDigitalContentSnapshot } from '../utils/digital-content-snapshot.js';
 
 type PageCandidate = { component: MetadataComponent; references: string[] };
 
 function candidateReferences(component: MetadataComponent): string[] {
+  if (
+    component.type === 'DigitalExperience' &&
+    component.facts?.kind === 'digital-content' &&
+    component.facts.isNativeValidationSupported
+  ) {
+    const guard = `DigitalExperienceContentConfiguration:${encodeURIComponent(component.name)}`;
+    return [...component.dependencies].filter(
+      (reference) => reference === guard || reference.startsWith('ExperienceComponent:')
+    );
+  }
   if (
     component.type === 'DigitalExperienceBundle' &&
     /^site\/[A-Za-z]\w*$/.test(component.name) &&
@@ -125,6 +136,16 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
   private async readSources(): Promise<NativePageSource[]> {
     return Promise.all(
       this.pages.map(async ({ component }) => {
+        if (component.type === 'DigitalExperience') {
+          const snapshot = await readDigitalContentSnapshot(component.filePath);
+          if (digitalContentDigest(snapshot) !== component.sourceDigest)
+            throw new Error('Digital Experience source changed after analysis. Rebuild the deployment plan.');
+          return {
+            nodeId: `${component.type}:${component.name}`,
+            xml: snapshot.descriptor,
+            digitalContent: { content: snapshot.content, workspaceXml: snapshot.workspaceXml },
+          };
+        }
         const xml = await readFile(component.filePath, 'utf8');
         if (createHash('sha256').update(xml).digest('hex') !== component.sourceDigest)
           throw new Error('Page, layout or workspace source changed after analysis. Rebuild the deployment plan.');
