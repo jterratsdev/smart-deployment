@@ -8,14 +8,20 @@ import {
   parseDigitalConfig,
   parseDigitalAppTheme,
 } from '../../parsers/digital-experience-parser.js';
-import { digitalExperienceSource, digitalRouteUrlReference } from '../../utils/digital-experience-source.js';
+import {
+  digitalExperienceSource,
+  digitalRouteUrlReference,
+  digitalStyleReference,
+} from '../../utils/digital-experience-source.js';
+import { parseDigitalAppStyles } from '../../parsers/digital-app-page-parser.js';
 import { parseDigitalMobileRoutePaths } from '../../parsers/digital-navigation-parser.js';
-import { bindDigitalRouteUrls } from './digital-route-url-bindings.js';
 import { parseDigitalThemeLinks } from '../../parsers/digital-theme-parser.js';
 import { parseDigitalRoute } from '../../parsers/digital-route-parser.js';
 import { parseDigitalComponentDefinitions } from '../../parsers/digital-component-parser.js';
-import { digitalContentEvidence } from './digital-content-evidence.js';
 import type { MetadataComponent } from '../../types/metadata.js';
+import { digitalContentEvidence } from './digital-content-evidence.js';
+import { bindDigitalRouteUrls } from './digital-route-url-bindings.js';
+import { bindDigitalStyles } from './digital-style-bindings.js';
 import { buildScannerError, findDirectories, findFiles } from './scanner-runtime.js';
 import { bindDigitalAppPages, bindDigitalRouteSites } from './digital-app-bindings.js';
 
@@ -46,6 +52,7 @@ export async function scanDigitalExperiences(
   bindDigitalAppPages(components, errors);
   bindDigitalRouteSites(components, errors);
   await bindDigitalRouteUrls(components, errors);
+  await bindDigitalStyles(components, errors);
   return components;
 }
 
@@ -166,6 +173,9 @@ async function contentComponent(
       `DigitalExperienceBundle:${identity.workspace}`,
       ...(theme ? [`DigitalExperience:${identity.workspace}.sfdc_cms__theme/${theme}`] : []),
       ...(route ? [`DigitalExperience:${identity.workspace}.sfdc_cms__view/${route.view}`] : []),
+      ...(contentJson === undefined
+        ? []
+        : parseDigitalAppStyles(contentJson).map((fileName) => digitalStyleReference(identity.workspace, fileName))),
       ...(contentJson === undefined
         ? []
         : parseDigitalMobileRoutePaths(contentJson).map((url) => digitalRouteUrlReference(identity.workspace, url))),

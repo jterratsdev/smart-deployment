@@ -1,5 +1,9 @@
 import * as path from 'node:path';
 
+export function digitalStyleReference(workspace: string, fileName: string): string {
+  return `DigitalExperienceStyle:${encodeURIComponent(workspace)}:${encodeURIComponent(fileName)}`;
+}
+
 export function digitalRouteUrlReference(workspace: string, url: string): string {
   return `DigitalExperienceRouteUrl:${encodeURIComponent(workspace)}:${encodeURIComponent(url)}`;
 }

@@ -4,6 +4,7 @@ import { parseDigitalRoutePath } from '../../parsers/digital-navigation-parser.j
 import { digitalExperienceSource, digitalRouteUrlReference } from '../../utils/digital-experience-source.js';
 import type { MetadataComponent } from '../../types/metadata.js';
 import { buildScannerError } from './scanner-runtime.js';
+import { bindDigitalContentReferences } from './digital-content-reference-bindings.js';
 
 export async function bindDigitalRouteUrls(components: MetadataComponent[], errors: string[]): Promise<void> {
   const routes = new Map<string, string[]>();
@@ -22,25 +23,5 @@ export async function bindDigitalRouteUrls(components: MetadataComponent[], erro
       errors.push(buildScannerError('DigitalExperience', component.filePath, error));
     }
   }
-  for (const component of components)
-    for (const reference of [...component.dependencies]) {
-      const matches = routes.get(reference);
-      if (!matches?.length) continue;
-      if (matches.length !== 1) {
-        errors.push(
-          buildScannerError(
-            'DigitalExperience',
-            component.filePath,
-            new Error('Multiple routes match a Digital Experience navigation URL')
-          )
-        );
-        continue;
-      }
-      component.dependencies.delete(reference);
-      component.dependencies.add(matches[0]);
-      component.dependencyDetails = [
-        ...(component.dependencyDetails ?? []).filter((detail) => detail.nodeId !== reference),
-        { nodeId: matches[0], kind: 'hard', source: 'parser' },
-      ];
-    }
+  bindDigitalContentReferences(components, routes, errors, 'Multiple routes match a Digital Experience navigation URL');
 }
