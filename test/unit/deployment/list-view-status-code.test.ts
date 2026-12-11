@@ -5,25 +5,29 @@ import { listViewFilterReference } from '../../../src/dependencies/list-view-fil
 import type { TargetObjectDescription } from '../../../src/deployment/target-object-schema.js';
 import type { TargetListViewSnapshot } from '../../../src/deployment/target-list-view-snapshot.js';
 
-for (const [code, value] of [
-  ['D', 'Draft'],
-  ['A', 'Activated'],
+for (const [owner, alias, fieldName, code, value] of [
+  ['Order', 'ORDERS.STATUS_CODE', 'StatusCode', 'D', 'Draft'],
+  ['Order', 'ORDERS.STATUS_CODE', 'StatusCode', 'A', 'Activated'],
+  ['Knowledge__kav', 'PUBLISH_STATUS', 'PublishStatus', '1', 'Draft'],
+  ['Knowledge__kav', 'PUBLISH_STATUS', 'PublishStatus', '2', 'Online'],
+  ['Knowledge__kav', 'PUBLISH_STATUS', 'PublishStatus', '3', 'Archived'],
 ])
-  describe(`List view Order status code binding: ${code}`, () => {
-    const filters = [{ field: 'ORDERS.STATUS_CODE', operation: 'equals', value: code }];
-    const reference = listViewFilterReference('Order.AnyName', { scope: 'Everything', logic: '', filters }, 0);
+  describe(`List view ${owner} status code binding: ${code}`, () => {
+    const fullName = `${owner}.AnyName`;
+    const filters = [{ field: alias, operation: 'equals', value: code }];
+    const reference = listViewFilterReference(fullName, { scope: 'Everything', logic: '', filters }, 0);
     const view: TargetListViewSnapshot = {
-      fullName: 'Order.AnyName',
-      owner: 'Order',
-      metadata: { fullName: 'Order.AnyName', filterScope: 'Everything', filters },
+      fullName,
+      owner,
+      metadata: { fullName, filterScope: 'Everything', filters },
       runtime: {
         id: '00B000000000001',
-        sobjectType: 'Order',
+        sobjectType: owner,
         columns: [],
-        whereCondition: { field: 'StatusCode', operator: 'equals', values: [`'${value}'`] },
+        whereCondition: { field: fieldName, operator: 'equals', values: [`'${value}'`] },
       },
     };
-    const field = { name: 'StatusCode', type: 'picklist', picklistValues: [{ active: true, value }] };
+    const field = { name: fieldName, type: 'picklist', picklistValues: [{ active: true, value }] };
     async function observe(schema: TargetObjectDescription, snapshot = view) {
       return createTargetListViewFilterObserver(
         async () => schema,
@@ -39,22 +43,22 @@ for (const [code, value] of [
       });
     }
     it('binds the verified internal code only with matching runtime and active schema value', async () => {
-      const result = await observe({ name: 'Order', fields: [field] });
+      const result = await observe({ name: owner, fields: [field] });
       expect(result.status).to.equal('target-present');
-      expect(result.boundReferences).to.deep.equal(['CustomObject:Order', 'CustomField:Order.StatusCode']);
+      expect(result.boundReferences).to.deep.equal([`CustomObject:${owner}`, `CustomField:${owner}.${fieldName}`]);
     });
     for (const schema of [
       { name: 'Account', fields: [field] },
-      { name: 'Order', fields: [] },
-      { name: 'Order', fields: [{ ...field, type: 'string' }] },
-      { name: 'Order', fields: [{ ...field, picklistValues: [{ active: false, value }] }] },
-      { name: 'Order', fields: [{ ...field, picklistValues: [{ active: true, value: code, label: value }] }] },
+      { name: owner, fields: [] },
+      { name: owner, fields: [{ ...field, type: 'string' }] },
+      { name: owner, fields: [{ ...field, picklistValues: [{ active: false, value }] }] },
+      { name: owner, fields: [{ ...field, picklistValues: [{ active: true, value: code, label: value }] }] },
     ])
       it(`rejects unverified schema ${JSON.stringify(schema)}`, async () => {
         expect((await observe(schema)).status).to.equal('target-unknown');
       });
     it('rejects changed filters, wrong runtime fields and changed native values', async () => {
-      const schema = { name: 'Order', fields: [field] };
+      const schema = { name: owner, fields: [field] };
       expect(
         (
           await observe(schema, {
@@ -80,7 +84,7 @@ for (const [code, value] of [
             ...view,
             runtime: {
               ...view.runtime,
-              whereCondition: { field: 'StatusCode', operator: 'equals', values: ["'UnexpectedStatus'"] },
+              whereCondition: { field: fieldName, operator: 'equals', values: ["'UnexpectedStatus'"] },
             },
           })
         ).status
