@@ -45,15 +45,22 @@ export function createTargetListViewFilterObserver(describe: TargetDescribe, sna
       booleanFields,
       schema?.name === query.owner ? listViewValueBindings(schema) : []
     );
-    if (predicate.status !== 'matched') return { ...unknown, status: predicate.status };
-    const binding = await bindSchemaFieldPath(query.owner, predicate.field, describe);
-    if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
+    if (predicate.status !== 'matched' && predicate.status !== 'matched-group')
+      return { ...unknown, status: predicate.status };
+    const fields = predicate.status === 'matched' ? [predicate.field] : predicate.fields;
+    const references: string[] = [];
+    for (const field of fields) {
+      const binding = await bindSchemaFieldPath(query.owner, field, describe);
+      if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
+      references.push(...binding.boundReferences);
+    }
     return {
       reference,
       evidence,
-      ...binding,
+      status: 'target-present',
+      boundReferences: [...new Set(references)],
       reason:
-        'Filter binds through stable native configuration and a unique operator/value predicate; concrete schema definitions remain prerequisites.',
+        'Filter binds through stable native configuration and a unique predicate or complete boolean group; all concrete schema definitions remain prerequisites.',
     };
   };
 }

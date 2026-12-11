@@ -82,15 +82,41 @@ export function matchListViewPredicate(
   where: ListViewCondition | undefined,
   booleanFields: ReadonlySet<string> = new Set(),
   values: readonly ListViewValueBinding[] = []
-): { status: 'matched'; field: string } | { status: 'target-unknown' | 'ambiguous' } {
+):
+  | { status: 'matched'; field: string }
+  | { status: 'matched-group'; fields: string[] }
+  | { status: 'target-unknown' | 'ambiguous' } {
   const conditions = predicates(where);
   if (!conditions || !filters[index]) return { status: 'target-unknown' };
   const candidates = conditions.filter((condition) => matches(filters[index], condition, booleanFields, values));
   if (!candidates.length) return { status: 'target-unknown' };
+  if (isCompleteBooleanGroup(filters, candidates, booleanFields, values))
+    return { status: 'matched-group', fields: candidates.map((candidate) => candidate.field) };
   if (
     candidates.length !== 1 ||
     filters.filter((filter) => matches(filter, candidates[0], booleanFields, values)).length !== 1
   )
     return { status: 'ambiguous' };
   return { status: 'matched', field: candidates[0].field };
+}
+
+/** Retain the whole group: identical literals cannot establish individual alias identity. */
+function isCompleteBooleanGroup(
+  filters: readonly ListViewFilter[],
+  candidates: ListViewPredicate[],
+  booleanFields: ReadonlySet<string>,
+  values: readonly ListViewValueBinding[]
+): boolean {
+  if (candidates.length < 2 || new Set(candidates.map((candidate) => candidate.field)).size !== candidates.length)
+    return false;
+  if (!candidates.every((candidate) => booleanFields.has(candidate.field))) return false;
+  const group = filters.filter((filter) => matches(filter, candidates[0], booleanFields, values));
+  return (
+    group.length === candidates.length &&
+    candidates.every(
+      (candidate) =>
+        group.every((filter) => matches(filter, candidate, booleanFields, values)) &&
+        filters.filter((filter) => matches(filter, candidate, booleanFields, values)).length === group.length
+    )
+  );
 }
