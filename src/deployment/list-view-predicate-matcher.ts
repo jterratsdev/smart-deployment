@@ -1,6 +1,7 @@
 import type { ListViewFilter } from '../dependencies/list-view-filter-reference.js';
 import type { ListViewCondition, ListViewPredicate } from './target-list-view-snapshot.js';
 import type { ListViewValueBinding } from './list-view-value-bindings.js';
+import { matchListViewValueSet } from './list-view-value-set-matcher.js';
 
 const operators = new Map([
   ['equals', 'equals'],
@@ -88,6 +89,7 @@ export function matchListViewPredicate(
   | { status: 'target-unknown' | 'ambiguous' } {
   const conditions = predicates(where);
   if (!conditions || !filters[index]) return { status: 'target-unknown' };
+  if (filters[index].value?.includes(',')) return matchListViewValueSet(filters, index, where!);
   const candidates = conditions.filter((condition) => matches(filters[index], condition, booleanFields, values));
   if (!candidates.length) return { status: 'target-unknown' };
   if (isCompleteBooleanGroup(filters, candidates, booleanFields, values))
