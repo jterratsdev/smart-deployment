@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 import type { DependencyEdge, DependencyGraph } from '../../../src/types/dependency.js';
+import { Logger } from '../../../src/utils/logger.js';
 import { WaveBuilder } from '../../../src/waves/wave-builder.js';
 import { WaveValidator } from '../../../src/waves/wave-validator.js';
 
@@ -31,6 +32,25 @@ function fixture(): { graph: DependencyGraph; edges: DependencyEdge[] } {
 }
 
 describe('Compatible cycle deployment units', () => {
+  it('reports expanded component counts separately from deployment units', () => {
+    const { graph, edges } = fixture();
+    const original = Object.getOwnPropertyDescriptor(Logger.prototype, 'info')!;
+    const events: unknown[] = [];
+    try {
+      Logger.prototype.info = (message, context) => {
+        if (message === 'Wave generation completed') events.push(context);
+      };
+      const builder = new WaveBuilder({ dependencyEdges: edges });
+      builder.generateWaves(graph);
+      graph.get('ApexClass:First')!.add('ApexClass:Missing');
+      builder.generateWaves(graph);
+    } finally {
+      Object.defineProperty(Logger.prototype, 'info', original);
+    }
+    expect(events).to.have.length(2);
+    expect(events[0]).to.include({ waves: 2, components: 3, unplaced: 0, deploymentUnits: 2 });
+    expect(events[1]).to.include({ waves: 0, components: 0, unplaced: 3, deploymentUnits: 2 });
+  });
   it('groups acyclic Apex inheritance with mutual references but rejects circular inheritance', () => {
     const { graph, edges } = fixture();
     edges[0].executionConstraint = 'compile-order';

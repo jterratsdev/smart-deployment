@@ -206,6 +206,7 @@ export class WaveBuilder {
    * @ac US-038-AC-3: Components in wave N don't depend on wave N+1
    */
   public generateWaves(graph: DependencyGraph): WaveResult {
+    const startTime = Date.now();
     for (const node of graph.keys()) getNodeDeploymentStage(node);
     const units = buildDeploymentUnits(graph, this.options.dependencyEdges);
     const limit = this.options.maxComponentsPerWave || Number.POSITIVE_INFINITY;
@@ -227,18 +228,24 @@ export class WaveBuilder {
       }
       if (components.length) waves.push(this.createWave(components, waves.length + 1, false));
     }
+    const unplacedComponents = result.unplacedComponents.flatMap((unit) => units.members.get(unit)!).sort();
+    logger.info('Wave generation completed', {
+      waves: waves.length,
+      components: graph.size - unplacedComponents.length,
+      unplaced: unplacedComponents.length,
+      deploymentUnits: units.graph.size,
+      durationMs: Date.now() - startTime,
+    });
     return {
-      ...result,
       waves,
       totalComponents: graph.size,
-      unplacedComponents: result.unplacedComponents.flatMap((unit) => units.members.get(unit)!).sort(),
+      unplacedComponents,
       circularDependencies: collectExecutionCycleDiagnostics(units),
       stats: calculateWaveStats(waves),
     };
   }
 
-  private generateTopologyWaves(graph: DependencyGraph): WaveResult {
-    const startTime = Date.now();
+  private generateTopologyWaves(graph: DependencyGraph): Pick<WaveResult, 'waves' | 'unplacedComponents'> {
     const policy = this.getPlacementPolicy();
     const state = this.createPlacementState(graph);
 
@@ -269,24 +276,11 @@ export class WaveBuilder {
       });
     }
 
-    const stats = calculateWaveStats(state.waves);
-
-    const duration = Date.now() - startTime;
-    logger.info('Wave generation completed', {
-      waves: state.waves.length,
-      components: state.processed.size,
-      unplaced: state.unplacedComponents.length,
-      durationMs: duration,
-    });
-
     state.waves.sort((a, b) => a.number - b.number);
 
     return {
       waves: state.waves,
-      totalComponents: graph.size,
       unplacedComponents: state.unplacedComponents,
-      circularDependencies: [],
-      stats,
     };
   }
 
