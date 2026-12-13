@@ -1,18 +1,39 @@
 import path from 'node:path';
+import { isExperienceResource, type ExperienceFile } from '../utils/experience-bundle-snapshot.js';
 import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
 
 export type NativePageSource = {
   nodeId: string;
   xml: string;
+  experienceFiles?: ExperienceFile[];
   digitalContent?: { content: string; workspaceXml: string; stylesheet?: { fileName: string; content: string } };
 };
 export type NativePageIdentity = {
   name: string;
-  type: 'FlexiPage' | 'Layout' | 'DigitalExperienceBundle' | 'DigitalExperience';
+  type: 'ExperienceBundle' | 'FlexiPage' | 'Layout' | 'DigitalExperienceBundle' | 'DigitalExperience';
 };
 export type NativePageArtifact = NativePageIdentity & { relativePath: string; xml: string };
 
 export function nativePageArtifacts(source: NativePageSource, token: string): NativePageArtifact[] {
+  if (source.experienceFiles) {
+    const name = /^ExperienceBundle:([A-Za-z]\w*)$/.exec(source.nodeId)?.[1];
+    if (
+      !name ||
+      !source.experienceFiles.length ||
+      source.experienceFiles.some((f) => !isExperienceResource(f.relativePath))
+    )
+      throw new Error('Invalid ExperienceBundle payload');
+    const base = path.join('main', 'default', 'experiences', name);
+    const identity = { name, type: 'ExperienceBundle' as const };
+    return [
+      { ...identity, relativePath: base + '.site-meta.xml', xml: source.xml },
+      ...source.experienceFiles.map((f) => ({
+        ...identity,
+        relativePath: path.join(base, f.relativePath),
+        xml: f.content,
+      })),
+    ];
+  }
   if (!source.digitalContent) return [nativePageArtifact(source, token)];
   const parsed = source.nodeId.startsWith('DigitalExperience:')
     ? nativeDigitalContentIdentity(source.nodeId.slice('DigitalExperience:'.length))

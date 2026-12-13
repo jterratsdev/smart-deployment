@@ -32,6 +32,7 @@ type SimpleFileScanner = {
 type ParsedDependencies = {
   dependencies: Set<string>;
   dependencyDetails?: MetadataDependencyReference[];
+  facts?: MetadataComponent['facts'];
 };
 
 const SIMPLE_FILE_SCANNERS: SimpleFileScanner[] = [
@@ -175,7 +176,7 @@ export async function scanAdditionalMetadata(
   const translations = await scanObjectTranslations(packagePath, errors, shouldIgnore);
   const reports = await scanReports(packagePath, errors, shouldIgnore);
   const dashboards = await scanDashboards(packagePath, errors, shouldIgnore);
-  const experiences = await scanExperienceBundles(packagePath, errors, shouldIgnore);
+  const experiences = await scanExperienceBundles(packagePath, errors, shouldIgnore, fileComponents.flat());
   const assets = await scanContentAssets(packagePath, errors, shouldIgnore);
   const documents = await scanDocuments(packagePath, errors, shouldIgnore);
   const digitalExperiences = await scanDigitalExperiences(packagePath, errors, shouldIgnore);
@@ -241,6 +242,7 @@ function createComponent(options: {
   filePath: string;
   dependencies: Set<string>;
   dependencyDetails?: MetadataDependencyReference[];
+  facts?: MetadataComponent['facts'];
 }): MetadataComponent {
   return {
     name: options.name,
@@ -248,6 +250,7 @@ function createComponent(options: {
     filePath: options.filePath,
     dependencies: options.dependencies,
     dependencyDetails: options.dependencyDetails,
+    ...(options.facts ? { facts: options.facts } : {}),
     dependents: new Set<string>(),
     priorityBoost: 0,
   };
@@ -258,6 +261,9 @@ async function parseEmbeddedServiceConfigDependencies(filePath: string): Promise
   const dependencies = new Set<string>();
   addXmlTextDependencies(dependencies, parsed, 'brandingSet', 'BrandingSet');
   addXmlTextDependencies(dependencies, parsed, 'site', 'CustomSite');
+  const sites = collectXmlValues(parsed, 'picassoSite');
+  if (sites.length === 1 && dependencies.size === 1)
+    return { dependencies, facts: { kind: 'network', picassoSite: sites[0] } };
   addXmlTextDependencies(dependencies, parsed, 'aiAuthoringBundle', 'AiAuthoringBundle');
   addXmlTextDependencies(dependencies, parsed, 'agent', 'AiAuthoringBundle');
   return { dependencies };
@@ -274,6 +280,9 @@ async function parseNetworkDependencies(filePath: string): Promise<ParsedDepende
   const parsed = parseMetadataXml(await fs.readFile(filePath, 'utf-8'));
   const dependencies = new Set<string>();
   addXmlTextDependencies(dependencies, parsed, 'site', 'CustomSite');
+  const sites = collectXmlValues(parsed, 'picassoSite');
+  if (sites.length === 1 && dependencies.size === 1)
+    return { dependencies, facts: { kind: 'network', picassoSite: sites[0] } };
   return { dependencies };
 }
 

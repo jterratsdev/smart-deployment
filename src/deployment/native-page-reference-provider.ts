@@ -1,15 +1,23 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import {
+  experienceDigest,
+  readExperienceSnapshot,
+  supportsExperienceReference,
+} from '../utils/experience-bundle-snapshot.js';
 import type { MetadataComponent } from '../types/metadata.js';
 import type { ReferenceResolutionProvider, ReferenceResolutionReport } from '../types/reference-resolution.js';
 import { getExecutionGraph, REFERENCE_EVIDENCE_TTL_MS } from '../dependencies/reference-resolution.js';
 import type { DependencyAnalysisResult } from '../types/dependency.js';
-import { validateNativePages, type NativePageValidator, type NativePageSource } from './native-page-validation.js';
 import { digitalContentDigest, readDigitalContentSnapshot } from '../utils/digital-content-snapshot.js';
+import { validateNativePages, type NativePageValidator, type NativePageSource } from './native-page-validation.js';
 
 type PageCandidate = { component: MetadataComponent; references: string[] };
 
 function candidateReferences(component: MetadataComponent): string[] {
+  if (component.type === 'ExperienceBundle' && [...component.dependencies].some((dep) => dep.startsWith('Network:'))) {
+    return [...component.dependencies].filter((ref) => supportsExperienceReference(component.name, ref));
+  }
   if (
     component.type === 'DigitalExperience' &&
     component.facts?.kind === 'digital-content' &&
@@ -136,6 +144,16 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
   private async readSources(): Promise<NativePageSource[]> {
     return Promise.all(
       this.pages.map(async ({ component }) => {
+        if (component.type === 'ExperienceBundle') {
+          const snapshot = await readExperienceSnapshot(component.filePath.slice(0, -'.site-meta.xml'.length));
+          if (experienceDigest(snapshot) !== component.sourceDigest)
+            throw new Error('ExperienceBundle changed after analysis. Rebuild the deployment plan.');
+          return {
+            nodeId: 'ExperienceBundle:' + component.name,
+            xml: snapshot.descriptor,
+            experienceFiles: snapshot.resources,
+          };
+        }
         if (component.type === 'DigitalExperience') {
           const snapshot = await readDigitalContentSnapshot(component.filePath);
           if (digitalContentDigest(snapshot) !== component.sourceDigest)

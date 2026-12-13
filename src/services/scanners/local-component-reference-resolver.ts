@@ -15,6 +15,16 @@ export function resolveLocalComponentReferences(components: readonly MetadataCom
     inventory.get(component.name)!.add(`${component.type}:${component.name}`);
   }
   return components.map((component) => {
+    if (component.type === 'ExperienceBundle') {
+      const dependencies = new Set(
+        [...component.dependencies].map((ref) => {
+          const match = /^ExperienceComponent:c%3A([A-Za-z]\w*)$/.exec(ref);
+          const candidates = match ? [...(inventory.get(match[1]) ?? [])] : [];
+          return candidates.length === 1 ? candidates[0] : ref;
+        })
+      );
+      return { ...component, dependencies };
+    }
     if (component.type !== 'FlexiPage' && component.type !== 'AuraDefinitionBundle') return component;
     const details = completeDependencyDetails(component);
     const resolved = details.map((detail) => resolveReference(detail, inventory));

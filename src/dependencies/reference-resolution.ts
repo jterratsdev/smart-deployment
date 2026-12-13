@@ -1,3 +1,4 @@
+import { supportsExperienceReference } from '../utils/experience-bundle-snapshot.js';
 import type { DependencyAnalysisResult, DependencyGraph } from '../types/dependency.js';
 import type {
   ExecutionProjection,
@@ -5,8 +6,8 @@ import type {
   ReferenceResolutionReport,
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
-import { getPlatformReferenceContract } from './platform-reference-contracts.js';
 import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
+import { getPlatformReferenceContract } from './platform-reference-contracts.js';
 export { RECORD_ID_PLATFORM_CONTRACT } from './platform-reference-contracts.js';
 
 export const REFERENCE_EVIDENCE_TTL_MS = 5 * 60 * 1000;
@@ -146,6 +147,8 @@ function validateObservation(
 function hasSupportedConsumer(observation: ReferenceResolution): boolean {
   const node = observation.consumer?.nodeId ?? '';
   if (/^(?:FlexiPage|Layout):.+$/.test(node)) return true;
+  if (node.startsWith('ExperienceBundle:'))
+    return supportsExperienceReference(node.slice('ExperienceBundle:'.length), observation.reference);
   const contentName = node.startsWith('DigitalExperience:') ? node.slice('DigitalExperience:'.length) : '';
   if (nativeDigitalContentIdentity(contentName))
     return (
