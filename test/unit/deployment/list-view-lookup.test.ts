@@ -1,5 +1,7 @@
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
+import { listViewColumnReference } from '../../../src/dependencies/list-view-column-reference.js';
+import { createTargetListViewColumnObserver } from '../../../src/deployment/target-list-view-column-observer.js';
 import {
   createTargetListViewLookup,
   type TargetListViewClient,
@@ -49,6 +51,35 @@ describe('Target ListView lookup', () => {
     });
     expect(second).to.deep.equal(first);
     expect(f.calls).to.deep.equal({ list: 1, metadata: 2, describe: 1 });
+  });
+
+  it('verifies only the leading name of a filtered custom view and retains independent field guards', async () => {
+    const f = fixture();
+    f.inventory.sobjectType = f.runtime.sobjectType = 'Audit__c';
+    f.metadata.fullName = 'Audit__c.All';
+    f.metadata.columns = ['NAME', 'Time__c', 'Action__c'];
+    f.runtime.columns = ['Name', 'Action__c'].map((fieldNameOrPath) => ({ hidden: false, fieldNameOrPath }));
+    const observe = async (index: number, nameField = true) =>
+      createTargetListViewColumnObserver(
+        async () => ({ name: 'Audit__c', fields: [{ name: 'Name', nameField }, { name: 'Action__c' }] }),
+        createTargetListViewLookup(f.client)
+      )(listViewColumnReference(f.metadata.fullName, f.metadata.columns, index), {
+        resolver: 'test',
+        source: 'test',
+        observedAt: '2026-12-13T00:00:00Z',
+        apiVersion: '67.0',
+        orgId: 'org',
+        principal: 'user',
+        completeness: 'positive-only',
+      });
+    expect((await observe(0)).boundReferences).to.deep.equal(['CustomObject:Audit__c', 'CustomField:Audit__c.Name']);
+    expect((await observe(0, false)).status).to.equal('target-unknown');
+    expect((await observe(1)).status).to.equal('target-unknown');
+    f.runtime.columns.reverse();
+    expect((await observe(0)).status).to.equal('target-unknown');
+    f.runtime.columns.reverse();
+    f.metadata.columns[1] = 'OTHER';
+    expect((await observe(0)).status).to.equal('target-unknown');
   });
 
   const invalid: Array<[string, (f: ReturnType<typeof fixture>) => void]> = [

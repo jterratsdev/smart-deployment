@@ -20,13 +20,19 @@ export function createTargetListViewColumnObserver(describe: TargetDescribe, loo
       !view ||
       view.fullName !== query.fullName ||
       view.owner !== query.owner ||
-      view.columns.length !== view.fields.length
+      (!view.nameOnly && view.columns.length !== view.fields.length)
     )
       return unknown;
     if (listViewColumnsDigest(view.columns) !== query.digest || view.columns[query.index] !== query.alias)
       return unknown;
     const field = view.fields[query.index];
     if (!field) return unknown;
+    if (view.nameOnly) {
+      if (query.index !== 0 || query.alias !== 'NAME' || field !== 'Name') return unknown;
+      const schema = await describe(view.owner);
+      if (schema?.name !== view.owner || !schema.fields.some((item) => item.name === field && item.nameField === true))
+        return unknown;
+    }
     const binding =
       field === 'Owner.NameOrAlias'
         ? await bindListViewOwnerColumn(view.owner, describe)
