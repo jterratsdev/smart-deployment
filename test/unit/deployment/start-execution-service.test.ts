@@ -206,6 +206,33 @@ describe('StartExecutionService', () => {
     }
   });
 
+  it('blocks a guarded rule in a later wave before deploying the first one', async () => {
+    tempDir = await mkdtemp(path.join(os.tmpdir(), 'start-guarded-rule-'));
+    const context = createDeploymentContext(
+      [createComponent(tempDir), createComponent(tempDir, 'Lead.Standard', 'DuplicateRule')],
+      [['ApexClass:TestClass'], ['DuplicateRule:Lead.Standard']]
+    );
+    const runner = new CapturingDeploymentRunner();
+    const service = new StartExecutionService({ deploymentRunner: runner });
+    let message = '';
+    try {
+      await service.execute({
+        dryRun: false,
+        validateOnly: false,
+        allowCycleRemediation: false,
+        skipTests: true,
+        targetOrg: 'fixture@example.com',
+        sourcePath: tempDir,
+        deploymentContext: context,
+        log: () => {},
+      });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).to.include('DuplicateRule:Lead.Standard');
+    expect(runner.calls).to.be.empty;
+  });
+
   it('rejects an incomplete deployment plan before creating Salesforce or state clients', async () => {
     tempDir = await mkdtemp(path.join(os.tmpdir(), 'start-invalid-wave-'));
     const context = createDeploymentContext(createComponent(tempDir));

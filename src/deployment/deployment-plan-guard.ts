@@ -5,6 +5,7 @@ import { buildDeploymentUnits } from '../waves/deployment-units.js';
 import { WaveValidator } from '../waves/wave-validator.js';
 import type { Wave } from '../waves/wave-builder.js';
 import type { ReferenceResolutionReport } from '../types/reference-resolution.js';
+import { buildDataQualityRuleGuardError, findDataQualityRuleComponentKeys } from './data-quality-rule-guard.js';
 
 export function assertRemediationEvidenceScope(
   plan: CycleRemediationPlan | undefined,
@@ -37,6 +38,8 @@ export function prepareExecutionRemediation(options: {
   allowCycleRemediation: boolean;
   log: (message: string) => void;
 }): CycleRemediationPlan | undefined {
+  const blocked = findDataQualityRuleComponentKeys([...options.components.values()]);
+  if (blocked.length) throw new Error(buildDataQualityRuleGuardError(blocked));
   for (const [component, dependencies] of options.graph) {
     for (const dependency of dependencies) {
       if (!options.graph.has(dependency))
