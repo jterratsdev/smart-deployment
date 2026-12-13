@@ -7,12 +7,29 @@ export type ReportFieldBinding =
 // Activity is a metadata supertype; these Analytics columns belong to concrete records in the API.
 // https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-task.html
 const ACTIVITY_COLUMNS = new Map<string, { owners: readonly string[]; field: string }>([
+  ['CreatedDate', { owners: ['Task', 'Event'], field: 'CreatedDate' }],
+  ['DurationInMinutes', { owners: ['Event'], field: 'DurationInMinutes' }],
+  ['CreatedBy.Name', { owners: ['Task', 'Event'], field: 'CreatedBy.Name' }],
+  ['Account.Name', { owners: ['Task', 'Event'], field: 'Account.Name' }],
   ['Subject', { owners: ['Task', 'Event'], field: 'Subject' }],
   ['ActivityDate', { owners: ['Task', 'Event'], field: 'ActivityDate' }],
   ['ActivityType', { owners: ['Task', 'Event'], field: 'Type' }],
   ['Priority', { owners: ['Task'], field: 'Priority' }],
   ['Status', { owners: ['Task'], field: 'Status' }],
   ['Owner.Name', { owners: ['Task', 'Event'], field: 'Owner.Name' }],
+]);
+
+const activityLookups = new Map([
+  ['Owner.Name', { entity: 'Owner.Name', key: 'OwnerId' }],
+  ['CreatedBy.Name', { entity: 'User.Name', key: 'CreatedById' }],
+  ['Account.Name', { entity: 'Account.Name', key: 'AccountId' }],
+]);
+
+const reportChildren = new Map([
+  ['Campaign.CampaignMember', 'CampaignMembers'],
+  ['Opportunity.OpportunityHistory', 'OpportunityHistories'],
+  ['Opportunity.OpportunityLineItem', 'OpportunityLineItems'],
+  ['Opportunity.Partner', 'Partners'],
 ]);
 
 const PARTNER_TITLE_OBJECTS = new Set(['PartnerMarketingBudget', 'PartnerFundRequest', 'PartnerFundClaim']);
@@ -32,20 +49,24 @@ export async function bindReportFieldPath(
   if (!path || !/^[A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+$/.test(path) || !entityColumn) return { status: 'target-unknown' };
   const [owner, ...fields] = path.split('.');
   const fieldPath = fields.join('.');
-  const activityEntity = fieldPath === 'Owner.Name' ? fieldPath : path;
-  if (owner === 'Activity' && activityEntity === entityColumn && ACTIVITY_COLUMNS.has(fieldPath))
+  const activityEntity = activityLookups.get(fieldPath)?.entity ?? path;
+  if (
+    owner === 'Activity' &&
+    activityEntity === entityColumn &&
+    (ACTIVITY_COLUMNS.has(fieldPath) || /^[A-Za-z]\w*__c$/.test(fieldPath))
+  )
     return bindActivityColumn(fieldPath, describe);
   return followFieldPath(owner, fields, entityColumn, describe);
 }
 
 async function bindActivityColumn(field: string, describe: TargetDescribe): Promise<ReportFieldBinding> {
-  const { owners, field: concreteField } = ACTIVITY_COLUMNS.get(field)!;
+  const { owners, field: concreteField } = ACTIVITY_COLUMNS.get(field) ?? { owners: ['Task', 'Event'], field };
   const bindings = await Promise.all(
     owners.map((owner) =>
       followFieldPath(
         owner,
         concreteField.split('.'),
-        concreteField === 'Owner.Name' ? concreteField : `${owner}.${concreteField}`,
+        activityLookups.get(concreteField)?.entity ?? `${owner}.${concreteField}`,
         describe
       )
     )
@@ -58,7 +79,7 @@ async function bindActivityColumn(field: string, describe: TargetDescribe): Prom
     boundReferences: [
       ...new Set([
         'CustomObject:Activity',
-        `CustomField:Activity.${field === 'Owner.Name' ? 'OwnerId' : field}`,
+        `CustomField:Activity.${activityLookups.get(field)?.key ?? field}`,
         ...bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.boundReferences : [])),
       ]),
     ],
@@ -77,7 +98,7 @@ async function followFieldPath(
   const links = schema.fields.filter(
     (field) => field.relationshipName === fields[0] || (field.name === fields[0] && field.name.endsWith('__c'))
   );
-  if (links.length === 0) return bindUnnamedChildField(schema, fields, entityColumn, describe);
+  if (links.length === 0) return bindChildField(schema, fields, entityColumn, describe);
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   const link = links[0];
   if (fields.join('.') === 'Owner.Name' && entityColumn === 'Owner.Name' && link.name === 'OwnerId')
@@ -100,30 +121,37 @@ async function followFieldPath(
   };
 }
 
-async function bindUnnamedChildField(
+function matchesChildPath(
+  parent: string,
+  child: NonNullable<TargetObjectDescription['childRelationships']>[number],
+  fields: string[],
+  entityColumn: string
+): boolean {
+  const expected = reportChildren.get(parent + '.' + child.childSObject);
+  if (expected) return child.relationshipName === expected && child.field === parent + 'Id';
+  return !child.relationshipName && fields.length === 2 && entityColumn === fields.join('.');
+}
+
+async function bindChildField(
   parent: TargetObjectDescription,
   fields: string[],
   entityColumn: string,
   describe: TargetDescribe
 ): Promise<ReportFieldBinding> {
   const unknown: ReportFieldBinding = { status: 'target-unknown' };
-  if (
-    fields.length !== 2 ||
-    entityColumn !== fields.join('.') ||
-    [parent.name, fields[0]].some((name) => name.includes('__'))
-  )
-    return unknown;
+  if (fields.length < 2 || [parent.name, fields[0]].some((name) => name.includes('__'))) return unknown;
   const children = parent.childRelationships?.filter((child) => child.childSObject === fields[0]) ?? [];
   if (children.length > 1) return { status: 'ambiguous' };
   const child = children[0];
-  if (!child || child.relationshipName || !/^[A-Za-z][\w]*$/.test(child.field) || child.field.includes('__'))
-    return unknown;
+  if (!child || !/^[A-Za-z][\w]*$/.test(child.field) || child.field.includes('__')) return unknown;
+  if (!matchesChildPath(parent.name, child, fields, entityColumn)) return unknown;
   const schema = await describe(child.childSObject);
   if (schema?.name !== child.childSObject || !Array.isArray(schema.fields)) return unknown;
   const keys = schema.fields.filter((field) => field.name === child.field);
   if (keys.length > 1) return { status: 'ambiguous' };
   if (keys.length !== 1 || keys[0].referenceTo?.length !== 1 || keys[0].referenceTo[0] !== parent.name) return unknown;
-  const terminal = bindTerminalField(schema, fields[1], entityColumn);
+  if (child.relationshipName && keys[0].relationshipName !== parent.name) return unknown;
+  const terminal = await followFieldPath(schema.name, fields.slice(1), entityColumn, describe);
   if (terminal.status !== 'target-present') return terminal;
   return {
     ...terminal,
