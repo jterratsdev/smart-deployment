@@ -3,6 +3,7 @@ import type { ReferenceEvidence, ReferenceResolution } from '../types/reference-
 import type { TargetDescribe } from './target-object-schema.js';
 import type { TargetListViewLookup } from './target-list-view-lookup.js';
 import { bindSchemaFieldPath } from './target-schema-field-path.js';
+import { bindListViewOwnerColumn } from './target-list-view-owner-column.js';
 
 export function createTargetListViewColumnObserver(describe: TargetDescribe, lookup?: TargetListViewLookup) {
   return async (reference: string, evidence: ReferenceEvidence): Promise<ReferenceResolution> => {
@@ -26,7 +27,10 @@ export function createTargetListViewColumnObserver(describe: TargetDescribe, loo
       return unknown;
     const field = view.fields[query.index];
     if (!field) return unknown;
-    const binding = await bindSchemaFieldPath(view.owner, field, describe);
+    const binding =
+      field === 'Owner.NameOrAlias'
+        ? await bindListViewOwnerColumn(view.owner, describe)
+        : await bindSchemaFieldPath(view.owner, field, describe);
     if (binding.status !== 'target-present') return { ...unknown, status: binding.status };
     return {
       reference,

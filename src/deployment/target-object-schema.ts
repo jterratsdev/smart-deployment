@@ -8,6 +8,7 @@ export type TargetObjectDescription = {
     referenceTo?: string[] | null;
     compoundFieldName?: string | null;
     nameField?: boolean;
+    namePointing?: boolean;
   }>;
   childRelationships?: Array<{ relationshipName?: string | null; childSObject: string; field: string }>;
 };
