@@ -32,7 +32,7 @@ export function parseObjectTranslation(name: string, xml: string): Set<string> {
     if (reference.layout?.trim()) dependencies.add(`Layout:${owner}-${reference.layout}`);
   }
   for (const reference of normalizeArray(definition.standardFields)) {
-    if (reference.name?.trim()) dependencies.add(`TranslationField:${owner}:${reference.name}`);
+    if (reference.name?.trim()) dependencies.add(standardTranslationReference(owner, reference.name));
   }
   return dependencies;
 }
@@ -50,7 +50,12 @@ function translationOwner(name: string): string {
 }
 
 function translationFieldReference(owner: string, field: string): string {
-  return field.endsWith('__c') ? `CustomField:${owner}.${field}` : `TranslationField:${owner}:${field}`;
+  return field.endsWith('__c') ? `CustomField:${owner}.${field}` : standardTranslationReference(owner, field);
+}
+
+function standardTranslationReference(owner: string, field: string): string {
+  if (owner === 'Account' && field === 'rating_account') return 'CustomField:Account.Rating';
+  return `TranslationField:${owner}:${field}`;
 }
 
 function parseTranslationXml<T>(xml: string, root: string): T {

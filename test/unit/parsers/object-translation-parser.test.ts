@@ -25,7 +25,22 @@ describe('object translation parser', () => {
     ]);
   });
 
-  it('retains standard-field translation aliases as unresolved identities', () => {
+  it('binds the Account rating translation without inferring aliases from names or labels', () => {
+    const xml = '<CustomFieldTranslation><name>rating_account</name></CustomFieldTranslation>';
+    expect(parseFieldTranslation('Account-en_US', xml)).to.equal('CustomField:Account.Rating');
+    expect(parseFieldTranslation('Lead-en_US', xml)).to.equal('TranslationField:Lead:rating_account');
+    expect(parseFieldTranslation('Account-de', xml.replace('rating_account', 'rating__c'))).to.equal(
+      'CustomField:Account.rating__c'
+    );
+    expect([
+      ...parseObjectTranslation(
+        'Account-es',
+        '<CustomObjectTranslation><standardFields><name>rating_account</name></standardFields></CustomObjectTranslation>'
+      ),
+    ]).to.include('CustomField:Account.Rating');
+  });
+
+  it('retains unknown standard-field translation aliases as unresolved identities', () => {
     expect(
       parseFieldTranslation(
         'Account-de',
