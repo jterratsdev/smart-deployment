@@ -53,7 +53,10 @@ function printDeployResult(result) {
   process.stdout.write(JSON.stringify({ status: result.status === 'Succeeded' ? 0 : 1, result }, null, 2) + '\\n');
 }
 
-if (args.join(' ').startsWith('project deploy start')) {
+if (scenario === 'large') {
+  record();
+  printDeployResult({id:'0AfLARGE00000001',status:'Succeeded',numberComponentsDeployed:3491,details:{payload:'x'.repeat(1200000)}});
+} else if (args.join(' ').startsWith('project deploy start')) {
   record({ command: 'start', scenario });
 
   if (scenario === 'partial-failure') {
@@ -83,11 +86,11 @@ if (args.join(' ').startsWith('project deploy start')) {
     numberTestErrors: 0,
   });
   process.exit(0);
+} else {
+  record({ command: 'unknown', scenario });
+  process.stderr.write('Unexpected fake sf invocation: ' + args.join(' ') + '\\n');
+  process.exit(1);
 }
-
-record({ command: 'unknown', scenario });
-process.stderr.write('Unexpected fake sf invocation: ' + args.join(' ') + '\\n');
-process.exit(1);
 `;
 
 describe('Deployment validation harness', () => {
@@ -108,6 +111,19 @@ describe('Deployment validation harness', () => {
     restoreEnv('SMART_DEPLOYMENT_FAKE_SF_SCENARIO', originalScenario);
     restoreEnv('SMART_DEPLOYMENT_FAKE_SF_LOG', originalLog);
     await rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('reads large deploy, report and resume results without truncating the job ID', async () => {
+    const harness = await createHarness('large');
+    const cli = new SfCliIntegration();
+    const manifestPath = path.join(tempDir, 'manifest with spaces.xml');
+    const started = await cli.deploy({ manifestPath, targetOrg: 'qa' });
+    expect(started.success).to.equal(true);
+    const id = '0AfLARGE00000001';
+    for (const result of [started, await cli.checkDeploymentStatus(id, 'qa'), await cli.resumeDeployment(id)]) {
+      expect(result).to.include({ success: true, deploymentId: id, componentSuccesses: 3491 });
+    }
+    expect((await readFakeSfInvocations(harness.logPath))[0].manifestPath).to.equal(manifestPath);
   });
 
   it('executes a successful start-style deployment through fake sf and generated manifests', async () => {

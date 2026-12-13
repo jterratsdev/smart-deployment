@@ -17,8 +17,8 @@ type SfCliIntegrationPrivate = {
     checkOnly?: boolean;
     destructiveChangesPath?: string;
     destructiveChangesTiming?: 'pre' | 'post';
-  }) => string;
-  buildResumeCommand: (deploymentId: string) => string;
+  }) => string[];
+  buildResumeCommand: (deploymentId: string) => string[];
   parseDeploymentOutput: (
     output: string,
     failed?: boolean
@@ -110,13 +110,24 @@ describe('Deployment Engine Suite', () => {
         checkOnly: true,
       });
 
-      expect(command).to.include('sf project deploy start');
-      expect(command).to.include('--manifest /tmp/package.xml');
-      expect(command).to.include('--target-org qa@example.com');
-      expect(command).to.include('--test-level RunSpecifiedTests');
-      expect(command).to.include('--tests AlphaTest BetaTest');
-      expect(command).to.include('--dry-run');
-      expect(command).to.include('--json');
+      expect(command).to.deep.equal([
+        'project',
+        'deploy',
+        'start',
+        '--manifest',
+        '/tmp/package.xml',
+        '--target-org',
+        'qa@example.com',
+        '--json',
+        '--wait',
+        '60',
+        '--test-level',
+        'RunSpecifiedTests',
+        '--tests',
+        'AlphaTest',
+        'BetaTest',
+        '--dry-run',
+      ]);
     });
 
     it('builds destructive deploy commands with empty package and post destructive manifest', () => {
@@ -130,9 +141,20 @@ describe('Deployment Engine Suite', () => {
         targetOrg: 'qa@example.com',
       });
 
-      expect(command).to.include('--manifest /tmp/package.xml');
-      expect(command).to.include('--post-destructive-changes /tmp/destructiveChanges.xml');
-      expect(command).to.include('--target-org qa@example.com');
+      expect(command).to.deep.equal([
+        'project',
+        'deploy',
+        'start',
+        '--manifest',
+        '/tmp/package.xml',
+        '--target-org',
+        'qa@example.com',
+        '--json',
+        '--wait',
+        '60',
+        '--post-destructive-changes',
+        '/tmp/destructiveChanges.xml',
+      ]);
     });
 
     it('builds resume commands without target org because the current Salesforce CLI rejects that flag', () => {
@@ -141,7 +163,7 @@ describe('Deployment Engine Suite', () => {
 
       const command = internals.buildResumeCommand('0Afxx0000009999');
 
-      expect(command).to.equal('sf project deploy resume --job-id 0Afxx0000009999 --json');
+      expect(command).to.deep.equal(['project', 'deploy', 'resume', '--job-id', '0Afxx0000009999', '--json']);
       expect(command).not.to.include('--target-org');
     });
 
@@ -177,6 +199,7 @@ describe('Deployment Engine Suite', () => {
       const integration = new SfCliIntegration();
       const internals = integration as unknown as SfCliIntegrationPrivate;
 
+      expect(internals.parseDeploymentOutput('truncated output').success).to.equal(false);
       const result = internals.parseDeploymentOutput('plain text failure', true);
 
       expect(result.success).to.equal(false);

@@ -11,12 +11,13 @@
  * @issue #85
  */
 
-import { exec } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { getLogger } from '../utils/logger.js';
 import { normalizeDeploymentDiagnostics, type DeploymentDiagnostic } from './deployment-error-diagnostics.js';
 
-const execAsync = promisify(exec);
+const run = promisify(execFile);
+const maxBuffer = 16 * 1024 * 1024;
 const logger = getLogger('SfCliIntegration');
 
 export type TestLevel = 'NoTestRun' | 'RunSpecifiedTests' | 'RunLocalTests' | 'RunAllTestsInOrg';
@@ -63,13 +64,16 @@ export class SfCliIntegration {
 
     try {
       // AC-5: Capture output
-      const { stdout, stderr } = await execAsync(command, { cwd: options.workingDirectory });
-      const output = stdout + stderr;
+      const { stdout } = await run('sf', command, { cwd: options.workingDirectory, maxBuffer });
 
       // AC-6: Parse deployment results
-      const result = this.parseDeploymentOutput(output);
+      const result = this.parseDeploymentOutput(stdout);
 
-      logger.info('Deployment completed', { result });
+      logger.info('Deployment completed', {
+        deploymentId: result.deploymentId,
+        status: result.status,
+        componentSuccesses: result.componentSuccesses,
+      });
       return result;
     } catch (error) {
       logger.error('Deployment failed', { error });
@@ -78,21 +82,26 @@ export class SfCliIntegration {
     }
   }
 
-  private buildDeployCommand(options: DeploymentOptions): string {
+  private buildDeployCommand(options: DeploymentOptions): string[] {
     const parts = [
-      'sf project deploy start',
-      `--manifest ${options.manifestPath}`,
-      `--target-org ${options.targetOrg}`,
+      'project',
+      'deploy',
+      'start',
+      '--manifest',
+      options.manifestPath,
+      '--target-org',
+      options.targetOrg,
       '--json',
-      '--wait 60',
+      '--wait',
+      '60',
     ];
 
     if (options.testLevel) {
-      parts.push(`--test-level ${options.testLevel}`);
+      parts.push('--test-level', options.testLevel);
     }
 
     if (options.tests && options.tests.length > 0) {
-      parts.push(`--tests ${options.tests.join(' ')}`);
+      parts.push('--tests', ...options.tests);
     }
 
     if (options.checkOnly) {
@@ -106,7 +115,7 @@ export class SfCliIntegration {
       );
     }
 
-    return parts.join(' ');
+    return parts;
   }
 
   private parseDeploymentOutput(output: string, failed = false): DeploymentResult {
@@ -144,7 +153,7 @@ export class SfCliIntegration {
 
     // Fallback for non-JSON output
     return {
-      success: !failed,
+      success: false,
       status: failed ? 'Failed' : 'Unknown',
       componentSuccesses: 0,
       componentFailures: failed ? 1 : 0,
@@ -154,10 +163,10 @@ export class SfCliIntegration {
   }
 
   public async checkDeploymentStatus(deploymentId: string, targetOrg: string): Promise<DeploymentResult> {
-    const command = `sf project deploy report --job-id ${deploymentId} --target-org ${targetOrg} --json`;
+    const command = ['project', 'deploy', 'report', '--job-id', deploymentId, '--target-org', targetOrg, '--json'];
 
     try {
-      const { stdout } = await execAsync(command);
+      const { stdout } = await run('sf', command, { maxBuffer });
       return this.parseDeploymentOutput(stdout);
     } catch (error) {
       logger.error('Failed to check deployment status', { error, deploymentId });
@@ -170,7 +179,7 @@ export class SfCliIntegration {
     const command = this.buildResumeCommand(deploymentId);
 
     try {
-      const { stdout } = await execAsync(command);
+      const { stdout } = await run('sf', command, { maxBuffer });
       return this.parseDeploymentOutput(stdout);
     } catch (error) {
       logger.error('Failed to resume deployment', { error, deploymentId });
@@ -179,13 +188,15 @@ export class SfCliIntegration {
     }
   }
 
-  private buildResumeCommand(deploymentId: string): string {
-    return `sf project deploy resume --job-id ${deploymentId} --json`;
+  private buildResumeCommand(deploymentId: string): string[] {
+    return ['project', 'deploy', 'resume', '--job-id', deploymentId, '--json'];
   }
 
   private collectExecOutput(error: unknown): string {
     if (error instanceof Error) {
       const execFailure = error as ExecFailure;
+      if ('code' in execFailure && execFailure.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')
+        return 'Salesforce CLI output exceeded the capture limit. Verify the remote job before retrying.';
       const output = [execFailure.stdout, execFailure.stderr, execFailure.message]
         .filter((value): value is string => typeof value === 'string' && value.length > 0)
         .join('\n');
