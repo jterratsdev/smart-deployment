@@ -17,10 +17,14 @@ const ACTIVITY_COLUMNS = new Map<string, { owners: readonly string[]; field: str
   ['Priority', { owners: ['Task'], field: 'Priority' }],
   ['Status', { owners: ['Task'], field: 'Status' }],
   ['Owner.Name', { owners: ['Task', 'Event'], field: 'Owner.Name' }],
+  ['Owner.Alias', { owners: ['Task', 'Event'], field: 'Owner.Alias' }],
+  ['Owner.UserRole.Name', { owners: ['Task', 'Event'], field: 'Owner.UserRole.Name' }],
 ]);
 
 const activityLookups = new Map([
   ['Owner.Name', { entity: 'Owner.Name', key: 'OwnerId' }],
+  ['Owner.Alias', { entity: 'Owner.Alias', key: 'OwnerId' }],
+  ['Owner.UserRole.Name', { entity: 'UserRole.Name', key: 'OwnerId' }],
   ['CreatedBy.Name', { entity: 'User.Name', key: 'CreatedById' }],
   ['Account.Name', { entity: 'Account.Name', key: 'AccountId' }],
 ]);
@@ -95,14 +99,18 @@ async function followFieldPath(
   const schema = await describe(owner);
   if (schema?.name !== owner || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
   if (fields.length === 1) return bindTerminalField(schema, fields[0], entityColumn);
+  const contact = owner === 'Opportunity' && fields.join('.') === 'Contact.Name' && entityColumn === 'Contact.Name';
   const links = schema.fields.filter(
-    (field) => field.relationshipName === fields[0] || (field.name === fields[0] && field.name.endsWith('__c'))
+    (field) =>
+      field.relationshipName === fields[0] ||
+      (field.name === fields[0] && field.name.endsWith('__c')) ||
+      (contact && !field.relationshipName && field.name === 'ContactId' && field.referenceTo?.[0] === 'Contact')
   );
   if (links.length === 0) return bindChildField(schema, fields, entityColumn, describe);
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   const link = links[0];
-  if (fields.join('.') === 'Owner.Name' && entityColumn === 'Owner.Name' && link.name === 'OwnerId')
-    return bindOwnerName(owner, link.referenceTo, describe);
+  if (link.name === 'OwnerId' && ownerColumns.get(fields.join('.')) === entityColumn && link.referenceTo?.length === 2)
+    return bindOwnerColumn(owner, link.referenceTo, fields.slice(1), describe);
   const isCustomFieldPath =
     link.name.endsWith('__c') && link.name === fields[0] && entityColumn === `${owner}.${fields.join('.')}`;
   if (
@@ -164,23 +172,33 @@ async function bindChildField(
   };
 }
 
-async function bindOwnerName(
+const ownerColumns = new Map([
+  ['Owner.Name', 'Owner.Name'],
+  ['Owner.Alias', 'Owner.Alias'],
+  ['Owner.UserRole.Name', 'UserRole.Name'],
+  ['Owner.UserRole.RollupDescription', 'UserRole.RollupDescription'],
+]);
+
+async function bindOwnerColumn(
   owner: string,
-  targets: string[] | null | undefined,
+  targets: string[],
+  fields: string[],
   describe: TargetDescribe
 ): Promise<ReportFieldBinding> {
   // Event owners can be public calendars; Task/Case queue owners are Groups.
   const otherOwner = owner === 'Event' ? 'Calendar' : 'Group';
-  if (targets?.length !== 2 || !targets.includes('User') || !targets.includes(otherOwner))
-    return { status: 'target-unknown' };
+  if (!targets.includes('User') || !targets.includes(otherOwner)) return { status: 'target-unknown' };
   const bindings = await Promise.all(
-    targets.map((target) => followFieldPath(target, ['Name'], `${target}.Name`, describe))
+    targets.map((target) => {
+      if (target !== 'User') return followFieldPath(target, ['Name'], target + '.Name', describe);
+      return followFieldPath(target, fields, fields.length === 1 ? 'User.' + fields[0] : fields.join('.'), describe);
+    })
   );
   if (bindings.some((binding) => binding.status === 'ambiguous')) return { status: 'ambiguous' };
   if (bindings.some((binding) => binding.status !== 'target-present')) return { status: 'target-unknown' };
   return {
     status: 'target-present',
-    owners: [owner, ...targets],
+    owners: [owner, ...bindings.flatMap((binding) => (binding.status === 'target-present' ? binding.owners : []))],
     boundReferences: [
       `CustomObject:${owner}`,
       `CustomField:${owner}.OwnerId`,

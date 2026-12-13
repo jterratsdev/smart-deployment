@@ -4,6 +4,51 @@ import { bindReportFieldPath } from '../../../src/deployment/target-report-field
 import type { TargetDescribe } from '../../../src/deployment/target-object-schema.js';
 
 describe('Analytics concrete child and activity paths', () => {
+  const ownerSchema =
+    (mode = 'valid'): TargetDescribe =>
+    async (name) => {
+      if (name === 'User')
+        return {
+          name,
+          fields: [
+            { name: 'Name' },
+            { name: 'Alias' },
+            { name: 'UserRoleId', relationshipName: 'UserRole', referenceTo: ['UserRole'] },
+          ],
+        };
+      if (name === 'UserRole')
+        return { name, fields: mode === 'missing' ? [] : [{ name: 'Name' }, { name: 'RollupDescription' }] };
+      if (name === 'Group' || name === 'Calendar' || name === 'Contact') return { name, fields: [{ name: 'Name' }] };
+      if (name === 'Opportunity')
+        return { name, fields: [{ name: 'ContactId', referenceTo: mode === 'wrong' ? ['Lead'] : ['Contact'] }] };
+      return {
+        name,
+        fields: [
+          {
+            name: 'OwnerId',
+            relationshipName: 'Owner',
+            referenceTo: ['User', mode === 'wrong' ? 'Other' : name === 'Event' ? 'Calendar' : 'Group'],
+          },
+        ],
+      };
+    };
+  for (const [path, entity, field] of [
+    ['Lead.Owner.UserRole.Name', 'UserRole.Name', 'User.UserRoleId'],
+    ['Building__c.Owner.UserRole.RollupDescription', 'UserRole.RollupDescription', 'UserRole.RollupDescription'],
+    ['Activity.Owner.UserRole.Name', 'UserRole.Name', 'Event.OwnerId'],
+    ['Activity.Owner.Alias', 'Owner.Alias', 'Task.OwnerId'],
+    ['Building__c.Owner.Alias', 'Owner.Alias', 'User.Alias'],
+    ['Opportunity.Contact.Name', 'Contact.Name', 'Opportunity.ContactId'],
+  ]) {
+    it('verifies concrete lookup targets for ' + path, async () => {
+      const result = await bindReportFieldPath(path, entity, ownerSchema());
+      expect(result.status).to.equal('target-present');
+      if (result.status === 'target-present') expect(result.boundReferences).to.include('CustomField:' + field);
+      expect((await bindReportFieldPath(path, entity, ownerSchema('wrong'))).status).to.equal('target-unknown');
+      if (path.includes('UserRole'))
+        expect((await bindReportFieldPath(path, entity, ownerSchema('missing'))).status).to.equal('target-unknown');
+    });
+  }
   const schema =
     (mode = 'valid'): TargetDescribe =>
     async (name) => {
