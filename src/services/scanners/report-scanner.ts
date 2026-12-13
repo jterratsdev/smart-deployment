@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { parseReport } from '../../parsers/report-parser.js';
 import { parseReportSummaryFormula } from '../../parsers/report-summary-formula-parser.js';
@@ -35,7 +36,8 @@ async function parseReportComponent(packagePath: string, filePath: string): Prom
   const name = componentName(packagePath, filePath, '.report-meta.xml');
   const folder = name.slice(0, name.lastIndexOf('/'));
   if (!name.includes('/')) throw new Error('Report requires a folder-qualified source name');
-  const facts = parseReport(await readFile(filePath, 'utf8'));
+  const xml = await readFile(filePath, 'utf8');
+  const facts = parseReport(xml);
   // Public reports use a platform-owned container with no deployable folder definition.
   const dependencies = new Set<string>(folder === 'unfiled$public' ? [] : [`ReportFolder:${folder}`]);
   for (const reportType of facts.reportTypes) {
@@ -61,6 +63,7 @@ async function parseReportComponent(packagePath: string, filePath: string): Prom
   return {
     name,
     type: 'Report',
+    sourceDigest: createHash('sha256').update(xml).digest('hex'),
     facts: { kind: 'report', dashboardColumns: facts.dashboardColumns },
     filePath,
     dependencies,

@@ -30,9 +30,7 @@ export async function prepareNativePageExecution(
   }
   const candidates = nativePageCandidates(options.deploymentContext.scanResult.dependencyResult);
   if (!candidates.length) return undefined;
-  options.log(
-    `Validating references in ${candidates.length} page, layout or workspace definition(s) without applying changes.`
-  );
+  options.log(`Validating references in ${candidates.length} metadata definition(s) without applying changes.`);
   const provider = new NativePageReferenceProvider(
     candidates,
     base ?? new SfTargetReferenceProvider(),

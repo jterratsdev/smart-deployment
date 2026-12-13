@@ -9,12 +9,14 @@ import type { MetadataComponent } from '../types/metadata.js';
 import type { ReferenceResolutionProvider, ReferenceResolutionReport } from '../types/reference-resolution.js';
 import { getExecutionGraph, REFERENCE_EVIDENCE_TTL_MS } from '../dependencies/reference-resolution.js';
 import type { DependencyAnalysisResult } from '../types/dependency.js';
+import { nativeReportName, supportsNativeReportReference } from '../dependencies/native-report-reference.js';
 import { digitalContentDigest, readDigitalContentSnapshot } from '../utils/digital-content-snapshot.js';
 import { validateNativePages, type NativePageValidator, type NativePageSource } from './native-page-validation.js';
 
 type PageCandidate = { component: MetadataComponent; references: string[] };
 
 function candidateReferences(component: MetadataComponent): string[] {
+  if (component.type === 'Report') return reportReferences(component);
   if (component.type === 'ExperienceBundle' && [...component.dependencies].some((dep) => dep.startsWith('Network:'))) {
     return [...component.dependencies].filter((ref) => supportsExperienceReference(component.name, ref));
   }
@@ -110,13 +112,14 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
     }
     const proof = this.cached;
     const requested = new Set(references);
+    const unresolved = unresolvedReportSymbols(report);
     return {
       ...report,
       observations: [
         ...report.observations,
         ...this.pages.flatMap(({ component, references: symbols }) =>
           symbols
-            .filter((symbol) => requested.has(symbol))
+            .filter((symbol) => requested.has(symbol) && (component.type !== 'Report' || unresolved.has(symbol)))
             .map((reference) => ({
               reference,
               consumer: { nodeId: `${component.type}:${component.name}`, sourceDigest: component.sourceDigest! },
@@ -170,9 +173,28 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
         }
         const xml = await readFile(component.filePath, 'utf8');
         if (createHash('sha256').update(xml).digest('hex') !== component.sourceDigest)
-          throw new Error('Page, layout or workspace source changed after analysis. Rebuild the deployment plan.');
+          throw new Error('Native validation source changed after analysis. Rebuild the deployment plan.');
         return { nodeId: `${component.type}:${component.name}`, xml };
       })
     );
   }
+}
+
+function reportReferences(component: MetadataComponent): string[] {
+  if (component.facts?.kind !== 'report' || !nativeReportName('Report:' + component.name)) return [];
+  return [...component.dependencies].filter(supportsNativeReportReference);
+}
+
+function unresolvedReportSymbols(report: ReferenceResolutionReport): Set<string> {
+  const unresolved = new Set<string>();
+  const seen = new Set<string>();
+  for (const observation of report.observations) {
+    const { reference, status } = observation;
+    if (!supportsNativeReportReference(reference)) continue;
+    if (!seen.has(reference) && status === 'target-unknown' && !observation.boundReferences?.length)
+      unresolved.add(reference);
+    else unresolved.delete(reference);
+    seen.add(reference);
+  }
+  return unresolved;
 }

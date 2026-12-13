@@ -55,6 +55,13 @@ discovering a report does not prove it is ready to deploy. Folder sharing princi
 as `ReportFolderShare` references, and nested folders depend on their parents. Source sharing
 settings are preserved.
 
+During execution, the plugin can submit existing reports for native checkOnly validation
+when Analytics cannot bind standard schema names, uppercase column aliases or standard
+field paths in custom report types. Evidence applies only to the exact folder-qualified
+report, source digest, target and principal. New reports, ambiguous results, custom field
+paths, local report types, folder dependencies and unsupported formulas retain their checks.
+Native validation does not grant permission to run a report.
+
 `TopicsForObjects` settings are included with their source object names. The scanner requires
 `entityApiName` to match the source identity and `enableTopics` to be a boolean. Both enabled
 and disabled settings retain an object dependency; the plugin preserves their values.
@@ -99,7 +106,10 @@ directory as one component. Missing companions, malformed JSON, duplicate resour
 broken internal links and partially ignored bundles are rejected. Component references remain
 explicit as `ExperienceComponent`; `ExperienceSiteContext` and `ExperienceConfiguration` retain
 unverified network, template and component configuration requirements. These references block
-execution until supported. Component attributes are preserved, and source files are unchanged.
+execution until supported. A unique local Network and matching local Aura or LWC bundles
+remain prerequisites. Existing sites can use native checkOnly validation of the descriptor
+and complete JSON snapshot for supported platform components and configuration. A changed
+snapshot invalidates that evidence. Component attributes and source files are preserved.
 
 For Classic (`Aloha`) non-Visualforce email templates, the exact merge fields
 `Receiving_User.Username` and `Sending_User.Name` retain `User` object/field prerequisites.
@@ -122,9 +132,11 @@ folder User principals use the exact active-user check below. Dashboard user ref
 only for an exact, unique active user whose Id matches the authenticated deployment principal.
 Dashboard columns bind through an exact folder-qualified report inventory entry and matching
 Analytics report Id and developer name, then use the existing report schema field checks.
-Local report and field dependencies remain prerequisites. Formula and bucket columns without
-verified schema bindings remain unresolved, as do other sharing types, other dashboard users
-and navigation.
+An active summary formula or bucket declared uniquely in a local, non-joined report can
+bind to that report. Its input fields remain prerequisites. Relative dashboard links of
+the form `/01Z…` require an exact target ID and a top-level folder with an API name.
+The destination remains a prerequisite when included locally. The plugin never rewrites
+links. Other navigation URLs, unsupported shares and other dashboard users remain unresolved.
 Nested folders retain parent dependencies, and the source definitions remain unchanged.
 
 User folder-share references resolve only when an exact, unique active username is observed in

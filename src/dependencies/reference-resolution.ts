@@ -8,6 +8,7 @@ import type {
 } from '../types/reference-resolution.js';
 import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
 import { getPlatformReferenceContract } from './platform-reference-contracts.js';
+import { nativeReportName, supportsNativeReportReference } from './native-report-reference.js';
 export { RECORD_ID_PLATFORM_CONTRACT } from './platform-reference-contracts.js';
 
 export const REFERENCE_EVIDENCE_TTL_MS = 5 * 60 * 1000;
@@ -148,6 +149,11 @@ function validateObservation(
 
 function hasSupportedConsumer(observation: ReferenceResolution): boolean {
   const node = observation.consumer?.nodeId ?? '';
+  if (nativeReportName(node))
+    return (
+      observation.evidence?.resolver === 'native-page-validation' &&
+      supportsNativeReportReference(observation.reference)
+    );
   if (/^(?:FlexiPage|Layout):.+$/.test(node)) return true;
   if (node.startsWith('ExperienceBundle:'))
     return supportsExperienceReference(node.slice('ExperienceBundle:'.length), observation.reference);

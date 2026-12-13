@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { nativeReportName } from '../dependencies/native-report-reference.js';
 import { isExperienceResource, type ExperienceFile } from '../utils/experience-bundle-snapshot.js';
 import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
 
@@ -10,7 +11,7 @@ export type NativePageSource = {
 };
 export type NativePageIdentity = {
   name: string;
-  type: 'ExperienceBundle' | 'FlexiPage' | 'Layout' | 'DigitalExperienceBundle' | 'DigitalExperience';
+  type: 'Report' | 'ExperienceBundle' | 'FlexiPage' | 'Layout' | 'DigitalExperienceBundle' | 'DigitalExperience';
 };
 export type NativePageArtifact = NativePageIdentity & { relativePath: string; xml: string };
 
@@ -62,6 +63,14 @@ export function nativePageArtifacts(source: NativePageSource, token: string): Na
 export function nativePageArtifact(source: NativePageSource, token: string): NativePageArtifact {
   if (!/^[a-f0-9]{24}$/.test(token)) throw new Error('Invalid native validation identity token.');
   const temporaryName = `SDValidation_${token}`;
+  const report = nativeReportName(source.nodeId);
+  if (report)
+    return {
+      name: report,
+      type: 'Report',
+      relativePath: path.join('main', 'default', 'reports', report + '.report-meta.xml'),
+      xml: source.xml,
+    };
   const workspace = /^DigitalExperienceBundle:site\/([A-Za-z]\w*)$/.exec(source.nodeId);
   if (workspace)
     return {
