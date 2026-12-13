@@ -8,6 +8,9 @@ import type { TargetListViewSnapshot } from '../../../src/deployment/target-list
 for (const [owner, alias, fieldName, code, value] of [
   ['Order', 'ORDERS.STATUS_CODE', 'StatusCode', 'D', 'Draft'],
   ['Order', 'ORDERS.STATUS_CODE', 'StatusCode', 'A', 'Activated'],
+  ['Contract', 'CONTRACT.STATUS_CODE', 'StatusCode', 'D', 'Draft'],
+  ['Contract', 'CONTRACT.STATUS_CODE', 'StatusCode', 'P', 'InApproval'],
+  ['Contract', 'CONTRACT.STATUS_CODE', 'StatusCode', 'A', 'Activated'],
   ['Knowledge__kav', 'PUBLISH_STATUS', 'PublishStatus', '1', 'Draft'],
   ['Knowledge__kav', 'PUBLISH_STATUS', 'PublishStatus', '2', 'Online'],
   ['Knowledge__kav', 'PUBLISH_STATUS', 'PublishStatus', '3', 'Archived'],

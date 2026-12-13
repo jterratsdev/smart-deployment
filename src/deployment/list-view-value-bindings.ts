@@ -12,6 +12,16 @@ const statusBindings = [
     ],
   },
   {
+    owner: 'Contract',
+    alias: 'CONTRACT.STATUS_CODE',
+    field: 'StatusCode',
+    codes: [
+      ['D', 'Draft'],
+      ['P', 'InApproval'],
+      ['A', 'Activated'],
+    ],
+  },
+  {
     owner: 'Knowledge__kav',
     alias: 'PUBLISH_STATUS',
     field: 'PublishStatus',
