@@ -1,7 +1,7 @@
 import { Org } from '@salesforce/core';
 import { createTargetPermissionFieldLookup } from './target-permission-field-lookup.js';
 import { createTargetListViewColumnLookup } from './target-list-view-lookup.js';
-import { createTargetListViewSnapshotLookup } from './target-list-view-snapshot.js';
+import { createTargetListViewSnapshotLookup, type ListViewMetadata } from './target-list-view-snapshot.js';
 import { readTargetListViewInventory } from './target-list-view-inventory.js';
 import type { TargetLayoutDescription } from './target-layout-column-observer.js';
 import type { TargetReferenceConnection } from './sf-target-reference-provider.js';
@@ -20,6 +20,20 @@ export async function connectTargetReferences(
   apiVersion: string
 ): Promise<TargetReferenceConnection> {
   const connection = (await Org.create({ aliasOrUsername: targetOrg })).getConnection(apiVersion);
+  const listViewMetadata = async (fullName: string): Promise<ListViewMetadata> => {
+    const definition = await connection.metadata.read('ListView', fullName);
+    return {
+      fullName: definition.fullName ?? undefined,
+      columns: definition.columns,
+      filterScope: definition.filterScope,
+      booleanFilter: definition.booleanFilter ?? undefined,
+      filters: definition.filters.map((filter) => ({
+        field: filter.field,
+        operation: filter.operation,
+        ...(filter.value == null ? {} : { value: filter.value }),
+      })),
+    };
+  };
   const listViewSnapshot = createTargetListViewSnapshotLookup({
     list: async (owner) =>
       readTargetListViewInventory(
@@ -28,20 +42,7 @@ export async function connectTargetReferences(
           connection.request(`/services/data/v${apiVersion}/sobjects/${encodeURIComponent(name)}/listviews`),
         async (soql) => connection.query(soql)
       ),
-    metadata: async (fullName) => {
-      const definition = await connection.metadata.read('ListView', fullName);
-      return {
-        fullName: definition.fullName ?? undefined,
-        columns: definition.columns,
-        filterScope: definition.filterScope,
-        booleanFilter: definition.booleanFilter ?? undefined,
-        filters: definition.filters.map((filter) => ({
-          field: filter.field,
-          operation: filter.operation,
-          ...(filter.value == null ? {} : { value: filter.value }),
-        })),
-      };
-    },
+    metadata: listViewMetadata,
     describe: async (owner, id) =>
       connection.request(
         `/services/data/v${apiVersion}/sobjects/${encodeURIComponent(owner)}/listviews/${encodeURIComponent(
@@ -56,6 +57,7 @@ export async function connectTargetReferences(
         `/services/data/v${apiVersion}/actions/custom/externalService/${encodeURIComponent(name)}`
       ),
     listViewSnapshot,
+    listViewMetadata,
     listView: createTargetListViewColumnLookup(listViewSnapshot),
     layouts: async (owner) =>
       connection.request<TargetLayoutDescription>(

@@ -18,6 +18,7 @@ import { createTargetQuickActionParentObserver } from './target-quick-action-par
 import { createTargetListViewColumnObserver } from './target-list-view-column-observer.js';
 import type { TargetListViewLookup } from './target-list-view-lookup.js';
 import type { TargetListViewSnapshotLookup } from './target-list-view-snapshot.js';
+import { createActivityFilterObserver, type ListViewMetadataReader } from './target-activity-list-view.js';
 import { createTargetListViewFilterObserver } from './target-list-view-filter-observer.js';
 import {
   createTargetExternalServiceActionObserver,
@@ -55,6 +56,7 @@ export type TargetReferenceConnection = {
   permissionField?: TargetPermissionFieldLookup;
   externalServiceAction?: TargetExternalServiceActionLookup;
   listView?: TargetListViewLookup;
+  listViewMetadata?: ListViewMetadataReader;
   listViewSnapshot?: TargetListViewSnapshotLookup;
   layouts?: TargetLayoutDescribe;
   identity(): Promise<{ orgId: string; principal: string }>;
@@ -185,6 +187,11 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
     ]);
     const observeQuickActionParent = createTargetQuickActionParentObserver(describe);
     const observeListViewColumn = createTargetListViewColumnObserver(describe, connection.listView?.bind(connection));
+    const activity = createActivityFilterObserver(
+      describe,
+      connection.listViewMetadata?.bind(connection),
+      connection.reportSchema?.bind(connection)
+    );
     const observeListViewFilter = createTargetListViewFilterObserver(
       describe,
       connection.listViewSnapshot?.bind(connection)
@@ -212,7 +219,8 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       [
         'ListViewFilter',
         {
-          observe: observeListViewFilter,
+          observe: (ref: string, evidence: ReferenceEvidence) =>
+            ref.startsWith('ListViewFilter:Activity.') ? activity(ref, evidence) : observeListViewFilter(ref, evidence),
           source: () => 'MetadataAPI:ListView and REST:ListView predicate/object describe',
         },
       ],
