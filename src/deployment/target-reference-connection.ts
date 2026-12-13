@@ -11,6 +11,7 @@ import type { TargetReportDescription } from './target-report-projection.js';
 import type { TargetReportSchemaDescription } from './target-report-schema-observer.js';
 import type { TargetFolderUser } from './target-report-folder-share-observer.js';
 import type { TargetSavedReport } from './target-dashboard-column-observer.js';
+import type { DashboardDestination } from './target-dashboard-navigation.js';
 import type { TargetExternalServiceAction } from './target-external-service-action-observer.js';
 type MatchingRuleRecord = { DeveloperName: string; SobjectType: string; RuleStatus: string };
 type TabDefinitionResult = { records: Array<{ Name: string }>; done: boolean };
@@ -86,6 +87,12 @@ export async function connectTargetReferences(
     describe: async (objectName) => connection.describe(objectName),
     describeTooling: async (objectName) =>
       connection.request(`/services/data/v${apiVersion}/tooling/sobjects/${encodeURIComponent(objectName)}/describe`),
+    dashboardById: async (id): Promise<{ records: DashboardDestination[]; done: boolean }> => {
+      if (!/^01Z[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$/.test(id)) throw new Error('Invalid dashboard ID');
+      return connection.query<DashboardDestination>(
+        `SELECT Id,DeveloperName,Folder.DeveloperName,Folder.ParentId FROM Dashboard WHERE Id='${id}'`
+      );
+    },
     reportDescribe: async (name) =>
       connection.request<TargetReportDescription>(`/services/data/v${apiVersion}/analytics/reportTypes/${name}__c`),
     reportSchema: async (name) =>

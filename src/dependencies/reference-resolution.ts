@@ -119,8 +119,10 @@ function validateObservation(
   }
   if (['target-present', 'target-missing'].includes(observation.status)) {
     if (
-      observation.boundReferences?.some(
-        (reference) => !/^(?:CustomObject:[A-Za-z][\w]*|CustomField:[A-Za-z][\w]*\.[A-Za-z][\w]*)$/.test(reference)
+      observation.boundReferences?.some((reference) =>
+        observation.reference.startsWith('DashboardNavigation:')
+          ? !/^Dashboard:[A-Za-z]\w*\/[A-Za-z]\w*$/.test(reference)
+          : !/^(?:CustomObject:[A-Za-z][\w]*|CustomField:[A-Za-z][\w]*\.[A-Za-z][\w]*)$/.test(reference)
       )
     )
       return {

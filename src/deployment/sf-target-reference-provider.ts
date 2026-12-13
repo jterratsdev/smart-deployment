@@ -31,6 +31,7 @@ import {
   createTargetStandardPermissionSetObserver,
   type TargetStandardPermissionSetLookup,
 } from './target-standard-permission-set-observer.js';
+import { observeDashboardNavigation, type DashboardLookup } from './target-dashboard-navigation.js';
 import {
   createTargetDashboardColumnObserver,
   type TargetSavedReportLookup,
@@ -67,6 +68,7 @@ export type TargetReferenceConnection = {
   reportSchema?: TargetReportSchemaDescribe;
   folderUser?: TargetFolderUserLookup;
   savedReport?: TargetSavedReportLookup;
+  dashboardById?: DashboardLookup;
   standardPermissionSet?: TargetStandardPermissionSetLookup;
   assetLibrary?: TargetAssetLibraryLookup;
   tabs(): Promise<Array<{ name: string }>>;
@@ -210,6 +212,14 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
           observe: observeExternalAction,
           source: (name: string) =>
             `/services/data/v${target.apiVersion}/actions/custom/externalService/${encodeURIComponent(name)}`,
+        },
+      ],
+      [
+        'DashboardNavigation',
+        {
+          observe: (ref: string, evidence: ReferenceEvidence) =>
+            observeDashboardNavigation(ref, connection.dashboardById?.bind(connection), evidence),
+          source: () => 'SOQL:Dashboard and Folder by ID',
         },
       ],
       [
