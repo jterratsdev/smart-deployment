@@ -183,6 +183,7 @@ export type DataQualityReference = {
 };
 
 export type MetadataFacts =
+  | { kind: 'report'; dashboardColumns: string[] }
   | { kind: 'network'; picassoSite: string }
   | { kind: 'digital-content'; isNativeValidationSupported: boolean }
   | { kind: 'digital-workspace'; isNativeValidationSupported: boolean }

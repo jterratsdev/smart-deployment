@@ -5,6 +5,7 @@ import { expect } from 'chai';
 import { afterEach, beforeEach, describe, it } from 'mocha';
 import { scanAdditionalMetadata } from '../../../src/services/scanners/additional-metadata-scanner.js';
 import { WaveManifestService } from '../../../src/deployment/wave-manifest-service.js';
+import { resolveLocalReportColumns } from '../../../src/services/scanners/report-column-reference-resolver.js';
 
 describe('Dashboard and folder inventory', () => {
   let root: string;
@@ -58,6 +59,50 @@ describe('Dashboard and folder inventory', () => {
     }
     expect(text).to.include('<name>Dashboard</name>');
     expect(text).to.include('<name>DashboardFolder</name>');
+  });
+
+  it('binds active formulas and buckets only to their exact report and retains their input fields', async () => {
+    await source(
+      'Sales/Summary.dashboard-meta.xml',
+      `<Dashboard><title>Summary</title><dashboardType>SpecifiedUser</dashboardType><runningUser>runner@example.invalid</runningUser>
+      <leftSection><components><componentType>Table</componentType><report>Sales/Revenue</report>
+      <dashboardTableColumn><column>FORMULA1</column></dashboardTableColumn>
+      <dashboardTableColumn><column>Bucket1</column></dashboardTableColumn>
+      <dashboardTableColumn><column>Unknown</column></dashboardTableColumn>
+      </components></leftSection></Dashboard>`
+    );
+    const report = path.join(root, 'reports/Sales/Revenue.report-meta.xml');
+    await mkdir(path.dirname(report), { recursive: true });
+    await writeFile(
+      report,
+      `<Report><reportType>Opportunity</reportType>
+      <aggregates><isActive>true</isActive><developerName>FORMULA1</developerName><calculatedFormula>WON:SUM/CLOSED:SUM</calculatedFormula></aggregates>
+      <buckets><developerName>Bucket1</developerName><sourceColumnName>AMOUNT</sourceColumnName></buckets></Report>`
+    );
+    const errors: string[] = [];
+    const components = await scanAdditionalMetadata(root, errors, () => false);
+    expect(errors).to.deep.equal([]);
+    const local = components.find((c) => c.type === 'Report')!;
+    expect([...local.dependencies]).to.include.members([
+      'ReportColumn:Opportunity:WON',
+      'ReportColumn:Opportunity:CLOSED',
+      'ReportColumn:Opportunity:AMOUNT',
+    ]);
+    const dashboard = components.find((c) => c.type === 'Dashboard')!;
+    const deps = (reports: typeof components) => [
+      ...resolveLocalReportColumns([dashboard, ...reports])[0].dependencies,
+    ];
+    expect(deps([local])).to.have.members([
+      'DashboardUser:runner%40example.invalid',
+      'Report:Sales/Revenue',
+      'DashboardFolder:Sales',
+      'DashboardReportColumn:Sales%2FRevenue:Unknown',
+    ]);
+    for (const reports of [[], [local, local], [{ ...local, name: 'Other/Revenue' }]])
+      expect(deps(reports)).to.include.members([
+        'DashboardReportColumn:Sales%2FRevenue:FORMULA1',
+        'DashboardReportColumn:Sales%2FRevenue:Bucket1',
+      ]);
   });
 
   it('retains parent folders and sharing principals while honoring ignores', async () => {

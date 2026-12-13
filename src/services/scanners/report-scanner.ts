@@ -58,7 +58,15 @@ async function parseReportComponent(packagePath: string, filePath: string): Prom
       )}`
     );
   }
-  return { name, type: 'Report', filePath, dependencies, dependents: new Set(), priorityBoost: 0 };
+  return {
+    name,
+    type: 'Report',
+    facts: { kind: 'report', dashboardColumns: facts.dashboardColumns },
+    filePath,
+    dependencies,
+    dependents: new Set(),
+    priorityBoost: 0,
+  };
 }
 
 async function parseFolderComponent(packagePath: string, filePath: string): Promise<MetadataComponent> {

@@ -3,7 +3,7 @@ import { extractSingleXmlRoot, normalizeArray } from './parser-utils.js';
 
 type OneOrMany<T> = T | T[];
 type Column = { field?: string };
-type Formula = { developerName?: string; calculatedFormula?: string; formula?: string };
+type Formula = { isActive?: string; developerName?: string; calculatedFormula?: string; formula?: string };
 type ReportDefinition = {
   reportType?: string;
   columns?: OneOrMany<Column>;
@@ -25,6 +25,7 @@ type ReportDefinition = {
 
 export type ReportFacts = {
   reportTypes: string[];
+  dashboardColumns: string[];
   columns: Array<{ reportType: string; field: string }>;
   formulas: Array<{ reportType: string; name: string; expression: string; kind: 'summary' | 'detail' }>;
 };
@@ -36,8 +37,9 @@ export function parseReport(xml: string): ReportFacts {
     new XMLParser({ parseTagValue: false }).parse(xml) as Record<string, unknown>,
     'Report'
   );
-  const facts: ReportFacts = { reportTypes: [], columns: [], formulas: [] };
+  const facts: ReportFacts = { reportTypes: [], columns: [], formulas: [], dashboardColumns: [] };
   collectReport(definition, facts);
+  if (!normalizeArray(definition.blocks).length) facts.dashboardColumns = dashboardColumns(definition);
   facts.reportTypes = [...new Set(facts.reportTypes)];
   return facts;
 }
@@ -94,4 +96,20 @@ function collectColumns(definition: ReportDefinition): Array<string | undefined>
     ...normalizeArray(definition.buckets).map((bucket) => bucket.sourceColumnName),
     ...optional.filter((field) => field !== undefined),
   ];
+}
+
+function dashboardColumns(definition: ReportDefinition): string[] {
+  const aggregates = normalizeArray(definition.aggregates);
+  const buckets = normalizeArray(definition.buckets);
+  const names = [...aggregates, ...buckets, ...normalizeArray(definition.customDetailFormulas)].map(
+    (c) => c.developerName
+  );
+  return [
+    ...aggregates.filter((f) => f.isActive === 'true'),
+    ...buckets.filter((b) => b.sourceColumnName?.trim() && !names.includes(b.sourceColumnName.trim())),
+  ]
+    .map((c) => c.developerName)
+    .filter((name): name is string =>
+      Boolean(name && /^[A-Za-z]\w*$/.test(name) && names.filter((n) => n === name).length === 1)
+    );
 }
