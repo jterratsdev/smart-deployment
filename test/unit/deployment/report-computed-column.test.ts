@@ -69,4 +69,58 @@ describe('Computed standard report columns', () => {
       )
     );
   });
+
+  it('requires the exact root, input column and described fields for native periods', async () => {
+    await Promise.all(
+      [
+        'valid',
+        'missing',
+        'wrong-input',
+        'duplicate',
+        'wrong-root',
+        'custom',
+        'lookup',
+        'wrong-type',
+        'wrong-report',
+      ].map(async (mode) => {
+        const path = (field: string) => ({ entityColumnName: field, fullyQualifiedName: field });
+        const reportType = mode === 'wrong-report' ? 'Other' : 'Opportunity';
+        const input = path(mode === 'wrong-input' ? 'Opportunity.CreatedDate' : 'Opportunity.CloseDate');
+        const observer = createTargetReportSchemaObserver(
+          async () => ({
+            attributes: { reportType },
+            reportMetadata: { reportType: { type: reportType } },
+            reportTypeMetadata: {
+              objectRelationships: [{ primaryEntityField: mode === 'wrong-root' ? 'OTHER' : 'OPPORTUNITY_ID' }],
+              categories: [
+                {
+                  columns: {
+                    OPPORTUNITY_ID: path('Opportunity.Id'),
+                    CLOSE_DATE: input,
+                    CLOSE_MONTH: {
+                      dataType: mode === 'wrong-type' ? 'double' : 'date',
+                      isCustom: mode === 'custom',
+                      isLookup: mode === 'lookup',
+                    },
+                  },
+                },
+                ...(mode === 'duplicate' ? [{ columns: Object.fromEntries([['CLOSE_DATE', input]]) }] : []),
+              ],
+            },
+          }),
+          async (name) => ({
+            name,
+            fields: mode === 'missing' ? [{ name: 'Id' }] : [{ name: 'Id' }, { name: 'CloseDate' }],
+          })
+        );
+        const result = await observer(`ReportColumn:${reportType}:CLOSE_MONTH`, evidence);
+        expect(result.status, mode).to.equal(mode === 'valid' ? 'target-present' : 'target-unknown');
+        if (result.status === 'target-present')
+          expect(result.boundReferences).to.include.members([
+            'CustomField:Opportunity.Id',
+            'CustomField:Opportunity.CloseDate',
+          ]);
+      })
+    );
+  });
 });
