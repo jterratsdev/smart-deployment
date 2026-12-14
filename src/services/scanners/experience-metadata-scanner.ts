@@ -31,9 +31,12 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
   const optionalDependencies = new Set<string>();
   // Global is the publisher layout context, not a deployable sObject.
   if (owner !== 'Global') deps.add(`CustomObject:${owner}`);
+  const ownerReferences = new Set<string>();
   for (const reference of parsed.fieldReferences) {
     const dependency = layoutFieldReference(owner, reference);
-    if (dependency) deps.add(dependency);
+    if (!dependency) continue;
+    deps.add(dependency);
+    if (reference.scope === 'owner') ownerReferences.add(dependency);
   }
   for (const list of parsed.relatedLists) {
     const dependency = layoutRelatedListReference(owner, list);
@@ -42,6 +45,7 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
   addAll(deps, buttons);
   addAll(deps, parsed.visualforcePages, 'VisualforcePage');
   addAll(deps, parsed.quickActions, 'QuickAction');
+  addAll(ownerReferences, parsed.quickActions, 'QuickAction');
   addAll(deps, parsed.canvasApps);
   addAll(
     deps,
@@ -63,6 +67,7 @@ export async function parseLayoutComponent(filePath: string): Promise<MetadataCo
     filePath,
     facts: {
       kind: 'layout',
+      ownerReferences: [...ownerReferences],
       relatedLists: parsed.relatedLists,
       relatedListColumns: parsed.fieldReferences.flatMap((reference) =>
         reference.scope === 'related-list' ? [{ relatedList: reference.relatedList, column: reference.field }] : []

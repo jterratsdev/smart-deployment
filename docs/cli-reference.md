@@ -69,6 +69,13 @@ report, source digest, target and principal. New reports, ambiguous results, cus
 paths, local report types, folder dependencies and unsupported formulas retain their checks.
 Native validation does not grant permission to run a report.
 
+Layout validation uses the owner from the layout identity and direct field and action
+references from its XML. When target lookup returns a single unknown result, a successful
+checkOnly of a temporary layout on the same owner can satisfy that layout's reference.
+The proof is scoped to the source digest, org, principal and API version. Local definitions,
+scope exclusions, custom field names, related lists and other consumers retain their own
+checks. Failed validation or conflicting observations leave the reference unresolved.
+
 `TopicsForObjects` settings are included with their source object names. The scanner requires
 `entityApiName` to match the source identity and `enableTopics` to be a boolean. Both enabled
 and disabled settings retain an object dependency; the plugin preserves their values.

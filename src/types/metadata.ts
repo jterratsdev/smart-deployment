@@ -190,6 +190,7 @@ export type MetadataFacts =
   | {
       /** Configuration retained for native validation; these facts do not assert target validity. */
       kind: 'layout';
+      ownerReferences?: string[];
       relatedLists: string[];
       relatedListColumns: Array<{ relatedList: string; column: string }>;
     }

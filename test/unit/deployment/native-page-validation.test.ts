@@ -76,7 +76,7 @@ describe('Native page validation boundary', () => {
   });
 
   it('rejects unsupported owners and unsafe temporary identity tokens', () => {
-    for (const nodeId of ['Layout:Account-Layout', 'Layout:../Config__mdt-Layout', 'ApexClass:Example'])
+    for (const nodeId of ['Layout:Account/Bad-Layout', 'Layout:../Config__mdt-Layout', 'ApexClass:Example'])
       expect(() => nativePageArtifact({ nodeId, xml: '' }, 'a'.repeat(24))).to.throw('Unsupported');
     expect(() => nativePageArtifact({ nodeId: 'Layout:Config__mdt-Layout', xml: '' }, '../unsafe')).to.throw('token');
   });

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { layoutOwner } from '../dependencies/reference-policies.js';
 import { nativeReportName } from '../dependencies/native-report-reference.js';
 import { isExperienceResource, type ExperienceFile } from '../utils/experience-bundle-snapshot.js';
 import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
@@ -93,9 +94,9 @@ export function nativePageArtifact(source: NativePageSource, token: string): Nat
       xml: source.xml,
       relativePath: path.join('main', 'default', 'flexipages', `${temporaryName}.flexipage-meta.xml`),
     };
-  const layout = /^Layout:(User|Case|[A-Za-z]\w*__mdt)-.+$/.exec(source.nodeId);
+  const layout = source.nodeId.startsWith('Layout:') ? layoutOwner(source.nodeId.slice('Layout:'.length)) : undefined;
   if (!layout) throw new Error('Unsupported native validation source identity.');
-  const name = `${layout[1]}-${temporaryName}`;
+  const name = `${layout}-${temporaryName}`;
   return {
     name,
     type: 'Layout',

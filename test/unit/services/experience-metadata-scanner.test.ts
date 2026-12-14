@@ -193,6 +193,7 @@ describe('experience-metadata-scanner helpers', () => {
     ]);
     expect(component!.facts).to.deep.equal({
       kind: 'layout',
+      ownerReferences: ['CustomField:Case.Status'],
       relatedLists: ['RelatedSolutionList', 'RelatedContactList', 'UnknownStandardList', 'Unknown__r'],
       relatedListColumns: [
         { relatedList: 'RelatedSolutionList', column: 'SOLUTION.ISSUE' },

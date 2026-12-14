@@ -1,73 +1,26 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { supportsExperienceReference } from '../dependencies/reference-policies.js';
+import { nativeCandidateReferences, requiresUnknownObservation } from '../dependencies/native-reference-candidates.js';
 import { experienceDigest, readExperienceSnapshot } from '../utils/experience-bundle-snapshot.js';
 import type { MetadataComponent } from '../types/metadata.js';
 import type { ReferenceResolutionProvider, ReferenceResolutionReport } from '../types/reference-resolution.js';
 import { getExecutionGraph, REFERENCE_EVIDENCE_TTL_MS } from '../dependencies/reference-resolution.js';
 import type { DependencyAnalysisResult } from '../types/dependency.js';
-import { nativeReportName, supportsNativeReportReference } from '../dependencies/native-report-reference.js';
 import { digitalContentDigest, readDigitalContentSnapshot } from '../utils/digital-content-snapshot.js';
 import { validateNativePages, type NativePageValidator, type NativePageSource } from './native-page-validation.js';
 
 type PageCandidate = { component: MetadataComponent; references: string[] };
 
-function candidateReferences(component: MetadataComponent): string[] {
-  if (component.type === 'Report') return reportReferences(component);
-  if (component.type === 'ExperienceBundle' && [...component.dependencies].some((dep) => dep.startsWith('Network:'))) {
-    return [...component.dependencies].filter((ref) => supportsExperienceReference(component.name, ref));
-  }
-  if (
-    component.type === 'DigitalExperience' &&
-    component.facts?.kind === 'digital-content' &&
-    component.facts.isNativeValidationSupported
-  ) {
-    const guard = `DigitalExperienceContentConfiguration:${encodeURIComponent(component.name)}`;
-    return [...component.dependencies].filter(
-      (reference) => reference === guard || reference.startsWith('ExperienceComponent:')
-    );
-  }
-  if (
-    component.type === 'DigitalExperienceBundle' &&
-    /^site\/[A-Za-z]\w*$/.test(component.name) &&
-    component.facts?.kind === 'digital-workspace' &&
-    component.facts.isNativeValidationSupported
-  ) {
-    const reference = `DigitalExperienceWorkspaceConfiguration:${encodeURIComponent(component.name)}`;
-    return component.dependencies.has(reference) ? [reference] : [];
-  }
-  if (component.type === 'Layout' && component.facts?.kind === 'layout') {
-    const owner = component.name.split('-')[0];
-    if (owner === 'Case')
-      return ['QuickAction:Case.CaseComment', 'QuickAction:Case.ChangeStatus'].filter((reference) =>
-        component.dependencies.has(reference)
-      );
-    const fields =
-      owner === 'User' ? ['ProfilePhotoId', 'BannerPhotoId'] : ['IsProtected', 'CreatedById', 'LastModifiedById'];
-    if (owner !== 'User' && !/^[A-Za-z]\w*__mdt$/.test(owner)) return [];
-    return fields
-      .map((field) => `CustomField:${owner}.${field}`)
-      .filter((reference) => component.dependencies.has(reference));
-  }
-  if (component.type !== 'FlexiPage') return [];
-  return (component.dependencyDetails ?? [])
-    .filter(
-      (detail) =>
-        detail.source === 'parser' &&
-        detail.relation === 'page-component' &&
-        detail.kind === 'hard' &&
-        /^[a-z][\w]*:[A-Za-z][\w]*$/.test(detail.nodeId)
-    )
-    .map((detail) => detail.nodeId);
-}
-
 export function nativePageCandidates(analysis: DependencyAnalysisResult): PageCandidate[] {
   const graph = getExecutionGraph(analysis);
+  const excluded = new Set(analysis.scopeExcludedLocalReferences);
   return [...analysis.components.values()].flatMap((component) => {
     if (!component.sourceDigest) return [];
-    const references = candidateReferences(component).filter(
+    const references = nativeCandidateReferences(component).filter(
       (reference) =>
-        !analysis.components.has(reference) && graph.get(`${component.type}:${component.name}`)?.has(reference)
+        !excluded.has(reference) &&
+        !analysis.components.has(reference) &&
+        graph.get(`${component.type}:${component.name}`)?.has(reference)
     );
     return references.length ? [{ component, references }] : [];
   });
@@ -109,14 +62,17 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
     }
     const proof = this.cached;
     const requested = new Set(references);
-    const unresolved = unresolvedReportSymbols(report);
+    const unresolved = unresolvedSymbols(report);
     return {
       ...report,
       observations: [
         ...report.observations,
         ...this.pages.flatMap(({ component, references: symbols }) =>
           symbols
-            .filter((symbol) => requested.has(symbol) && (component.type !== 'Report' || unresolved.has(symbol)))
+            .filter(
+              (symbol) =>
+                requested.has(symbol) && (!requiresUnknownObservation(component.type) || unresolved.has(symbol))
+            )
             .map((reference) => ({
               reference,
               consumer: { nodeId: `${component.type}:${component.name}`, sourceDigest: component.sourceDigest! },
@@ -177,18 +133,18 @@ export class NativePageReferenceProvider implements ReferenceResolutionProvider 
   }
 }
 
-function reportReferences(component: MetadataComponent): string[] {
-  if (component.facts?.kind !== 'report' || !nativeReportName('Report:' + component.name)) return [];
-  return [...component.dependencies].filter(supportsNativeReportReference);
-}
-
-function unresolvedReportSymbols(report: ReferenceResolutionReport): Set<string> {
+function unresolvedSymbols(report: ReferenceResolutionReport): Set<string> {
   const unresolved = new Set<string>();
   const seen = new Set<string>();
   for (const observation of report.observations) {
     const { reference, status } = observation;
-    if (!supportsNativeReportReference(reference)) continue;
-    if (!seen.has(reference) && status === 'target-unknown' && !observation.boundReferences?.length)
+
+    if (
+      !seen.has(reference) &&
+      status === 'target-unknown' &&
+      !observation.consumer &&
+      !observation.boundReferences?.length
+    )
       unresolved.add(reference);
     else unresolved.delete(reference);
     seen.add(reference);

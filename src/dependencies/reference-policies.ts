@@ -12,11 +12,26 @@ export function supportsExperienceReference(name: string, reference: string): bo
   );
 }
 
+export function layoutOwner(name: string): string | undefined {
+  return /^([A-Za-z]\w*)-.+$/.exec(name)?.[1];
+}
+
+export function supportsLayoutReference(name: string, reference: string): boolean {
+  const owner = layoutOwner(name);
+  const match = /^(?:CustomField|QuickAction):([A-Za-z]\w*)\.([A-Za-z]\w*)$/.exec(reference);
+  return !!match && match[1] === owner && !match[2].includes('__');
+}
+
 type ConsumerPolicy = (name: string, observation: ReferenceResolution) => boolean;
 const page: ConsumerPolicy = (name) => /^.+$/.test(name);
 const consumers = new Map<string, ConsumerPolicy>([
   ['FlexiPage', page],
-  ['Layout', page],
+  [
+    'Layout',
+    (name, observation): boolean =>
+      observation.evidence?.resolver === 'native-page-validation' &&
+      supportsLayoutReference(name, observation.reference),
+  ],
   [
     'Report',
     (name, observation): boolean =>

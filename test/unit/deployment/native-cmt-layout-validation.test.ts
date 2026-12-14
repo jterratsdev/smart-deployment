@@ -13,7 +13,7 @@ import { resolveAnalysisReferences } from '../../../src/analysis/reference-resol
 import type { MetadataComponent } from '../../../src/types/metadata.js';
 import type { ReferenceResolutionProvider } from '../../../src/types/reference-resolution.js';
 
-describe('Consumer-bound Custom Metadata layout validation', () => {
+describe('Consumer-bound layout validation', () => {
   let root: string;
   beforeEach(async () => {
     root = await mkdtemp(path.join(os.tmpdir(), 'sd-cmt-layout-test-'));
@@ -75,6 +75,9 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
       'CustomField:Config__mdt.IsProtected',
       'CustomField:Config__mdt.CreatedById',
       'CustomField:Config__mdt.LastModifiedById',
+      'CustomField:Config__mdt.UnexpectedField',
+      'CustomField:Config__mdt.ProfilePhotoId',
+      'CustomField:Config__mdt.BannerPhotoId',
     ]);
     const provider = new NativePageReferenceProvider(candidates, base, async (sources) => {
       expect(sources.map((source) => source.nodeId)).to.deep.equal(['Layout:Config__mdt-Configuration']);
@@ -84,9 +87,6 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
     expect([...resolved.executionGraph!.get('Layout:Config__mdt-Configuration')!]).to.have.members([
       'CustomObject:Config__mdt',
       'CustomField:Config__mdt.Local__c',
-      'CustomField:Config__mdt.UnexpectedField',
-      'CustomField:Config__mdt.ProfilePhotoId',
-      'CustomField:Config__mdt.BannerPhotoId',
     ]);
     expect(resolved.executionGraph!.get('ApexClass:Query')?.has('CustomField:Config__mdt.IsProtected')).to.equal(true);
     expect(analysis.graph.get('Layout:Config__mdt-Configuration')?.has('CustomField:Config__mdt.IsProtected')).to.equal(
@@ -103,7 +103,9 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
     const analysis = builder.build();
     const candidates = nativePageCandidates(analysis);
     expect(candidates.map((candidate) => candidate.references)).to.deep.equal([
-      ['CustomField:User.ProfilePhotoId', 'CustomField:User.BannerPhotoId'],
+      ['IsProtected', 'CreatedById', 'LastModifiedById', 'UnexpectedField', 'ProfilePhotoId', 'BannerPhotoId'].map(
+        (name) => 'CustomField:User.' + name
+      ),
     ]);
     await Promise.all(
       [false, true].map(async (succeeded) => {
@@ -117,41 +119,75 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
         ).to.equal(!succeeded);
         expect(
           resolved.executionGraph!.get('Layout:User-Configuration')!.has('CustomField:User.UnexpectedField')
-        ).to.equal(true);
+        ).to.equal(!succeeded);
         expect(resolved.executionGraph!.get('ApexClass:Query')!.has('CustomField:User.ProfilePhotoId')).to.equal(true);
         expect(resolved.executionGraph!.get('ApexClass:Query')!.has('CustomField:User.BannerPhotoId')).to.equal(true);
       })
     );
   });
 
-  it('does not broaden support to ordinary object fields or source without a digest', async () => {
+  it('uses parsed owner fields on arbitrary objects, excluding injected, custom, scoped-out and undigested references', async () => {
     const ordinary = await layout('Account');
+    ordinary.dependencies.add('CustomField:Account.Inferred');
     const missingDigest = await layout('Config__mdt');
     delete missingDigest.sourceDigest;
     const builder = new DependencyGraphBuilder();
     builder.addComponent(ordinary);
     builder.addComponent(missingDigest);
-    expect(nativePageCandidates(builder.build())).to.deep.equal([]);
+    const analysis = builder.build();
+    analysis.scopeExcludedLocalReferences = ['CustomField:Account.CreatedById'];
+    const candidates = nativePageCandidates(analysis);
+    expect(candidates).to.have.length(1);
+    expect(candidates[0].references).to.have.members(
+      ['IsProtected', 'LastModifiedById', 'UnexpectedField', 'ProfilePhotoId', 'BannerPhotoId'].map(
+        (name) => 'CustomField:Account.' + name
+      )
+    );
+    const conflicting: ReferenceResolutionProvider = {
+      resolve: async (refs, org, version) => {
+        const report = await base.resolve(refs, org, version);
+        report.observations.push({
+          reference: 'CustomField:Account.UnexpectedField',
+          status: 'ambiguous',
+          reason: 'conflict',
+        });
+        return report;
+      },
+    };
+    const provider = new NativePageReferenceProvider(candidates, conflicting, async () => ({
+      succeeded: true,
+      jobId: 'job',
+    }));
+    const resolved = await resolveAnalysisReferences(analysis, { targetOrg: 'org', apiVersion: '67.0', provider });
+    expect([...resolved.executionGraph!.get('Layout:Account-Configuration')!]).to.have.members([
+      'CustomObject:Account',
+      'CustomField:Account.Local__c',
+      'CustomField:Account.Inferred',
+      'CustomField:Account.CreatedById',
+      'CustomField:Account.UnexpectedField',
+    ]);
   });
 
   it('proves standard Case actions only for the exact layout while retaining local and unrelated actions', async () => {
     const file = path.join(root, 'Case-Support.layout-meta.xml');
     await writeFile(
       file,
-      `<Layout><quickActionList>${['Case.CaseComment', 'Case.ChangeStatus', 'Case.Unknown']
+      `<Layout><quickActionList>${['Case.CaseComment', 'Case.ChangeStatus', 'Case.Unknown', 'Other.Unknown']
         .map((name) => `<quickActionListItems><quickActionName>${name}</quickActionName></quickActionListItems>`)
         .join('')}</quickActionList></Layout>`
     );
     const builder = new DependencyGraphBuilder();
     builder.addComponent((await parseLayoutComponent(file))!);
     expect(nativePageCandidates(builder.build()).map((candidate) => candidate.references)).to.deep.equal([
-      ['QuickAction:Case.CaseComment', 'QuickAction:Case.ChangeStatus'],
+      ['QuickAction:Case.CaseComment', 'QuickAction:Case.ChangeStatus', 'QuickAction:Case.Unknown'],
     ]);
     builder.addComponent(component('QuickAction', 'Case.ChangeStatus'));
     builder.addComponent(component('ApexClass', 'OtherConsumer', ['QuickAction:Case.CaseComment']));
     const analysis = builder.build();
     const candidates = nativePageCandidates(analysis);
-    expect(candidates.map((candidate) => candidate.references)).to.deep.equal([['QuickAction:Case.CaseComment']]);
+    expect(candidates.map((candidate) => candidate.references)).to.deep.equal([
+      ['QuickAction:Case.CaseComment', 'QuickAction:Case.Unknown'],
+    ]);
     await Promise.all(
       [false, true].map(async (succeeded) => {
         const provider = new NativePageReferenceProvider(candidates, base, async () => ({ succeeded, jobId: 'job' }));
@@ -159,7 +195,8 @@ describe('Consumer-bound Custom Metadata layout validation', () => {
         const dependencies = resolved.executionGraph!.get('Layout:Case-Support')!;
         expect(dependencies.has('QuickAction:Case.CaseComment')).to.equal(!succeeded);
         expect(dependencies.has('QuickAction:Case.ChangeStatus')).to.equal(true);
-        expect(dependencies.has('QuickAction:Case.Unknown')).to.equal(true);
+        expect(dependencies.has('QuickAction:Case.Unknown')).to.equal(!succeeded);
+        expect(dependencies.has('QuickAction:Other.Unknown')).to.equal(true);
         expect(resolved.executionGraph!.get('ApexClass:OtherConsumer')!.has('QuickAction:Case.CaseComment')).to.equal(
           true
         );
