@@ -50,7 +50,7 @@ describe('NUT: metadata gaps capability registry', () => {
       output.detectedTypes.map(({ metadataType, supportStatus }) => ({ metadataType, supportStatus }))
     ).to.deep.equal([
       { metadataType: 'ApexPage', supportStatus: 'supported' },
-      { metadataType: 'CustomApplication', supportStatus: 'unsupported' },
+      { metadataType: 'CustomApplication', supportStatus: 'supported' },
       { metadataType: 'UnknownType', supportStatus: 'unsupported' },
     ]);
     expect(Object.keys(output.detectedTypes[0]).sort()).to.deep.equal([
@@ -60,9 +60,10 @@ describe('NUT: metadata gaps capability registry', () => {
       'supportStatus',
     ]);
 
+    expect(output.gaps.map((gap) => gap.metadataType)).to.deep.equal(['UnknownType']);
     const humanResult = execNutCommand(`metadata gaps --source-path ${projectRoot}`, context.homeDir);
     expect(humanResult.shellOutput.stdout).to.include('Smart deployment metadata gaps');
-    expect(humanResult.shellOutput.stdout).to.include('- CustomApplication: dependency-rule (unsupported)');
+    expect(humanResult.shellOutput.stdout).not.to.include('- CustomApplication:');
     expect(humanResult.shellOutput.stdout).to.include('- UnknownType: registry-only (unsupported)');
   });
 });

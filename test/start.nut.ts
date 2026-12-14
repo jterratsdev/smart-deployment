@@ -105,10 +105,34 @@ describe('NUT: start command', () => {
     expect(result.shellOutput.stdout).to.include('--industry');
   });
 
-  it('fails fast for circular dependencies when remediation is not enabled', async () => {
+  it('groups compatible mutual references in one wave without rewriting either class', async () => {
     const { tempDir, homeDir } = await createNutContext();
     tempDirs.push(tempDir);
     const projectRoot = await createCircularProject(tempDir);
+    const sources = async (): Promise<string[]> =>
+      Promise.all(
+        ['Alpha', 'Beta'].map(async (name) =>
+          readFile(path.join(projectRoot, 'force-app/main/default/classes', name + '.cls'), 'utf8')
+        )
+      );
+    const before = await sources();
+    const result = execNutCommand(`start --source-path ${projectRoot} --dry-run --json`, homeDir);
+    const output = parseJsonStdout<{ waves: number; reports: { jsonPath: string } }>(result.shellOutput.stdout);
+    expect(output.waves).to.equal(1);
+    const report = JSON.parse(await readFile(output.reports.jsonPath, 'utf8')) as {
+      waves: Array<{ components: Array<{ id: string }> }>;
+    };
+    expect(report.waves[0].components.map((item) => item.id)).to.have.members(['ApexClass:Alpha', 'ApexClass:Beta']);
+    expect(await sources()).to.deep.equal(before);
+  });
+
+  it('blocks circular inheritance when remediation is not enabled', async () => {
+    const { tempDir, homeDir } = await createNutContext();
+    tempDirs.push(tempDir);
+    const projectRoot = await createSalesforceProject(tempDir, 'invalid-inheritance', {
+      'force-app/main/default/classes/Alpha.cls': 'public virtual class Alpha extends Beta {}',
+      'force-app/main/default/classes/Beta.cls': 'public virtual class Beta extends Alpha {}',
+    });
 
     const result = execNutCommand(`start --source-path ${projectRoot}`, homeDir, 'nonZero');
 
