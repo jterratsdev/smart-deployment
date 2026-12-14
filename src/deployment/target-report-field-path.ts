@@ -1,3 +1,4 @@
+import { isUnnamedLookup, verifyChildRelationship } from './target-schema-relationships.js';
 import type { TargetDescribe, TargetObjectDescription } from './target-object-schema.js';
 
 export type ReportFieldBinding =
@@ -29,20 +30,8 @@ const activityLookups = new Map([
   ['Account.Name', { entity: 'Account.Name', key: 'AccountId' }],
 ]);
 
-const reportChildren = new Map([
-  ['Campaign.CampaignMember', 'CampaignMembers'],
-  ['Opportunity.OpportunityHistory', 'OpportunityHistories'],
-  ['Opportunity.OpportunityLineItem', 'OpportunityLineItems'],
-  ['Opportunity.Partner', 'Partners'],
-]);
-
-const PARTNER_TITLE_OBJECTS = new Set(['PartnerMarketingBudget', 'PartnerFundRequest', 'PartnerFundClaim']);
-
-/** Analytics exposes these standard Title name fields as Name. */
 export function getReportNameAliasFields(schema: TargetObjectDescription): TargetObjectDescription['fields'] {
-  if (!PARTNER_TITLE_OBJECTS.has(schema.name)) return [];
-  const names = schema.fields.filter((field) => field.nameField === true);
-  return names.length === 1 && names[0].name !== 'Title' ? [] : names;
+  return schema.fields.filter((field) => field.nameField === true && /^[A-Za-z]\w*$/.test(field.name));
 }
 
 export async function bindReportFieldPath(
@@ -99,12 +88,11 @@ async function followFieldPath(
   const schema = await describe(owner);
   if (schema?.name !== owner || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
   if (fields.length === 1) return bindTerminalField(schema, fields[0], entityColumn);
-  const contact = owner === 'Opportunity' && fields.join('.') === 'Contact.Name' && entityColumn === 'Contact.Name';
   const links = schema.fields.filter(
     (field) =>
       field.relationshipName === fields[0] ||
       (field.name === fields[0] && field.name.endsWith('__c')) ||
-      (contact && !field.relationshipName && field.name === 'ContactId' && field.referenceTo?.[0] === 'Contact')
+      isUnnamedLookup(field, fields[0])
   );
   if (links.length === 0) return bindChildField(schema, fields, entityColumn, describe);
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
@@ -114,7 +102,7 @@ async function followFieldPath(
   const isCustomFieldPath =
     link.name.endsWith('__c') && link.name === fields[0] && entityColumn === `${owner}.${fields.join('.')}`;
   if (
-    (link.name.includes('__') && !isCustomFieldPath) ||
+    (link.name.includes('__') && !isCustomFieldPath && !(link.name.endsWith('__c') && fields[0].endsWith('__r'))) ||
     link.referenceTo?.length !== 1 ||
     !/^[A-Za-z][\w]*$/.test(link.referenceTo[0])
   )
@@ -129,36 +117,24 @@ async function followFieldPath(
   };
 }
 
-function matchesChildPath(
-  parent: string,
-  child: NonNullable<TargetObjectDescription['childRelationships']>[number],
-  fields: string[],
-  entityColumn: string
-): boolean {
-  const expected = reportChildren.get(parent + '.' + child.childSObject);
-  if (expected) return child.relationshipName === expected && child.field === parent + 'Id';
-  return !child.relationshipName && fields.length === 2 && entityColumn === fields.join('.');
-}
-
 async function bindChildField(
   parent: TargetObjectDescription,
   fields: string[],
   entityColumn: string,
   describe: TargetDescribe
 ): Promise<ReportFieldBinding> {
-  const unknown: ReportFieldBinding = { status: 'target-unknown' };
-  if (fields.length < 2 || [parent.name, fields[0]].some((name) => name.includes('__'))) return unknown;
-  const children = parent.childRelationships?.filter((child) => child.childSObject === fields[0]) ?? [];
-  if (children.length > 1) return { status: 'ambiguous' };
-  const child = children[0];
-  if (!child || !/^[A-Za-z][\w]*$/.test(child.field) || child.field.includes('__')) return unknown;
-  if (!matchesChildPath(parent.name, child, fields, entityColumn)) return unknown;
-  const schema = await describe(child.childSObject);
-  if (schema?.name !== child.childSObject || !Array.isArray(schema.fields)) return unknown;
-  const keys = schema.fields.filter((field) => field.name === child.field);
-  if (keys.length > 1) return { status: 'ambiguous' };
-  if (keys.length !== 1 || keys[0].referenceTo?.length !== 1 || keys[0].referenceTo[0] !== parent.name) return unknown;
-  if (child.relationshipName && keys[0].relationshipName !== parent.name) return unknown;
+  const edges =
+    parent.childRelationships?.filter(
+      (edge) => edge.relationshipName === fields[0] || edge.childSObject === fields[0]
+    ) ?? [];
+  const binding = await verifyChildRelationship(parent.name, edges, describe);
+  if (binding.status !== 'target-present') return binding;
+  const { schema, key } = binding;
+  const child = edges[0];
+  if (!child.relationshipName && (fields.length !== 2 || entityColumn !== fields.join('.')))
+    return { status: 'target-unknown' };
+  if (child.relationshipName && child.relationshipName !== fields[0] && key.relationshipName !== parent.name)
+    return { status: 'target-unknown' };
   const terminal = await followFieldPath(schema.name, fields.slice(1), entityColumn, describe);
   if (terminal.status !== 'target-present') return terminal;
   return {
@@ -213,7 +189,7 @@ function bindTerminalField(schema: TargetObjectDescription, name: string, entity
   if (matches.length !== 1) return { status: matches.length > 1 ? 'ambiguous' : 'target-unknown' };
   const field = matches[0];
   const isCompound = Boolean(field.compoundFieldName && entityColumn === `${schema.name}.${field.compoundFieldName}`);
-  const isNameAlias = name === 'Name' && field.name === 'Title' && entityColumn === `${schema.name}.Name`;
+  const isNameAlias = name === 'Name' && field.nameField === true && entityColumn === `${schema.name}.Name`;
   if (
     entityColumn !== `${schema.name}.${field.name}` &&
     !(field.relationshipName && entityColumn === `${schema.name}.${field.relationshipName}`) &&

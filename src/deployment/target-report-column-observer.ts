@@ -51,7 +51,8 @@ export function createTargetReportColumnObserver(
         return observe({ reference, reportName: reportName!, table, field: column[2], binding, evidence });
       }
       const field = matches[0];
-      if (field.name.includes('__') && field.name !== column[2]) return unknown();
+      if (field.name.includes('__') && field.name !== column[2] && !(column[2] === 'Name' && field.nameField))
+        return unknown();
       const fieldPath = `${binding.schema.name}.${field.name}`;
       const fieldBinding = await bindReportFieldPath(fieldPath, fieldPath, describe);
       if (fieldBinding.status !== 'target-present') return { ...unknown(), status: fieldBinding.status };

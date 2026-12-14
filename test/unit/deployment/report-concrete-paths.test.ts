@@ -105,7 +105,7 @@ describe('Analytics concrete child and activity paths', () => {
   });
   it('does not infer a join from a similar object name', async () => {
     await Promise.all(
-      ['alias', 'duplicate', 'wrong'].map(async (mode) =>
+      ['duplicate', 'wrong'].map(async (mode) =>
         expect(
           (
             await bindReportFieldPath('Campaign.CampaignMember.Lead.Company', 'Lead.Company', schema(mode))
@@ -113,6 +113,9 @@ describe('Analytics concrete child and activity paths', () => {
         ).not.to.equal('target-present')
       )
     );
+    expect(
+      (await bindReportFieldPath('Campaign.CampaignMembers.Lead.Company', 'Lead.Company', schema('alias'))).status
+    ).to.equal('target-unknown');
     expect(
       (await bindReportFieldPath('Campaign.CampaignMember.Lead.Company', 'Contact.Company', schema())).status
     ).to.equal('target-unknown');

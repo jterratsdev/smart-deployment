@@ -15,9 +15,9 @@ const evidence: ReferenceEvidence = {
 };
 
 describe('Partner report name aliases', () => {
-  it('binds report Name to the observed Title name field for partner funding objects', async () => {
+  it('binds report Name to the observed display field regardless of owner', async () => {
     await Promise.all(
-      ['PartnerMarketingBudget', 'PartnerFundRequest', 'PartnerFundClaim'].map(async (owner) => {
+      ['PartnerMarketingBudget', 'PartnerFundRequest', 'PartnerFundClaim', 'OtherObject'].map(async (owner) => {
         const schema = async (name: string) => ({ name, fields: [{ name: 'Title', nameField: true }] });
         const field = await bindReportFieldPath(`${owner}.Name`, `${owner}.Name`, schema);
         expect(field.status).to.equal('target-present');
@@ -30,12 +30,12 @@ describe('Partner report name aliases', () => {
       })
     );
   });
-  it('keeps unknown owners, unmarked titles and duplicate name fields unresolved', async () => {
+  it('keeps mismatched owners, unmarked titles and duplicate name fields unresolved', async () => {
     await Promise.all(
       ['other-owner', 'unmarked', 'duplicate', 'other-name-field'].map(async (mode) => {
         const owner = mode === 'other-owner' ? 'OtherObject' : 'PartnerFundRequest';
         const result = await bindReportFieldPath(`${owner}.Name`, `${owner}.Name`, async (name) => ({
-          name,
+          name: mode === 'other-owner' ? 'DifferentObject' : name,
           fields: [
             { name: 'Title', nameField: mode !== 'unmarked' },
             ...(mode === 'duplicate' ? [{ name: 'Title', nameField: true }] : []),

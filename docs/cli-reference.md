@@ -38,12 +38,13 @@ Schema observations may include `boundReferences`, the concrete object and field
 a report column or relationship path. Current, unambiguous target evidence can satisfy the alias,
 but any bound definitions included in the local plan remain execution prerequisites. Conflicting
 bindings keep the original reference unresolved. Report child joins require matching parent and
-child describe evidence. Joined columns also require matching Analytics report metadata; junction
-projections retain the intermediate foreign key and the exposed object's field. Multiple possible
-links to the exposed object remain ambiguous unless an exact documented junction mapping applies.
-The `NetworkMember-User` projection uses the observed `NetworkMember.MemberId` field; it never
-substitutes `CreatedById` if the member field is unavailable. Custom relationship paths and lookup traversals
-remain unresolved.
+child describe evidence. A named child relationship and a custom lookup can be followed through
+their exact schema names, including namespaced objects. A missing relationship name can resolve
+through an exact `<Object>Id` field only when its sole target matches the object. A missing
+`Name` field can bind to the single field marked `nameField` in that object's describe.
+Joined columns also require matching Analytics report metadata. Junction projections retain the
+intermediate foreign key and the exposed object's field. Audit fields cannot establish the
+projected link. Multiple possible business links remain ambiguous.
 
 Exact custom field names on a bound report table can resolve from the target schema. When the
 field is also included locally, the report still depends on deploying that local field definition.

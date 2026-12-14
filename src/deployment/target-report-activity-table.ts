@@ -1,6 +1,6 @@
 import type { TargetDescribe, TargetObjectDescription } from './target-object-schema.js';
 import type { ReportPathBinding } from './target-report-relationship.js';
-import { findReportJoinFields } from './target-report-join-field.js';
+import { findJoinFields } from './target-schema-relationships.js';
 
 /** Analytics Activity joins represent both concrete activity record types. */
 export async function bindReportActivityTable(
@@ -39,7 +39,7 @@ async function bindSource(
 ): Promise<ReportPathBinding> {
   const schema = await describe(owner);
   if (schema?.name !== owner || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
-  const keys = findReportJoinFields(schema, foreignKey);
+  const keys = findJoinFields(schema, foreignKey);
   if (keys.length !== 1) return { status: keys.length > 1 ? 'ambiguous' : 'target-unknown' };
   const key = keys[0];
   const edges =

@@ -1,5 +1,5 @@
 import type { TargetDescribe, TargetObjectDescription } from './target-object-schema.js';
-import { findReportJoinFields } from './target-report-join-field.js';
+import { findJoinFields, verifyChildRelationship } from './target-schema-relationships.js';
 
 export type ReportPathBinding =
   | {
@@ -56,28 +56,19 @@ export async function bindReportChild(
         (item) => !item.relationshipName && item.childSObject === reportJoin.childObject
       ) ?? [];
   }
-  if (matches.length > 1) return { status: 'ambiguous' };
-  const child = matches[0];
-  if (
-    !child ||
-    [parent.name, child.childSObject, child.field].some((name) => !/^[A-Za-z][\w]*$/.test(name) || name.includes('__'))
-  )
-    return { status: 'target-unknown' };
-  const schema = await describe(child.childSObject);
-  if (schema?.name !== child.childSObject || !Array.isArray(schema.fields)) return { status: 'target-unknown' };
+  const binding = await verifyChildRelationship(parent.name, matches, describe);
+  if (binding.status !== 'target-present') return binding;
+  const { schema, key } = binding;
   if (reportJoin) {
-    const keys = findReportJoinFields(schema, reportJoin.foreignKey);
+    const keys = findJoinFields(schema, reportJoin.foreignKey);
     if (keys.length > 1) return { status: 'ambiguous' };
-    if (schema.name !== reportJoin.childObject || keys.length !== 1 || keys[0].name !== child.field)
+    if (schema.name !== reportJoin.childObject || keys.length !== 1 || keys[0].name !== key.name)
       return { status: 'target-unknown' };
   }
-  const fields = schema.fields.filter((field) => field.name === child.field);
-  if (fields.length > 1) return { status: 'ambiguous' };
-  if (fields.length !== 1 || !fields[0].referenceTo?.includes(parent.name)) return { status: 'target-unknown' };
   return {
     status: 'target-present',
     schema,
-    boundReferences: [`CustomObject:${schema.name}`, `CustomField:${schema.name}.${child.field}`],
+    boundReferences: [`CustomObject:${schema.name}`, `CustomField:${schema.name}.${key.name}`],
     owners: [schema.name],
   };
 }

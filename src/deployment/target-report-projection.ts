@@ -1,6 +1,6 @@
 import type { TargetDescribe } from './target-object-schema.js';
 import type { ReportPathBinding } from './target-report-relationship.js';
-import { findReportJoinFields } from './target-report-join-field.js';
+import { findJoinFields } from './target-schema-relationships.js';
 
 export type TargetReportDescription = {
   attributes?: { reportType?: string };
@@ -28,9 +28,8 @@ export type TargetReportDescription = {
 };
 export type TargetReportDescribe = (name: string) => Promise<TargetReportDescription>;
 
-// NetworkMember.MemberId identifies the member; CreatedById identifies the record's author.
-// https://developer.salesforce.com/docs/platform/field-reference/references/field-reference/salesforce-field-reference-networkmember.html
-const JUNCTION_MEMBER_FIELDS = new Map([['NetworkMember:NetworkMember-User:User', 'MemberId']]);
+// Audit fields describe who wrote the junction, never the projected record.
+const AUDIT_FIELDS = new Set(['CreatedById', 'LastModifiedById']);
 
 /** Report junctions can expose the related entity instead of the junction's own fields. */
 export function createTargetReportProjection(
@@ -76,7 +75,7 @@ export async function matchesReportJoins(
       const foreignKey = tables?.[index + 1]?.foreignKeyField;
       if (!foreignKey) return false;
       const schema = await describe(owner);
-      const fields = schema ? findReportJoinFields(schema, foreignKey) : [];
+      const fields = schema ? findJoinFields(schema, foreignKey) : [];
       return fields?.length === 1 && binding.boundReferences.includes(`CustomField:${owner}.${fields[0].name}`);
     })
   );
@@ -89,11 +88,11 @@ async function bindProjectedEntity(
   projectionAlias: string,
   describe: TargetDescribe
 ): Promise<ReportPathBinding> {
-  const memberField = JUNCTION_MEMBER_FIELDS.get(`${binding.schema.name}:${projectionAlias}:${owner}`);
-  const links = binding.schema.fields.filter(
-    (field) =>
-      field.referenceTo?.length === 1 && field.referenceTo[0] === owner && (!memberField || field.name === memberField)
+  const candidates = binding.schema.fields.filter(
+    (field) => field.referenceTo?.length === 1 && field.referenceTo[0] === owner
   );
+  if (candidates.length > 1 && projectionAlias !== binding.schema.name + '-' + owner) return { status: 'ambiguous' };
+  const links = candidates.filter((field) => !AUDIT_FIELDS.has(field.name));
   if (links.length !== 1) return { status: links.length > 1 ? 'ambiguous' : 'target-unknown' };
   if (links[0].name.includes('__')) return { status: 'target-unknown' };
   const schema = await describe(owner);
