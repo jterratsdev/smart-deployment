@@ -96,6 +96,37 @@ describe('Native page execution integration', () => {
     expect(message).to.include('source changed');
   });
 
+  it('previews resolved waves only on explicit checkOnly and never calls the deployment runner', async () => {
+    const context = await build(base, { sourcePath: root, targetOrg: 'fixture' });
+    const runner = new Runner();
+    const service = new StartExecutionService({
+      referenceProvider: base,
+      deploymentRunner: runner,
+      prepareNativePages: (options, provider) =>
+        prepareNativePageExecution(options, provider, {
+          validate: async () => ({ succeeded: true, jobId: 'preview' }),
+          buildContext: build,
+        }),
+    });
+    const options = {
+      dryRun: true,
+      verifyReferences: true,
+      validateOnly: false,
+      allowCycleRemediation: false,
+      skipTests: true,
+      targetOrg: 'fixture',
+      sourcePath: root,
+      deploymentContext: context,
+      log: () => {},
+    };
+    expect(context.orderedWaves).to.have.length(0);
+    expect(await service.execute(options)).to.deep.equal({ kind: 'skipped', reason: 'dry-run' });
+    expect(context.orderedWaves.flatMap((w) => w.components)).to.deep.equal(['FlexiPage:Page']);
+    const invalid = await service.execute({ ...options, dryRun: false }).catch((error: Error) => error);
+    expect(invalid).to.be.instanceOf(Error);
+    expect(runner.calls).to.be.empty;
+  });
+
   for (const flag of ['dryRun', 'validateOnly'] as const) {
     it(`does not run native validation for ${flag}`, async () => {
       const context = await build(base, { sourcePath: root, targetOrg: 'fixture' });

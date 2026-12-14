@@ -118,6 +118,11 @@ export default class Start extends SfCommand<StartResult> {
       char: 'd',
       default: false,
     }),
+    'verify-references': Flags.boolean({
+      summary: messages.getMessage('flags.verify-references.summary'),
+      dependsOn: ['dry-run', 'target-org'],
+      exclusive: ['destructive', 'rollback-from', 'rollback-to', 'validate-only'],
+    }),
     'validate-only': Flags.boolean({
       summary: messages.getMessage('flags.validate-only.summary'),
       char: 'v',
@@ -271,6 +276,7 @@ export default class Start extends SfCommand<StartResult> {
       for (const target of executionTargets) {
         const executionOptions = {
           dryRun: flags['dry-run'] === true,
+          verifyReferences: flags['verify-references'] === true,
           validateOnly: flags['validate-only'] === true,
           allowCycleRemediation: flags['allow-cycle-remediation'] === true,
           skipTests: flags['skip-tests'] === true,
@@ -322,7 +328,9 @@ export default class Start extends SfCommand<StartResult> {
         validateOnly: flags['validate-only'] === true,
         destructive: flags.destructive === true || rollbackPlan !== undefined,
         skipTests: flags['skip-tests'] === true,
-        checkpoints: reportCheckpoints,
+        checkpoints: flags['verify-references']
+          ? addWaveActionCheckpoints(activeContext.orderedWaves, repoConfig.checkpoints)
+          : reportCheckpoints,
       };
 
       if (!this.jsonEnabled()) presenter.reportReportGenerationStart(this);

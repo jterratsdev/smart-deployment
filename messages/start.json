@@ -11,6 +11,7 @@
   ],
   "flags.target-org.summary": "Target Salesforce org for deployment",
   "flags.dry-run.summary": "Preview deployment without executing",
+  "flags.verify-references.summary": "Use Salesforce checkOnly for eligible unresolved references during a targeted dry-run without deploying waves.",
   "flags.validate-only.summary": "Validate the local wave plan without deploying",
   "flags.skip-identical.summary": "Compare a metadata type with a fresh target retrieve and omit identical standalone XML without dependents. Repeat for more types.",
   "flags.skip-tests.summary": "Skip running tests during deployment",

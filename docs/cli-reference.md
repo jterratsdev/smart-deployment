@@ -243,6 +243,14 @@ Explain the local dependency graph and wave placement without deploying.
 
 Analyze, build waves, and execute deployment.
 
+For a target-aware preview, run
+`sf smart-deployment start --dry-run --target-org myorg --verify-references`.
+The plugin submits eligible sources to Salesforce for checkOnly validation and rebuilds
+the waves with the resulting evidence. It does not execute deployment waves or run Apex
+tests. Without this flag the preview may leave components unplaced until execution.
+The report lists any remaining blockers. A successful reference check does not validate
+the entire deployment package.
+
 Use `--skip-identical DuplicateRule` to compare a metadata type with a fresh retrieve from
 `--target-org`. Repeat the flag for additional types. Even in dry-run mode, comparison
 reads the org using a temporary project. The source project stays unchanged.
@@ -263,6 +271,7 @@ Supported flags:
 - `--validate-only`
 - `--skip-tests`
 - `--skip-identical <type>`
+- `--verify-references`
 - `--source-path <path>`
 - `--report-dir <path>`
 - `--allow-cycle-remediation`

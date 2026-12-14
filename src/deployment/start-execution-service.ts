@@ -40,6 +40,7 @@ export type StartExecutionOptions = {
   /** In-memory collaborator from resume preflight; never persisted as evidence. */
   nativePageProvider?: NativePageReferenceProvider;
   dryRun: boolean;
+  verifyReferences?: boolean;
   validateOnly: boolean;
   allowCycleRemediation: boolean;
   skipTests: boolean;
@@ -119,6 +120,11 @@ export class StartExecutionService {
   }
 
   public async execute(options: StartExecutionOptions): Promise<StartExecutionResult> {
+    if (options.verifyReferences) {
+      if (!options.dryRun || !options.targetOrg || options.destructive || options.validateOnly)
+        throw new Error('--verify-references requires a non-destructive dry-run with a target org.');
+      await this.prepareNativePages(options, this.referenceProvider);
+    }
     if (options.dryRun) {
       return { kind: 'skipped', reason: 'dry-run' };
     }
