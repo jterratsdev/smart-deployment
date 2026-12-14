@@ -55,6 +55,7 @@ const startReleaseReportCoordinator = new StartReleaseReportCoordinator();
 type StartResult = {
   success: boolean;
   waves: number;
+  identicalMetadata?: DeploymentContext['identicalMetadata'];
   reports?: {
     jsonPath: string;
     htmlPath: string;
@@ -121,6 +122,19 @@ export default class Start extends SfCommand<StartResult> {
       summary: messages.getMessage('flags.validate-only.summary'),
       char: 'v',
       default: false,
+    }),
+    'skip-identical': Flags.string({
+      summary: messages.getMessage('flags.skip-identical.summary'),
+      multiple: true,
+      dependsOn: ['target-org'],
+      exclusive: [
+        'destructive',
+        'rollback-from',
+        'rollback-to',
+        'scope-commits',
+        'scope-manifest',
+        'scope-manifest-output',
+      ],
     }),
     'skip-tests': Flags.boolean({
       summary: messages.getMessage('flags.skip-tests.summary'),
@@ -190,6 +204,7 @@ export default class Start extends SfCommand<StartResult> {
     const { flags } = await this.parse(Start);
     const sourcePath = typeof flags['source-path'] === 'string' ? flags['source-path'] : undefined;
     const commitScope = this.getCommitScopeOptions(flags);
+    const skipIdentical = Array.isArray(flags['skip-identical']) ? (flags['skip-identical'] as string[]) : undefined;
     const rollbackOptions = this.getRollbackOptions(flags);
     let rollbackPlan: RollbackExecutionPlan | undefined;
     let deploymentContext: DeploymentContext | undefined;
@@ -206,6 +221,7 @@ export default class Start extends SfCommand<StartResult> {
         orgType: typeof flags['org-type'] === 'string' ? flags['org-type'] : undefined,
         industry: typeof flags.industry === 'string' ? flags.industry : undefined,
         commitScope,
+        ...(skipIdentical ? { skipIdentical } : {}),
       });
       deploymentContext = activeContext;
       if (rollbackOptions) {
@@ -227,11 +243,11 @@ export default class Start extends SfCommand<StartResult> {
       if (!this.jsonEnabled())
         projectAnalysisPresenter.reportDiagnostics(this, activeContext.scanResult, activeContext.messages);
       const metadataCount = activeContext.scanResult.components.length;
-      const waves = activeContext.orderedWaves.length;
+
       if (!this.jsonEnabled()) {
         presenter.reportAnalysisSummary(this, {
           metadataCount,
-          waves,
+          waves: activeContext.orderedWaves.length,
           aiEnabled: Boolean(flags['use-ai']),
         });
       }
@@ -275,6 +291,7 @@ export default class Start extends SfCommand<StartResult> {
             orgType: typeof flags['org-type'] === 'string' ? flags['org-type'] : undefined,
             industry: typeof flags.industry === 'string' ? flags.industry : undefined,
             commitScope,
+            ...(skipIdentical ? { skipIdentical } : {}),
           },
         } as const;
 
@@ -296,6 +313,7 @@ export default class Start extends SfCommand<StartResult> {
         }
       }
 
+      const waves = activeContext.orderedWaves.length;
       const reportOptions = {
         reportDir: typeof flags['report-dir'] === 'string' ? flags['report-dir'] : undefined,
         targetOrg: this.getTargetOrgIdentifier(flags['target-org']),
@@ -322,6 +340,7 @@ export default class Start extends SfCommand<StartResult> {
         waves,
         reports: reportResult ? { jsonPath: reportResult.jsonPath, htmlPath: reportResult.htmlPath } : undefined,
         commitScope: activeContext.commitScope,
+        ...(activeContext.identicalMetadata ? { identicalMetadata: activeContext.identicalMetadata } : {}),
         rollback: rollbackPlan
           ? {
               enabled: true,

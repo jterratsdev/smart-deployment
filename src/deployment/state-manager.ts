@@ -69,6 +69,7 @@ export type DeploymentState = {
       orgType?: string;
       industry?: string;
       commitScope?: CommitScopeOptions;
+      skipIdentical?: string[];
     };
     referenceResolutions?: import('../types/reference-resolution.js').ReferenceResolutionReport;
   };

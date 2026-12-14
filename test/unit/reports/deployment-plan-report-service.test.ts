@@ -112,6 +112,11 @@ describe('DeploymentPlanReportService', () => {
     const tempDir = await mkdtemp(path.join(tmpdir(), 'deployment-plan-report-'));
     tempDirs.push(tempDir);
     const context = createContext(tempDir);
+    context.identicalMetadata = {
+      target: { orgId: 'org', principal: 'user', apiVersion: '67.0' },
+      retrieveId: 'retrieve-proof',
+      skipped: [{ nodeId: 'PermissionSet:Verified', sha256: 'a'.repeat(64) }],
+    };
     const service = new DeploymentPlanReportService();
 
     const result = await service.generate(context, {
@@ -121,6 +126,7 @@ describe('DeploymentPlanReportService', () => {
       skipTests: true,
     });
     const jsonReport = JSON.parse(await readFile(result.jsonPath, 'utf8')) as {
+      identicalMetadata: DeploymentContext['identicalMetadata'];
       summary: { status: string; waves: number; warnings: number };
       providerPhases: Array<{ name: string; status: string }>;
       waves: Array<{ components: Array<{ id: string }>; requiredActions: Array<{ id: string }> }>;
@@ -133,6 +139,8 @@ describe('DeploymentPlanReportService', () => {
     expect(result.htmlPath).to.equal(
       path.join(tempDir, '.smart-deployment/reports/start-dry-run/deployment-plan.html')
     );
+    expect(jsonReport.identicalMetadata).to.deep.equal(context.identicalMetadata);
+    expect(htmlReport).to.include('PermissionSet:Verified').and.include('retrieve-proof');
     expect(jsonReport.summary).to.deep.include({ status: 'warning', waves: 2, warnings: 2 });
     expect(jsonReport.providerPhases).to.deep.include({
       name: 'deployment-execution',

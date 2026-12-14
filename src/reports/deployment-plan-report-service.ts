@@ -25,6 +25,7 @@ export type DeploymentPlanReportResult = {
 };
 
 export type DeploymentPlanReport = {
+  identicalMetadata?: DeploymentContext['identicalMetadata'];
   generatedAt: string;
   projectRoot: string;
   command: {
@@ -105,6 +106,7 @@ export class DeploymentPlanReportService {
 
     return {
       generatedAt: new Date().toISOString(),
+      ...(context.identicalMetadata ? { identicalMetadata: context.identicalMetadata } : {}),
       projectRoot: context.scanResult.projectRoot,
       command: {
         mode,
@@ -202,6 +204,18 @@ export class DeploymentPlanReportService {
   <p>Errors: <strong>${report.validationSummary.errors}</strong></p>
   <p>Warnings: <strong>${report.validationSummary.warnings}</strong></p>
   <p>Circular dependencies: <strong>${report.validationSummary.circularDependencies}</strong></p>
+  ${
+    report.identicalMetadata
+      ? '<h2>Identical target metadata</h2><p>Retrieve ' +
+        escapeHtml(report.identicalMetadata.retrieveId) +
+        '</p><ul>' +
+        this.toListItems(
+          report.identicalMetadata.skipped.map((item) => item.nodeId + ' — ' + item.sha256),
+          'No identical components omitted.'
+        ) +
+        '</ul>'
+      : ''
+  }
   <p>Unplaced components: <strong>${report.validationSummary.unplacedComponents}</strong></p>
 
   <h2>Provider Phases</h2>

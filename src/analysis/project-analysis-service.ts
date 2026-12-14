@@ -19,6 +19,8 @@ import { hydrateWaveActionScripts, mergeWaveActionRules, WaveActionPlanner } fro
 import { getExecutionGraph } from '../dependencies/reference-resolution.js';
 import type { ReferenceResolutionProvider } from '../types/reference-resolution.js';
 import { loadTargetSchemaObjectNames } from '../deployment/target-schema-catalog.js';
+import { assertReferenceTargetMatches } from '../deployment/reference-evidence-preflight.js';
+import { compareIdenticalMetadata, omitVerifiedMetadata, type IdenticalMetadataProof } from './identical-metadata.js';
 import { resolveAnalysisReferences } from './reference-resolution-service.js';
 
 export type ProjectAnalysisAIContext = {
@@ -46,6 +48,7 @@ export type ProjectAnalysisResult = {
   priorityOverrides: Record<string, PriorityOverride>;
   aiContext?: ProjectAnalysisAIContext;
   commitScope?: CommitScopeSummary;
+  identicalMetadata?: IdenticalMetadataProof;
   messages: ProjectAnalysisMessages;
   stageConflicts?: DeploymentOrderConflict[];
 };
@@ -57,6 +60,7 @@ export type ProjectAnalysisBuildOptions = {
   orgType?: string;
   industry?: string;
   commitScope?: CommitScopeOptions;
+  skipIdentical?: string[];
   explainStageConflicts?: boolean;
 };
 
@@ -98,7 +102,7 @@ export class ProjectAnalysisService {
 
   public async buildAnalysis(options: ProjectAnalysisBuildOptions = {}): Promise<ProjectAnalysisResult> {
     const targetOrg = options.targetOrg;
-    const scanResult = await this.scanner.scan({
+    let scanResult = await this.scanner.scan({
       sourcePath: options.sourcePath,
       ...(targetOrg
         ? { loadSchemaObjectNames: (apiVersion: string) => this.loadSchemaObjectNames(targetOrg, apiVersion) }
@@ -170,6 +174,17 @@ export class ProjectAnalysisService {
       provider: this.referenceProvider,
     });
     scanResult.dependencyResult = dependencyResult;
+    const identicalMetadata = options.skipIdentical
+      ? await compareIdenticalMetadata(scanResult, options.skipIdentical, targetOrg)
+      : undefined;
+    if (identicalMetadata?.skipped.length) {
+      assertReferenceTargetMatches(dependencyResult.referenceResolutions?.target, identicalMetadata.target);
+      scanResult = omitVerifiedMetadata(scanResult, identicalMetadata);
+      dependencyResult = scanResult.dependencyResult;
+      messages.logs.push(
+        'Verified identical in target: ' + identicalMetadata.skipped.map((item) => item.nodeId).join(', ')
+      );
+    }
     const waveBuilder = new WaveBuilder({
       dependencyEdges: dependencyResult.edges,
     });
@@ -246,6 +261,7 @@ export class ProjectAnalysisService {
       priorityOverrides,
       aiContext,
       commitScope,
+      identicalMetadata,
       messages,
     };
   }

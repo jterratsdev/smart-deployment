@@ -243,12 +243,26 @@ Explain the local dependency graph and wave placement without deploying.
 
 Analyze, build waves, and execute deployment.
 
+Use `--skip-identical DuplicateRule` to compare a metadata type with a fresh retrieve from
+`--target-org`. Repeat the flag for additional types. Even in dry-run mode, comparison
+reads the org using a temporary project. The source project stays unchanged.
+Only standalone XML files in a direct metadata directory under `main/default` with
+simple or dot-qualified API names are eligible. The type, full name, source path and
+SHA-256 digest must match. References from other components in either graph keep the
+definition in the plan. Changed, ambiguous and unsupported definitions retain their
+normal deployment checks. A failed retrieve stops planning.
+
+The JSON result includes `identicalMetadata` with the target identity, retrieve ID and
+skipped component hashes. Rebuilding the plan repeats the comparison. This option
+cannot be combined with rollback, destructive operations or commit scope.
+
 Supported flags:
 
 - `--target-org <org>`
 - `--dry-run`
 - `--validate-only`
 - `--skip-tests`
+- `--skip-identical <type>`
 - `--source-path <path>`
 - `--report-dir <path>`
 - `--allow-cycle-remediation`

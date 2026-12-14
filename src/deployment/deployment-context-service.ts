@@ -16,6 +16,7 @@ export type DeploymentContext = {
   orderedWaves: Wave[];
   aiContext?: DeploymentAIContext;
   commitScope?: CommitScopeSummary;
+  identicalMetadata?: import('../analysis/identical-metadata.js').IdenticalMetadataProof;
   messages: DeploymentContextMessages;
   stageConflicts?: DeploymentOrderConflict[];
 };
@@ -27,6 +28,7 @@ export type DeploymentContextBuildOptions = {
   orgType?: string;
   industry?: string;
   commitScope?: CommitScopeOptions;
+  skipIdentical?: string[];
   explainStageConflicts?: boolean;
 };
 
@@ -46,6 +48,7 @@ export class DeploymentContextService {
       orderedWaves: analysis.orderedWaves,
       aiContext: analysis.aiContext,
       commitScope: analysis.commitScope,
+      identicalMetadata: analysis.identicalMetadata,
       messages: analysis.messages,
       stageConflicts: analysis.stageConflicts,
     };
