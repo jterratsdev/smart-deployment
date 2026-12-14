@@ -54,7 +54,6 @@ function translationFieldReference(owner: string, field: string): string {
 }
 
 function standardTranslationReference(owner: string, field: string): string {
-  if (owner === 'Account' && field === 'rating_account') return 'CustomField:Account.Rating';
   return `TranslationField:${owner}:${field}`;
 }
 

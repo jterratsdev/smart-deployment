@@ -38,6 +38,7 @@ import {
 } from './target-dashboard-column-observer.js';
 import type { TargetReportDescribe } from './target-report-projection.js';
 import { createTargetReportSchemaObserver, type TargetReportSchemaDescribe } from './target-report-schema-observer.js';
+import { observeTranslationField } from './target-translation-field-observer.js';
 import { createTargetDescribeCache, type TargetObjectDescription } from './target-object-schema.js';
 import {
   createTargetReportFolderShareObserver,
@@ -199,6 +200,13 @@ export class SfTargetReferenceProvider implements ReferenceResolutionProvider {
       connection.listViewSnapshot?.bind(connection)
     );
     const referenceObservers = new Map([
+      [
+        'TranslationField',
+        {
+          observe: (ref: string, evidence: ReferenceEvidence) => observeTranslationField(ref, describe, evidence),
+          source: () => 'REST:object describe',
+        },
+      ],
       [
         'PermissionField',
         {

@@ -46,6 +46,12 @@ Joined columns also require matching Analytics report metadata. Junction project
 intermediate foreign key and the exposed object's field. Audit fields cannot establish the
 projected link. Multiple possible business links remain ambiguous.
 
+Standard field translations retain their source token as `TranslationField:<object>:<token>`.
+With a target org, the resolver compares that token with each standard field's exact API name
+and its lowercase `<field>_<object>` alias. A unique match on the exact owner binds both the
+object and field. Missing or ambiguous matches stay unresolved. Custom fields ending in `__c`
+keep their direct field references.
+
 Exact custom field names on a bound report table can resolve from the target schema. When the
 field is also included locally, the report still depends on deploying that local field definition.
 

@@ -23,6 +23,62 @@ function provider(overrides: Partial<TargetReferenceConnection> = {}): SfTargetR
 }
 
 describe('Salesforce target reference provider', () => {
+  it('binds standard translation tokens only to a unique field on the exact target owner', async () => {
+    const resolver = new SfTargetReferenceProvider({
+      now: () => now,
+      connect: async (orgId) =>
+        connection({
+          identity: async () => ({ orgId, principal: 'user' }),
+          describe: async (name) => ({
+            name: name === 'Wrong' ? 'Account' : name,
+            fields:
+              orgId === 'other'
+                ? []
+                : [
+                    { name: 'Rating', custom: false },
+                    { name: 'Priority', custom: false },
+                    { name: 'Private__c', custom: true },
+                    { name: 'Code', custom: false },
+                    { name: 'CODE', custom: false },
+                  ],
+          }),
+        }),
+    });
+    const references = [
+      'Account:rating_account',
+      'Case:priority_case',
+      'Case:Priority',
+      'Case:rating_account',
+      'Case:private__c_case',
+      'Case:code_case',
+      'Wrong:Rating',
+      'Case:Priority.Id',
+    ].map((token) => 'TranslationField:' + token);
+    const [first, second] = await Promise.all(
+      ['first', 'other'].map(async (org) => resolver.resolve(references, org, '67.0'))
+    );
+    const results = new Map(first.observations.map((item) => [item.reference, item]));
+    expect(references.map((key) => results.get(key)?.status)).to.deep.equal([
+      'target-present',
+      'target-present',
+      'target-present',
+      'target-unknown',
+      'target-unknown',
+      'ambiguous',
+      'target-unknown',
+      'target-unknown',
+    ]);
+    expect(results.get(references[0])?.boundReferences).to.deep.equal([
+      'CustomObject:Account',
+      'CustomField:Account.Rating',
+    ]);
+    expect(results.get(references[1])?.boundReferences).to.deep.equal([
+      'CustomObject:Case',
+      'CustomField:Case.Priority',
+    ]);
+    expect(second.observations.every((item) => item.status === 'target-unknown')).to.equal(true);
+  });
+
   it('proves nested child joins and retains their concrete schema prerequisites', async () => {
     const calls: string[] = [];
     const resolver = provider({
