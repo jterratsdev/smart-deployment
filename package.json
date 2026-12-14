@@ -6,9 +6,9 @@
     "@oclif/core": "4.11.4",
     "@salesforce/core": "^8.31.0",
     "@salesforce/sf-plugins-core": "^12.2.24",
-    "fast-xml-parser": "^5.8.0",
-    "glob": "^14.0.2",
-    "minimatch": "11.0.8"
+    "fast-xml-parser": "5.12.1",
+    "glob": "14.0.9",
+    "minimatch": "11.0.13"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.3",
@@ -234,14 +234,15 @@
     "baseline-browser-mapping": "2.10.31",
     "**/jake": "12.10.1",
     "**/filelist": "2.0.2",
+    "**/fast-xml-parser": "5.12.1",
     "**/fast-uri": "3.1.9",
     "**/csv-parse": "7.0.2",
     "**/form-data": "4.0.6",
-    "**/websocket-driver": "0.8.2",
+    "**/websocket-driver": "0.8.3",
     "**/socks/**/ip-address": "10.2.0",
-    "**/minimatch": "11.0.8",
+    "**/minimatch": "11.0.13",
     "**/minimatch/brace-expansion": "5.0.12",
-    "**/glob": "14.0.2",
+    "**/glob": "14.0.9",
     "**/@salesforce/core/zod": "4.6.7",
     "**/yargs": "17.7.3",
     "**/fast-copy": "3.1.0",
@@ -250,10 +251,11 @@
   "overrides": {
     "jake": "12.10.1",
     "filelist": "2.0.2",
+    "fast-xml-parser": "$fast-xml-parser",
     "fast-uri": "3.1.9",
     "csv-parse": "7.0.2",
     "form-data": "4.0.6",
-    "websocket-driver": "0.8.2",
+    "websocket-driver": "0.8.3",
     "socks": {
       "ip-address": "10.2.0"
     },
