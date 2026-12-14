@@ -1,5 +1,9 @@
 import { REFERENCE_EVIDENCE_TTL_MS } from '../dependencies/reference-resolution.js';
-import type { ReferenceResolutionProvider, ReferenceResolutionReport } from '../types/reference-resolution.js';
+import type {
+  ReferenceResolution,
+  ReferenceResolutionProvider,
+  ReferenceResolutionReport,
+} from '../types/reference-resolution.js';
 
 /** A slow analysis can outlive its earliest evidence; re-observe once without extending the TTL. */
 export async function refreshExpiredReferenceEvidence(
@@ -26,11 +30,24 @@ export async function refreshExpiredReferenceEvidence(
     refreshed.target.apiVersion !== report.target.apiVersion
   )
     return report;
-  const replacements = new Map(refreshed.observations.map((observation) => [observation.reference, observation]));
-  return {
-    ...report,
-    observations: report.observations.map((observation) =>
-      expired.has(observation.reference) ? replacements.get(observation.reference) ?? observation : observation
-    ),
-  };
+  const replacements = new Map<string, ReferenceResolution[]>();
+  for (const item of refreshed.observations) {
+    if (!expired.has(item.reference)) continue;
+    const key = scopeKey(item);
+    const group = replacements.get(key) ?? [];
+    group.push(item);
+    replacements.set(key, group);
+  }
+  const observations = report.observations.flatMap((item) => {
+    const key = scopeKey(item);
+    const group = replacements.get(key);
+    if (!group) return [item];
+    replacements.set(key, []);
+    return group;
+  });
+  return { ...report, observations };
+}
+
+function scopeKey(item: ReferenceResolution): string {
+  return JSON.stringify([item.reference, item.consumer?.nodeId, item.consumer?.sourceDigest]);
 }

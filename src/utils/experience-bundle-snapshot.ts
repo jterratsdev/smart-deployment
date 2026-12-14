@@ -7,16 +7,6 @@ export type ExperienceSnapshot = { descriptor: string; resources: ExperienceFile
 export const isExperienceResource = (name: string): boolean =>
   /^(brandingSets|config|routes|themes|views)\/[A-Za-z0-9_][\w.-]*\.json$/.test(name);
 
-export function supportsExperienceReference(name: string, reference: string): boolean {
-  return (
-    /^[A-Za-z]\w*$/.test(name) &&
-    (reference === 'ExperienceConfiguration:' + name ||
-      /^ExperienceComponent:(?:community_builder|community_byo|community_layout|community_login|experience_availability|forceChatter|forceCommunity|industries_service_excellence|salesforceIdentity|selfService|siteforce)%3A[A-Za-z]\w*$/.test(
-        reference
-      ))
-  );
-}
-
 export async function readExperienceSnapshot(directory: string): Promise<ExperienceSnapshot> {
   const file = directory + '.site-meta.xml';
   if (!(await lstat(directory)).isDirectory() || !(await lstat(file)).isFile())

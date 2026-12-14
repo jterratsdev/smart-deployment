@@ -6,6 +6,38 @@ import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-gra
 import type { ReferenceResolutionReport } from '../../../src/types/reference-resolution.js';
 
 describe('Reference evidence refresh', () => {
+  it('keeps consumer scopes and conflicting answers separate when refreshing one symbol', async () => {
+    const target = { orgId: 'org', principal: 'user', apiVersion: '67.0' };
+    const base = {
+      reference: 'Symbol:Shared',
+      status: 'target-present' as const,
+      reason: 'old',
+      evidence: {
+        ...target,
+        resolver: 'test',
+        source: 'describe',
+        completeness: 'positive-only' as const,
+        observedAt: '2026-12-04T08:00:00.000Z',
+      },
+    };
+    const scoped = { ...base, consumer: { nodeId: 'Layout:One', sourceDigest: 'a'.repeat(64) } };
+    const other = { ...base, consumer: { nodeId: 'Layout:Two', sourceDigest: 'b'.repeat(64) } };
+    const updates = [
+      { ...scoped, reason: 'new' },
+      { ...scoped, status: 'ambiguous' as const },
+    ];
+    const result = await refreshExpiredReferenceEvidence(
+      { target, observations: [base, scoped, other] },
+      {
+        targetOrg: 'alias',
+        apiVersion: target.apiVersion,
+        now: Date.parse('2026-12-04T09:00:00Z'),
+        provider: { resolve: async () => ({ target, observations: updates }) },
+      }
+    );
+    expect(result.observations).to.deep.equal([base, ...updates, other]);
+  });
+
   it('refreshes only expired observations once and preserves the original target context', async () => {
     const now = Date.parse('2026-12-04T09:00:00.000Z');
     const target = { orgId: 'org', principal: 'user', apiVersion: '67.0' };

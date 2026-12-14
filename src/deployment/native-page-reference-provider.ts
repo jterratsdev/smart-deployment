@@ -1,10 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import {
-  experienceDigest,
-  readExperienceSnapshot,
-  supportsExperienceReference,
-} from '../utils/experience-bundle-snapshot.js';
+import { supportsExperienceReference } from '../dependencies/reference-policies.js';
+import { experienceDigest, readExperienceSnapshot } from '../utils/experience-bundle-snapshot.js';
 import type { MetadataComponent } from '../types/metadata.js';
 import type { ReferenceResolutionProvider, ReferenceResolutionReport } from '../types/reference-resolution.js';
 import { getExecutionGraph, REFERENCE_EVIDENCE_TTL_MS } from '../dependencies/reference-resolution.js';

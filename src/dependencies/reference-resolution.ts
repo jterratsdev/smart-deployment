@@ -1,4 +1,3 @@
-import { supportsExperienceReference } from '../utils/experience-bundle-snapshot.js';
 import type { DependencyAnalysisResult, DependencyGraph } from '../types/dependency.js';
 import type {
   ExecutionProjection,
@@ -6,9 +5,8 @@ import type {
   ReferenceResolutionReport,
   ReferenceTargetContext,
 } from '../types/reference-resolution.js';
-import { nativeDigitalContentIdentity } from '../utils/native-digital-content-identity.js';
+import { acceptsBindings, acceptsConsumer, isReady } from './reference-policies.js';
 import { getPlatformReferenceContract } from './platform-reference-contracts.js';
-import { nativeReportName, supportsNativeReportReference } from './native-report-reference.js';
 export { RECORD_ID_PLATFORM_CONTRACT } from './platform-reference-contracts.js';
 
 export const REFERENCE_EVIDENCE_TTL_MS = 5 * 60 * 1000;
@@ -104,7 +102,7 @@ function validateObservation(
   if (
     observation.consumer &&
     (observation.status !== 'target-present' ||
-      !hasSupportedConsumer(observation) ||
+      !acceptsConsumer(observation) ||
       !/^[a-f0-9]{64}$/.test(observation.consumer.sourceDigest) ||
       options.sourceDigests?.get(observation.consumer.nodeId) !== observation.consumer.sourceDigest)
   )
@@ -119,13 +117,7 @@ function validateObservation(
         };
   }
   if (['target-present', 'target-missing'].includes(observation.status)) {
-    if (
-      observation.boundReferences?.some((reference) =>
-        observation.reference.startsWith('DashboardNavigation:')
-          ? !/^Dashboard:[A-Za-z]\w*\/[A-Za-z]\w*$/.test(reference)
-          : !/^(?:CustomObject:[A-Za-z][\w]*|CustomField:[A-Za-z][\w]*\.[A-Za-z][\w]*)$/.test(reference)
-      )
-    )
+    if (!acceptsBindings(observation))
       return {
         ...observation,
         status: 'target-unknown',
@@ -147,32 +139,10 @@ function validateObservation(
   return observation;
 }
 
-function hasSupportedConsumer(observation: ReferenceResolution): boolean {
-  const node = observation.consumer?.nodeId ?? '';
-  if (nativeReportName(node))
-    return (
-      observation.evidence?.resolver === 'native-page-validation' &&
-      supportsNativeReportReference(observation.reference)
-    );
-  if (/^(?:FlexiPage|Layout):.+$/.test(node)) return true;
-  if (node.startsWith('ExperienceBundle:'))
-    return supportsExperienceReference(node.slice('ExperienceBundle:'.length), observation.reference);
-  const contentName = node.startsWith('DigitalExperience:') ? node.slice('DigitalExperience:'.length) : '';
-  if (nativeDigitalContentIdentity(contentName))
-    return (
-      observation.reference === `DigitalExperienceContentConfiguration:${encodeURIComponent(contentName)}` ||
-      /^ExperienceComponent:[A-Za-z]\w*%3A[A-Za-z]\w*$/.test(observation.reference)
-    );
-  const workspace = /^DigitalExperienceBundle:(site\/[A-Za-z]\w*)$/.exec(node);
-  return Boolean(
-    workspace && observation.reference === `DigitalExperienceWorkspaceConfiguration:${encodeURIComponent(workspace[1])}`
-  );
-}
-
 function satisfiesReference(observation: ReferenceResolution): boolean {
   if (observation.status === 'platform-contract') return true;
   if (observation.status !== 'target-present') return false;
-  return !observation.reference.startsWith('MatchingRule:') || observation.readiness === 'active';
+  return isReady(observation);
 }
 
 function satisfiedBindings(candidates: ReferenceResolution[], consumer: string): string[] | undefined {
