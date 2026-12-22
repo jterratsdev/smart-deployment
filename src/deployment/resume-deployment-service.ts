@@ -164,8 +164,11 @@ export class ResumeDeploymentService {
       ...state.execution.contextOptions,
       targetOrg,
     });
+    const previousTarget = state.execution.referenceResolutions?.target;
+    if (deploymentContext.identicalMetadata?.skipped.length)
+      assertReferenceTargetMatches(deploymentContext.identicalMetadata.target, previousTarget);
     assertReferenceTargetMatches(
-      state.execution.referenceResolutions?.target,
+      previousTarget,
       deploymentContext.scanResult.dependencyResult.referenceResolutions?.target
     );
     const nativePageProvider = await this.prepareNativePages({

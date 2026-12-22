@@ -198,6 +198,20 @@ describe('reference evidence execution preflight', () => {
     );
     expect(() => assertReferenceTargetMatches(target, undefined)).to.throw('target context changed');
   });
+  it('does not treat an identity-only report as permanently fresh between waves', async () => {
+    const analysis = fixture();
+    analysis.graph.get('ApexClass:Consumer')!.clear();
+    analysis.referenceResolutions = { target, observations: [] };
+    const check = createReferenceEvidenceWaveCheck({
+      analysis,
+      waves: new WaveBuilder().generateWaves(analysis.graph).waves,
+      targetOrg: 'alias',
+      apiVersion: target.apiVersion,
+      provider: { resolve: async () => ({ target: { ...target, orgId: 'another' }, observations: [] }) },
+    });
+    const error = await check().catch((e: Error) => e);
+    expect(error).to.be.instanceOf(Error).with.property('message').that.includes('target context changed');
+  });
   it('does not request a target during offline preflight', async () => {
     await refreshReferenceEvidence(fixture(), undefined, '68.0', {
       resolve: async () => {

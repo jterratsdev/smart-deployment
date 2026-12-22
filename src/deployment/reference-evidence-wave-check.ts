@@ -19,9 +19,10 @@ export function createReferenceEvidenceWaveCheck(options: {
     const report = analysis.referenceResolutions;
     if (!report?.target) return report;
     const now = options.now?.() ?? Date.now();
-    const fresh = report.observations
-      .filter((item) => item.status === 'target-present')
-      .every((item) => {
+    const observations = report.observations.filter((item) => item.status === 'target-present');
+    const fresh =
+      observations.length > 0 &&
+      observations.every((item) => {
         const age = now - Date.parse(item.evidence?.observedAt ?? '');
         return Number.isFinite(age) && age >= 0 && age < REFERENCE_EVIDENCE_TTL_MS;
       });

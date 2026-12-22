@@ -5,6 +5,7 @@ import path from 'node:path';
 import { expect } from 'chai';
 import { afterEach, beforeEach, describe, it } from 'mocha';
 import { compareIdenticalMetadata, omitVerifiedMetadata } from '../../../src/analysis/identical-metadata.js';
+import { refreshReferenceEvidence } from '../../../src/deployment/reference-evidence-preflight.js';
 import { retrieveXmlSnapshot } from '../../../src/deployment/target-xml-snapshot.js';
 import { DependencyGraphBuilder } from '../../../src/dependencies/dependency-graph-builder.js';
 import { findDataQualityRuleComponentKeys } from '../../../src/deployment/data-quality-rule-guard.js';
@@ -59,6 +60,43 @@ describe('Target XML comparison', () => {
     expect([...filtered.dependencyResult.graph.keys()]).to.deep.equal(['DuplicateRule:Widget.Second']);
     expect(input.components.length).to.equal(3);
   });
+  for (const external of [false, true]) {
+    it(`rechecks comparison identity with no remaining references (initial external dependency: ${external})`, async () => {
+      const omitted = await component('PermissionSet', 'Reviewer');
+      if (external) omitted.dependencies.add('CustomObject:Widget');
+      const input = scan([omitted, await component('PermissionSet', 'Remaining')]);
+      input.dependencyResult.referenceResolutions = { target: external ? target : undefined, observations: [] };
+      const filtered = omitVerifiedMetadata(input, {
+        target,
+        retrieveId: 'test',
+        skipped: [{ nodeId: 'PermissionSet:Reviewer', sha256: digest }],
+      });
+      const analysis = filtered.dependencyResult;
+      expect(analysis.referenceResolutions?.target).to.deep.equal(target);
+      const requests: string[][] = [];
+      const refreshed = await refreshReferenceEvidence(analysis, 'alias', target.apiVersion, {
+        resolve: async (refs) => {
+          requests.push([...refs]);
+          return { target, observations: [] };
+        },
+      });
+      expect(requests).to.deep.equal([[]]);
+      expect(refreshed.referenceResolutions?.target).to.deep.equal(target);
+      await Promise.all(
+        [
+          { ...target, orgId: 'other' },
+          { ...target, principal: 'other' },
+          { ...target, apiVersion: '68.0' },
+          undefined,
+        ].map(async (changed) => {
+          const error = await refreshReferenceEvidence(analysis, 'alias', target.apiVersion, {
+            resolve: async () => ({ target: changed, observations: [] }),
+          }).catch((e: Error) => e);
+          expect(error).to.be.instanceOf(Error).with.property('message').that.includes('target context changed');
+        })
+      );
+    });
+  }
   it('preserves direct and alias dependencies and multi-file sources', async () => {
     const [one, two, three, consumer] = await Promise.all(
       ['One', 'Two', 'Three', 'Consumer'].map(async (name) => component('PermissionSet', name))

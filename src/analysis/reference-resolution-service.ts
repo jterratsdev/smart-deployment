@@ -29,7 +29,7 @@ export async function resolveAnalysisReferences(
   for (const reference of excluded) references.delete(reference);
   const provider = options.provider ?? new SfTargetReferenceProvider();
   let report =
-    options.targetOrg && references.size > 0
+    options.targetOrg && (references.size > 0 || result.referenceResolutions?.target)
       ? await provider.resolve([...references], options.targetOrg, options.apiVersion)
       : resolvePlatformReferences([...references], options.apiVersion, now);
   if (options.targetOrg)

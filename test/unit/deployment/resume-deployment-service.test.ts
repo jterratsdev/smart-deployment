@@ -282,6 +282,68 @@ describe('ResumeDeploymentService', () => {
     expect(executionOptions?.deploymentId).to.equal('deploy-failed-local');
   });
 
+  it('rechecks the original comparison target on resume, including legacy plans without identity', async () => {
+    const target = { orgId: 'original', principal: 'user', apiVersion: '66.0' };
+    const waves = [createWave(1), createWave(2)];
+    const planFingerprint = createDeploymentPlanFingerprint({
+      waves,
+      checkpoints: [],
+      destructive: false,
+      skipTests: true,
+      apiVersion: target.apiVersion,
+      sourceFingerprint: await createSourceFingerprint(new Map()),
+    });
+    await Promise.all(
+      [target, { ...target, orgId: 'another' }, { ...target, principal: 'another' }, undefined].map(
+        async (previous) => {
+          const context = createContext(waves);
+          context.identicalMetadata = {
+            target,
+            retrieveId: 'retrieve',
+            skipped: [{ nodeId: 'PermissionSet:Reviewer', sha256: 'a'.repeat(64) }],
+          };
+          context.scanResult.dependencyResult.referenceResolutions = { target, observations: [] };
+          const state: DeploymentState = {
+            deploymentId: 'resume',
+            targetOrg: 'alias',
+            timestamp: '2026-01-01T00:00:00.000Z',
+            totalWaves: 2,
+            completedWaves: [1],
+            currentWave: 2,
+            failedWave: { waveNumber: 2, error: 'failed', timestamp: '2026-01-01T00:00:00.000Z' },
+            execution: {
+              sourcePath: '/fixture',
+              orderedWaveNumbers: [1, 2],
+              nextExecutionIndex: 1,
+              destructive: false,
+              skipTests: true,
+              apiVersion: target.apiVersion,
+              planFingerprint,
+              checkpoints: [],
+              contextOptions: { skipIdentical: ['PermissionSet'] },
+              referenceResolutions: { target: previous, observations: [] },
+            },
+          };
+          let called = false;
+          const service = new ResumeDeploymentService(stateManagerStub(state), undefined, {
+            deploymentContextService: { buildContext: async () => context } as never,
+            loadConfig: async () => ({ checkpoints: [] }),
+            startExecutionService: {
+              execute: async () => {
+                called = true;
+                return { kind: 'completed', postconditions: [] };
+              },
+            } as never,
+          });
+          const result = await service.resumeFailedWaves().catch((e: Error) => e);
+          expect(called).to.equal(previous === target);
+          if (previous !== target)
+            expect(result).to.be.instanceOf(Error).with.property('message').that.includes('target context');
+        }
+      )
+    );
+  });
+
   it('resumes legacy checkpoint state whose fingerprint omitted postconditions', async () => {
     await assertLegacyStateResumes('checkpoint');
   });

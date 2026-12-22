@@ -91,7 +91,11 @@ export function omitVerifiedMetadata(scan: ScanResult, proof: IdenticalMetadataP
   builder.addComponents(components);
   const dependencyResult = builder.build();
   const previous = scan.dependencyResult;
-  dependencyResult.referenceResolutions = previous.referenceResolutions;
+  // The retrieve binds the plan even when every remaining dependency is local.
+  dependencyResult.referenceResolutions = {
+    target: proof.target,
+    observations: previous.referenceResolutions?.observations ?? [],
+  };
   dependencyResult.executionGraph = new Map(
     [...(previous.executionGraph ?? previous.graph)].filter(([id]) => !skipped.has(id))
   );

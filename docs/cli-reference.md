@@ -261,8 +261,10 @@ definition in the plan. Changed, ambiguous and unsupported definitions retain th
 normal deployment checks. A failed retrieve stops planning.
 
 The JSON result includes `identicalMetadata` with the target identity, retrieve ID and
-skipped component hashes. Rebuilding the plan repeats the comparison. This option
-cannot be combined with rollback, destructive operations or commit scope.
+skipped component hashes. Rebuilding the plan repeats the comparison. Execution and
+resume must verify the same org, user and API version even when all remaining dependencies
+are local. Rebuild older plans that omitted metadata without recording the original target.
+This option cannot be combined with rollback, destructive operations or commit scope.
 
 Supported flags:
 
