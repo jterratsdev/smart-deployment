@@ -7,8 +7,8 @@
     "@salesforce/core": "^8.31.0",
     "@salesforce/sf-plugins-core": "^12.2.24",
     "fast-xml-parser": "5.12.1",
-    "glob": "14.0.9",
-    "minimatch": "11.0.13"
+    "glob": "15.0.20",
+    "minimatch": "11.0.31"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.3",
@@ -240,13 +240,13 @@
     "**/form-data": "4.0.6",
     "**/websocket-driver": "0.8.3",
     "**/socks/**/ip-address": "10.2.0",
-    "**/minimatch": "11.0.13",
-    "**/minimatch/brace-expansion": "5.0.12",
-    "**/glob": "14.0.9",
+    "**/minimatch": "11.0.31",
+    "**/minimatch/brace-expansion": "5.1.6",
+    "**/glob": "15.0.20",
     "**/@salesforce/core/zod": "4.6.7",
     "**/yargs": "17.7.3",
     "**/fast-copy": "3.1.0",
-    "**/ws": "8.23.0"
+    "**/ws": "8.23.4"
   },
   "overrides": {
     "jake": "12.10.1",
@@ -261,7 +261,7 @@
     },
     "minimatch": {
       ".": "$minimatch",
-      "brace-expansion": "5.0.12"
+      "brace-expansion": "5.1.6"
     },
     "glob": "$glob",
     "@salesforce/core": {
@@ -269,6 +269,6 @@
     },
     "yargs": "17.7.3",
     "fast-copy": "3.1.0",
-    "ws": "8.23.0"
+    "ws": "8.23.4"
   }
 }
