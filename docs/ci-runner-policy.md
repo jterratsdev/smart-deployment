@@ -42,7 +42,8 @@ Do not run this label on a general-purpose developer machine. Use a dedicated ho
 
 - `Tests / Linux unit tests` runs on trusted Linux after lockfile validation.
 - `Tests / NUTs (self-hosted Linux)` runs on trusted Linux for normal push validation.
-- `Tests / Windows build check` and `Tests / NUTs (windows manual/nightly)` run only on the weekly schedule or when `workflow_dispatch.run_cross_os=true`.
+- On Mondays at 09:17 UTC, `Tests` compares the current commit with the previous scheduled run on the same branch, regardless of its outcome. If they match, only the initial comparison job runs. Missing history or an API error triggers the full suite. Pushes, pull requests and manual runs bypass this comparison.
+- `Tests / Windows build check` and `Tests / NUTs (windows manual/weekly)` run on eligible weekly runs or when `workflow_dispatch.run_cross_os=true`. Use the manual option to retest an unchanged commit.
 - `Acceptance Criteria Validation` runs on trusted Linux; NUTs require the `run-nuts` pull request label.
 - `Publish to npm` runs on release, manual dispatch, or `main` pushes that modify `package.json`.
 - `Deploy to Cloudflare Pages` uses trusted Linux and deploys only from `main` or manual runs.
