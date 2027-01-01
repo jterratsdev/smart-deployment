@@ -39,8 +39,13 @@ TARBALL="$(node -e 'const { readdirSync } = require("node:fs"); const { resolve 
 # Consent and the local min-release-age exception apply only to this unsigned tarball install.
 printf 'y\n' | npm_config_min_release_age=0 NPM_CONFIG_MIN_RELEASE_AGE=0 "$SF" plugins install "file://$TARBALL"
 
-PLUGIN_JSON="$("$SF" plugins inspect "$PACKAGE_NAME" --json)"
-ACTUAL_VERSION="$(node -e 'const input = JSON.parse(process.argv[1]); const plugin = Array.isArray(input) ? input.find((item) => item.name === process.argv[2]) : input.result ?? input; console.log(plugin?.version ?? "")' "$PLUGIN_JSON" "$PACKAGE_NAME")"
+ACTUAL_VERSION="$(
+  "$SF" plugins inspect "$PACKAGE_NAME" --json | node -e '
+    const input = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    const plugin = Array.isArray(input) ? input.find((item) => item.name === process.argv[1]) : input.result ?? input;
+    console.log(plugin?.version ?? "");
+  ' "$PACKAGE_NAME"
+)"
 test "$ACTUAL_VERSION" = "$PACKAGE_VERSION"
 
 VALIDATE_HELP="$("$SF" smart-deployment validate --help)"

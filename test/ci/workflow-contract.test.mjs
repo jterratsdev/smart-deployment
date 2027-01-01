@@ -54,6 +54,12 @@ test('Tests workflow runs on pull requests and emits the exact nuts context', as
   assert.match(source, /^  linux-nuts:\n    name: nuts$/m);
 });
 
+test('clean install pipes plugin inspection JSON to Node to avoid OS argument limits', async () => {
+  const script = await readFile(new URL('../../scripts/ci/clean-install-test.sh', import.meta.url), 'utf8');
+  assert.match(script, /plugins inspect "\$PACKAGE_NAME" --json\s*\|\s*node /);
+  assert.match(script, /readFileSync\(0, "utf8"\)/);
+});
+
 test('Sonar Analyze always dispatches on a GitHub-hosted runner', async () => {
   const source = await readFile(workflow('sonarqube.yml'), 'utf8');
   const analyzeJob = source.match(/  scan:\n    name: Analyze\n    runs-on: (.+)/);
